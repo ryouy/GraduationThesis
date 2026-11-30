@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "_site"
-LOCAL = set("md csv png jpg jpeg gif webp svg pdf py json jsonl txt log tsv".split())
+LOCAL = set("md csv png jpg jpeg gif webp svg pdf py json jsonl txt log tsv ipynb".split())
 ALLOWED = LOCAL | set("ipynb zip npz npy parquet xlsx pptx docx".split())
 MAX_LOCAL = 25 * 1024 * 1024
 
