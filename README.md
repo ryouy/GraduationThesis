@@ -24,7 +24,104 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 ## 本実験の進捗
 
-**[本実験ダッシュボード](https://ryouy.github.io/GraduationThesis/dashboard/)** — 各フェーズ・20工程・カテゴリー・run別の詳細進捗。保存済みmanifestから静的表示（API呼出しなし）。
+<!-- main-experiment-progress:start -->
+
+**本実験：未開始**　｜　**完了工程：0 / 20**　｜　**正式採択X：0 / 100（目標）**
+
+共通基盤は実装済み。Colab作成・技術試験・正式候補探索はこれからです。
+
+| フェーズ | 完了工程 | 状態 |
+|---|---:|---|
+| 1. 候補・説明文の準備 | 0 / 2 | 未開始 |
+| 2. Probe学習・概念採択・Cue準備 | 0 / 5 | 未開始 |
+| 3. 本実験 | 0 / 3 | 未開始 |
+| 4. 評価・統計・可視化 | 0 / 10 | 未開始 |
+
+<details>
+<summary>Phase 1：候補・説明文の準備（0 / 2）</summary>
+
+| 工程 | 環境 | 保存済み / 目標 | 状態 |
+|---|---|---:|---|
+| 01 X/Y候補・距離・順位 | CPU/API | 0 / 200 X候補 | 未開始 |
+| 02 Probe説明文生成・監査 | CPU/API | 0 / 未確定 説明文 | 未開始 |
+
+[工程予定・Colab](main_experiment/notebooks/phase_01_preparation/README.md)
+
+</details>
+
+<details>
+<summary>Phase 2：Probe学習・概念採択・Cue準備（0 / 5）</summary>
+
+| 工程 | 環境 | 保存済み / 目標 | 状態 |
+|---|---|---:|---|
+| 03 Probe用全層特徴量 | GPU | 0 / 未確定 入力 | 未開始 |
+| 04 Probe学習・探索・独立確認 | CPU | 0 / 未確定 ペア | 未開始 |
+| 05 正式概念選定 | CPU | 0 / 100 X | 未開始 |
+| 06 Cue候補・追加生成 | CPU/API | 0 / 未確定 候補文 | 未開始 |
+| 07 距離・品質・joint選定 | CPU/API | 0 / 2,400 採択Cue | 未開始 |
+
+[工程予定・Colab](main_experiment/notebooks/phase_02_training/README.md)
+
+</details>
+
+<details>
+<summary>Phase 3：本実験（0 / 3）</summary>
+
+| 工程 | 環境 | 保存済み / 目標 | 状態 |
+|---|---|---:|---|
+| 08 生成直前の全層特徴量 | GPU | 0 / 5,000 入力 | 未開始 |
+| 09 Probe・Logit Lens測定 | GPU/CPU | 0 / 5,000 入力 | 未開始 |
+| 10 原回答生成 | GPU | 0 / 25,000 回答 | 未開始 |
+
+[工程予定・Colab](main_experiment/notebooks/phase_03_inference/README.md)
+
+</details>
+
+<details>
+<summary>Phase 4：評価・統計・可視化（0 / 10）</summary>
+
+| 工程 | 環境 | 保存済み / 目標 | 状態 |
+|---|---|---:|---|
+| 11 最終出力評価 | CPU/API | 0 / 25,000 回答 | 未開始 |
+| 12a 概念別相関・回帰 | CPU | 0 / 1 分析 | 未開始 |
+| 12b 混合効果モデル | CPU | 0 / 1 分析 | 未開始 |
+| 12c 条件比較 | CPU | 0 / 1 分析 | 未開始 |
+| 12d 層別分析 | CPU | 0 / 1 分析 | 未開始 |
+| 12e カテゴリー比較 | CPU | 0 / 1 分析 | 未開始 |
+| 12f 指標比較 | CPU | 0 / 1 分析 | 未開始 |
+| 12g 出力との対応 | CPU | 0 / 1 分析 | 未開始 |
+| 12h 感度分析 | CPU | 0 / 1 分析 | 未開始 |
+| 12i 図表・レポート | CPU | 0 / 1 分析 | 未開始 |
+
+[工程予定・Colab](main_experiment/notebooks/phase_04_analysis/README.md)
+
+</details>
+
+<details>
+<summary>カテゴリー別・実行資源</summary>
+
+| カテゴリー | 採択 / 目標 | 探索 / 初期候補 |
+|---|---:|---:|
+| 乗り物 | 0 / 10 | 0 / 20 |
+| 陸上哺乳類 | 0 / 10 | 0 / 20 |
+| 海洋動物 | 0 / 10 | 0 / 20 |
+| 昆虫 | 0 / 10 | 0 / 20 |
+| 楽器 | 0 / 10 | 0 / 20 |
+| 果物 | 0 / 10 | 0 / 20 |
+| 家具 | 0 / 10 | 0 / 20 |
+| 道具 | 0 / 10 | 0 / 20 |
+| 植物 | 0 / 10 | 0 / 20 |
+| 自然現象 | 0 / 10 | 0 / 20 |
+
+GitHub API上限：500回/60分（通常450回、保存予備50回）。利用実績・費用・GPU時間・保存容量は未計測。
+
+</details>
+
+技術テストrun：未開始。
+
+保存済みmanifestから自動更新します。Web版も同じREADMEを表示するため、閲覧時のGitHub API呼出しは不要です。
+
+<!-- main-experiment-progress:end -->
 
 [共通基盤・使い方](main_experiment/README.md) ｜ [ノートブック予定](main_experiment/notebooks/README.md) ｜ [実行データ](main_experiment/runs/README.md)
 
@@ -134,12 +231,12 @@ GraduationThesis/
 │   │   ├── phase_02_training/
 │   │   ├── phase_03_inference/
 │   │   └── phase_04_analysis/
-│   ├── runs/                  # 実行データ（run未作成）
+│   ├── runs/                  # 実行データ・run別進捗（run未作成）
 │   ├── tests/                 # 単体試験
 │   └── requirements.txt
 ├── website/
 │   ├── build.py               # GitHub Pages生成
-│   └── dashboard/             # 進捗ダッシュボード
+│   └── app.js                 # README・資料の統合ビューア
 ├── Interim_Posters/           # 中間ポスター
 └── lab_meeting_slides/        # 研究室ミーティング資料
 ```

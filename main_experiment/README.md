@@ -1,6 +1,6 @@
 # 本実験 共通基盤
 
-[統合プロトコル v0.99](../docs/main_experiment_protocol_v0_99.md) ｜ [進捗ダッシュボード](https://ryouy.github.io/GraduationThesis/dashboard/) ｜ [リポジトリTOP](../README.md)
+[統合プロトコル v0.99](../docs/main_experiment_protocol_v0_99.md) ｜ [本実験の進捗](../README.md#本実験の進捗) ｜ [リポジトリTOP](../README.md)
 
 **基盤実装段階。** Phase 1〜4の研究処理・Colab本体・技術テスト・正式採択・本実験はまだ実施していません。設定の未確定箇所（費用、追加モデルrevision、実装定数など）は埋めずに残しています。v1.0凍結前の本実験開始は禁止です。
 
@@ -35,7 +35,7 @@
 
 manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）から各工程の保存済み数を集計する。steps に status、target、message、counts（合格・不合格・監査待ち等）、resume_from、missing、errors、links を保存できる。categories はカテゴリーごとの探索・確認・採択等、metrics は公開可能な数値集計のみを指定。件数の単位はconfig/phases.jsonを参照。正式採択後に対象数を更新する。未確定分母はnullにする。テストrunと本番runを分ける。
 
-ダッシュボードはGitHub Pagesのビルド時にmanifestから静的JSONを生成する。ページ閲覧にGitHub APIは不要。表示は最終保存・デプロイ時点であり、未保存のColab内部状況は表示されない。
+進捗はトップREADMEの専用マーカー内に統合。Checkpoint.save_batch／publish_progressがmanifest、run別progress.md、progress_index.json、READMEの進捗欄を同一コミットで更新する。READMEの他の節は変更しない。技術テストと本実験を分離し、各runの詳細記録も保持。Web版は同じREADMEを通常の資料閲覧画面で表示するため別画面・閲覧時API呼出しは不要。表示は最終保存（Web版は最終デプロイ）時点。READMEと索引を固定HEADから各1回読み、更新ファイルを一括tree生成する。
 
 ## テスト
 

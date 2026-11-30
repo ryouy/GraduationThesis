@@ -1,37 +1,173 @@
-"""保存済みmanifestから静的ダッシュボードデータを生成する。ネットワーク不要。"""
+"""manifestからGitHub README内の進捗欄を生成する。追加のWeb APIは不要。"""
 import json
+import re
 from pathlib import Path
-from .validation import config, json_bytes
+from html import escape
+from urllib.parse import quote, urlsplit
+from .validation import config, json_bytes, safe_id
+
+START = "<!-- main-experiment-progress:start -->"
+END = "<!-- main-experiment-progress:end -->"
+REGISTRY = "main_experiment/runs/progress_index.json"
+LABELS = {"not_started":"未開始","running":"実行中","audit_wait":"監査待ち","completed":"完了",
+          "error":"エラー","paused":"停止・再開待ち","rejected":"不合格"}
+
+def summarize(m):
+    safe_id(m["run_id"])
+    totals={}
+    sizes=0
+    for chunk in m["chunks"].values():
+        step=chunk["step_id"]
+        totals[step]=totals.get(step,0)+chunk["units"]
+        sizes+=sum(a["bytes"] for a in chunk["artifacts"])
+    steps={}
+    for phase in config("phases")["phases"]:
+        for s in phase["steps"]:
+            state=m.get("steps",{}).get(s["id"],{})
+            steps[s["id"]]={**{k:state[k] for k in ("status","target","message","counts","links","resume_from","missing","errors") if k in state},
+                            "saved":totals.get(s["id"],0)}
+    metrics={k:v for k,v in m.get("metrics",{}).items() if k in {"github_api","api_tokens","api_usd","gpu_seconds","adopted_concepts","formal_confirmed","probe_passed","cue_complete","audited"}}
+    metrics["saved_bytes"]=sizes
+    return {"run_id":m["run_id"],"mode":m["mode"],"updated_at":m.get("updated_at"),"steps":steps,
+            "categories":m.get("categories",{}),"metrics":metrics,
+            "manifest_path":"main_experiment/runs/"+m["run_id"]+"/manifest.json"}
 
 def make_dashboard(root):
     root=Path(root)
-    phases=config("phases")["phases"]
     runs=[]
     for path in sorted((root/"runs").glob("*/manifest.json")):
         m=json.loads(path.read_text(encoding="utf-8"))
         if m.get("schema")!=1 or m.get("run_id")!=path.parent.name:
             raise ValueError("不正manifest: "+str(path))
-        totals={}
-        sizes=0
-        for chunk in m["chunks"].values():
-            step=chunk["step_id"]
-            totals[step]=totals.get(step,0)+chunk["units"]
-            sizes+=sum(a["bytes"] for a in chunk["artifacts"])
-        steps={}
-        for phase in phases:
-            for s in phase["steps"]:
-                state=m.get("steps",{}).get(s["id"],{})
-                steps[s["id"]]={**{k:state[k] for k in ("status","target","message","counts","links","resume_from","missing","errors") if k in state},
-                    "saved":totals.get(s["id"],0)}
-        # 予備runと本番runを混ぜない。metricsは呼出し側が明示した公開可能な集計だけ。
-        metrics={k:v for k,v in m.get("metrics",{}).items() if k in {"github_api","api_tokens","api_usd","gpu_seconds","adopted_concepts","formal_confirmed","probe_passed","cue_complete","audited"}}
-        metrics["saved_bytes"]=sizes
-        runs.append({"run_id":m["run_id"],"mode":m["mode"],"updated_at":m.get("updated_at"),"steps":steps,
-                     "categories":m.get("categories",{}),"metrics":metrics,
-                     "manifest_path":"main_experiment/runs/"+m["run_id"]+"/manifest.json"})
-    return {"schema":1,"protocol":"0.99","phases":phases,"runs":runs,"target_concepts":100,
-            "categories":config("experiment")["categories"]}
+        runs.append(summarize(m))
+    return {"schema":1,"protocol":"0.99","phases":config("phases")["phases"],"runs":runs,
+            "target_concepts":100,"categories":config("experiment")["categories"]}
 
 def write_dashboard(root,destination):
     Path(destination).write_bytes(json_bytes(make_dashboard(root)))
 
+def text(value):
+    """表の列・HTML・Markdownリンクを壊さない表示文字列。"""
+    if value is None:
+        return "—"
+    if isinstance(value,(dict,list)):
+        value=json.dumps(value,ensure_ascii=False,sort_keys=True)
+    return escape(str(value).replace("\n"," ").replace("\r"," "),quote=False).replace("|","&#124;").replace("[","&#91;").replace("]","&#93;").replace("*","&#42;").replace("_","&#95;").replace("\u0060","&#96;").replace("\\","&#92;")
+
+def num(value):
+    return f"{value:,}" if isinstance(value,(int,float)) and not isinstance(value,bool) else "未確定"
+
+def state(run,s):
+    return run.get("steps",{}).get(s["id"],{}) if run else {}
+
+def done(run,steps):
+    return sum(state(run,s).get("status")=="completed" for s in steps)
+
+def phase_status(run,steps):
+    statuses=[state(run,s).get("status","not_started") for s in steps]
+    if all(x=="completed" for x in statuses):
+        return "完了"
+    for x in ("error","paused","audit_wait","running","rejected"):
+        if x in statuses:
+            return LABELS[x]
+    return "進行中" if "completed" in statuses else "未開始"
+
+def safe_link(label,url):
+    if not isinstance(url,str) or re.search(r"[\s<>()\\]",url):
+        return None
+    u=urlsplit(url)
+    if u.scheme!="https" or not u.hostname:
+        return None
+    return "["+text(label)+"]("+url+")"
+
+def render_run(run=None, *, prefix="", test=False):
+    phases=config("phases")["phases"]
+    all_steps=[s for p in phases for s in p["steps"]]
+    m=run.get("metrics",{}) if run else {}
+    adopted=m.get("adopted_concepts",0 if not run else None)
+    if run:
+        label=("技術テスト" if test else "本実験・準備")
+        header=f"**{label}：{text(run['run_id'])}**　｜　**完了工程：{done(run,all_steps)} / {len(all_steps)}**"
+        if not test:
+            header+=f"　｜　**正式採択X：{num(adopted)} / 100（目標）**"
+        lines=[header,"",f"最終保存：{text(run.get('updated_at'))}　｜　[manifest]({prefix}main_experiment/runs/{quote(run['run_id'])}/manifest.json)",""]
+    else:
+        lines=["**本実験：未開始**　｜　**完了工程：0 / 20**　｜　**正式採択X：0 / 100（目標）**","",
+               "共通基盤は実装済み。Colab作成・技術試験・正式候補探索はこれからです。",""]
+    lines+=["| フェーズ | 完了工程 | 状態 |","|---|---:|---|"]
+    for i,p in enumerate(phases,1):
+        lines.append(f"| {i}. {p['label']} | {done(run,p['steps'])} / {len(p['steps'])} | {phase_status(run,p['steps'])} |")
+    lines.append("")
+    for i,p in enumerate(phases,1):
+        lines+=["<details>",f"<summary>Phase {i}：{p['label']}（{done(run,p['steps'])} / {len(p['steps'])}）</summary>","",
+                "| 工程 | 環境 | 保存済み / 対象数 | 状態 |","|---|---|---:|---|"]
+        details=[]
+        for s in p["steps"]:
+            v=state(run,s)
+            target=v.get("target",s["target"])
+            suffix="" if "target" in v else "（計画値）" if run and target is not None else ""
+            lines.append(f"| {s['id'].split('_')[0]} {s['label']} | {s['environment']} | {num(v.get('saved',0))} / {num(target)} {s['unit']}{suffix} | {LABELS.get(v.get('status','not_started'),'不明')} |")
+            fields=[(k,v.get(k)) for k in ("counts","resume_from","missing","errors","message") if v.get(k) is not None]
+            links=[safe_link(k,url) for k,url in v.get("links",{}).items()] if isinstance(v.get("links"),dict) else []
+            links=[x for x in links if x]
+            if fields or links:
+                names={"counts":"内訳","resume_from":"再開位置","missing":"欠損","errors":"エラー","message":"メモ"}
+                details.append("- **"+text(s["label"])+"**："+ " ／ ".join([names[k]+" "+text(val) for k,val in fields]+links))
+        lines+=["",*details,"",f"[工程予定・Colab]({prefix}main_experiment/notebooks/{p['id']}/README.md)","","</details>",""]
+    lines+=["<details>","<summary>カテゴリー別・実行資源</summary>","",
+            "| カテゴリー | 採択 / 目標 | 探索 / 初期候補 | 確認 | 監査 |","|---|---:|---:|---:|---:|"]
+    for cat in config("experiment")["categories"]:
+        v=run.get("categories",{}).get(cat,{}) if run else {}
+        default=None if run else 0
+        lines.append(f"| {cat} | {num(v.get('adopted',default))} / 10 | {num(v.get('explored',default))} / 20 | {num(v.get('confirmed',default))} | {num(v.get('audited',default))} |")
+    api=m.get("github_api",{})
+    values=[("正式確認候補",m.get("formal_confirmed")),("Probe通過",m.get("probe_passed")),
+            ("Cue充足ペア",m.get("cue_complete")),("人手監査済み",m.get("audited")),
+            ("GitHub API残り枠（保存前の記録）",f"{api['remaining']} / {api.get('limit',500)}" if "remaining" in api else None),
+            ("API使用トークン",m.get("api_tokens")),("API費用 USD",m.get("api_usd")),
+            ("GPU時間（秒）",m.get("gpu_seconds")),("保存容量（bytes）",m.get("saved_bytes"))]
+    lines+=["","| 指標 | 記録値 |","|---|---:|",*[f"| {k} | {text(v)} |" for k,v in values],"",
+            "GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。","","</details>",""]
+    return "\n".join(lines)
+
+def render_root(registry):
+    runs=list(registry["runs"].values())
+    production=sorted((r for r in runs if r["mode"]!="test"),key=lambda r:(r.get("updated_at") or "",r["run_id"]),reverse=True)
+    tests=sorted((r for r in runs if r["mode"]=="test"),key=lambda r:(r.get("updated_at") or "",r["run_id"]),reverse=True)
+    lines=[START,"",render_run(production[0] if production else None)]
+    if tests:
+        t=tests[0]
+        lines+=["<details>",f"<summary>技術テスト（最新：{text(t['run_id'])}）</summary>","",render_run(t,test=True),"</details>",""]
+    else:
+        lines+=["技術テストrun：未開始。",""]
+    if runs:
+        lines+=["<details>","<summary>全runの記録</summary>","",
+                "| Run | 種別 | 最終保存 |","|---|---|---|"]
+        for r in production+tests:
+            rid=safe_id(r["run_id"])
+            lines.append(f"| [{text(rid)}](main_experiment/runs/{quote(rid)}/progress.md) | {'技術テスト' if r['mode']=='test' else '本実験・準備'} | {text(r.get('updated_at'))} |")
+        lines+=["","</details>",""]
+    lines+=["保存済みmanifestからチェックポイントと同時に更新します。Web版も同じREADMEを表示します。","",END]
+    return "\n".join(lines)
+
+def replace_section(readme,registry):
+    if readme.count(START)!=1 or readme.count(END)!=1 or readme.index(START)>=readme.index(END):
+        raise RuntimeError("README進捗マーカーが不正。既存READMEを上書きせず停止")
+    start=readme.index(START);end=readme.index(END)+len(END)
+    return readme[:start]+render_root(registry)+readme[end:]
+
+def progress_files(storage,head,manifest):
+    """既存READMEを固定HEADから読み、進捗領域だけ置換。manifestと同一commitで公開。"""
+    raw=storage.read_bytes("README.md",ref=head,reserve=True)
+    if raw is None:
+        raise RuntimeError("READMEが見つからない")
+    prior=storage.read_bytes(REGISTRY,ref=head,reserve=True,missing_ok=True)
+    registry=json.loads(prior) if prior else {"schema":1,"runs":{}}
+    if registry.get("schema")!=1 or not isinstance(registry.get("runs"),dict):
+        raise RuntimeError("進捗索引の形式が不正")
+    run=summarize(manifest)
+    registry["runs"][run["run_id"]]=run
+    readme=replace_section(raw.decode("utf-8"),registry)
+    detail="# Run: "+text(run["run_id"])+"\n\n"+render_run(run,prefix="../../../",test=run["mode"]=="test")
+    return {"README.md":readme.encode("utf-8"),REGISTRY:json_bytes(registry),
+            "main_experiment/runs/"+run["run_id"]+"/progress.md":detail.encode("utf-8")}

@@ -5,12 +5,12 @@ from pathlib import Path
 from main_experiment.common.validation import sha256, safe_path, validate_notebook, config, config_digest
 from main_experiment.common.rate_limit import RateLimiter, RateLimitError
 from main_experiment.common.checkpoint import Checkpoint
-from main_experiment.common.dashboard import make_dashboard
+from main_experiment.common.dashboard import make_dashboard, START, END, REGISTRY, replace_section
 
 class FakeStorage:
     def __init__(self, limiter):
         self.limiter=limiter
-        self.data={}
+        self.data={"README.md":("# Thesis\n\n"+START+"\nold\n"+END+"\n\n# Other").encode()}
         self.revision="initial"
     def head(self): return self.revision
     def read_bytes(self,path,**kwargs):
@@ -76,7 +76,10 @@ class CommonTests(unittest.TestCase):
                           {"chunk_id":"two","step_id":"01_concept_candidates","artifacts":{"two.csv":b"b"},"units":2}])
             self.assertEqual(len(c.manifest["chunks"]),2)
             self.assertEqual(c.pending(["one","two"]),[])
-            self.assertEqual(len(s.data),3)
+            self.assertEqual(len(s.data),6)
+            self.assertIn(b'0 / 20',s.data['README.md'])
+            self.assertIn(b'# Other',s.data['README.md'])
+            self.assertIn(b'batch',s.data[REGISTRY])
     def test_dashboard_no_fake_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=make_dashboard(tmp)
@@ -91,3 +94,26 @@ class CommonTests(unittest.TestCase):
             self.assertEqual(d["metrics"]["saved_bytes"],20)
             self.assertEqual(d["mode"],"test")
 
+
+    def test_progress_preserves_readme_and_separates_test(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=FakeStorage(RateLimiter(Path(tmp)/"ledger.json",confirmed_idle=True))
+            prod=Checkpoint(s,"real",code_commit="a",config_sha256="b",mode="main")
+            prod.save("one","01_concept_candidates",{"a.csv":b"x"},units=3,
+                      progress={"status":"running","target":200})
+            test=Checkpoint(s,"test",code_commit="a",config_sha256="b",mode="test")
+            test.save("one","01_concept_candidates",{"a.csv":b"x"},units=5,
+                      progress={"status":"completed","target":5})
+            body=s.data["README.md"].decode()
+            self.assertIn("本実験・準備：real",body)
+            self.assertIn("技術テスト：test",body)
+            self.assertIn("3 / 200",body)
+            self.assertIn("5 / 5",body)
+            self.assertIn("# Other",body)
+            self.assertIn("main_experiment/runs/real/progress.md",body)
+            self.assertIn("main_experiment/runs/test/progress.md",body)
+            self.assertEqual(len(json.loads(s.data[REGISTRY])["runs"]),2)
+
+    def test_progress_marker_failure(self):
+        with self.assertRaises(RuntimeError):
+            replace_section("# No markers",{"schema":1,"runs":{}})

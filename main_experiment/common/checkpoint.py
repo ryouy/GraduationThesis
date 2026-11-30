@@ -3,6 +3,7 @@ from copy import deepcopy
 import hashlib
 from .validation import safe_id, safe_path, sha256, json_bytes
 from .logging_utils import utc_now
+from .dashboard import progress_files
 
 class Checkpoint:
     def __init__(self, storage, run_id, *, code_commit, config_sha256, mode="test"):
@@ -88,6 +89,7 @@ class Checkpoint:
         updated["updated_at"]=utc_now()
         updated["metrics"]["github_api"]=self.storage.limiter.snapshot()
         files[self.path]=json_bytes(updated)
+        files.update(progress_files(self.storage,self.head,updated))
         commit=self.storage.commit_batch(files,expected_head=self.head,message=f"Checkpoint {self.manifest['run_id']} ({len(seen)} chunks)")
         self.head,self.manifest=commit,updated
         return commit
@@ -112,7 +114,9 @@ class Checkpoint:
             updated["metrics"].update(metrics)
         updated["metrics"]["github_api"]=self.storage.limiter.snapshot()
         updated["updated_at"]=utc_now()
-        commit=self.storage.commit_batch({self.path:json_bytes(updated)},expected_head=self.head,
+        files={self.path:json_bytes(updated)}
+        files.update(progress_files(self.storage,self.head,updated))
+        commit=self.storage.commit_batch(files,expected_head=self.head,
                                         message=f"Progress {updated['run_id']} {step_id}")
         self.head,self.manifest=commit,updated
         return commit

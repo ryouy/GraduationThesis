@@ -67,9 +67,12 @@ def main():
     sys.path.insert(0, str(ROOT))
     # 共通基盤のオフライン単体試験をPagesビルドで実行。
     subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "main_experiment/tests", "-v"], cwd=ROOT, check=True)
-    from main_experiment.common.dashboard import write_dashboard
-    shutil.copytree(ROOT / "website/dashboard", OUT / "dashboard")
-    write_dashboard(ROOT / "main_experiment", OUT / "dashboard/data.json")
+    # 旧URLはトップREADMEの進捗欄に転送する（別画面を公開しない）。
+    (OUT / "dashboard").mkdir()
+    (OUT / "dashboard/index.html").write_text(
+        '<!doctype html><html lang="ja"><meta charset="utf-8"><meta http-equiv="refresh" '
+        'content="0;url=../?file=README.md#本実験の進捗"><title>本実験の進捗</title>'
+        '<a href="../?file=README.md#本実験の進捗">READMEの進捗欄を開く</a></html>', encoding="utf-8")
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()
     files = []
