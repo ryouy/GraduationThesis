@@ -107,3 +107,13 @@ main{container-type:inline-size}
 #sidebar>.sidebar-tools,#sidebar>.search-row{flex-shrink:0}
 #tree{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}
 @media(max-width:650px){#sidebar{display:none}#sidebar.open{display:flex}}
+
+/* Discreet name/content switch and matching excerpts. */
+#search{flex:1 1 0;width:0}
+#search-mode{flex:none;white-space:nowrap;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:10px;line-height:15px;padding:0 3px 0 5px;color:var(--muted)}
+#search-mode[aria-pressed=true]{color:var(--link);font-weight:600}
+#search-mode:focus-visible{outline:1px solid var(--link)}
+#tree .search-result{margin-bottom:5px}
+#tree .search-excerpt{font-size:11px;line-height:1.45;color:var(--muted);padding:0 6px 4px;overflow-wrap:anywhere;white-space:normal}
+#tree .search-excerpt mark{background:var(--hover);color:var(--fg);font-weight:600}
+#tree .search-status{font-size:11px;color:var(--muted);padding:4px 6px;overflow-wrap:anywhere}
