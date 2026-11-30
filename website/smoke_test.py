@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     verify('Home icon precedes theme',!!home&&home.nextElementSibling===get('theme')&&!!home.querySelector('svg')&&home.getAttribute('href')==='?file=README.md');
     verify('root README absent from file tree',!document.querySelector('#tree a[title="README.md"]'));
     verify('home breadcrumb contains only Home',get('crumb').textContent.trim()==='Home'&&get('crumb').querySelectorAll('a').length===1);
-    const file=document.querySelector('#tree a');
+    const file=document.querySelector('#tree .file-entry');
     verify('file names do not wrap',getComputedStyle(file).whiteSpace==='nowrap');
     verify('file names fade',getComputedStyle(file).maskImage!=='none');
     const notebook=document.querySelector('#tree [data-ext="ipynb"]'), csv=document.querySelector('#tree [data-ext="csv"]'), folder=document.querySelector('#tree .folder-entry');
@@ -59,6 +59,11 @@ document.addEventListener('DOMContentLoaded',async()=>{
     verify('notebook orange',getComputedStyle(notebook).getPropertyValue('--file-color').trim()===getComputedStyle(notebook).getPropertyValue('--file-notebook').trim());
     verify('folder icon',getComputedStyle(folder,'::before').maskImage!=='none');
     const branch=folder.parentElement, children=branch.querySelector(':scope > .tree-children');
+    const action=folder.querySelector('.folder-view');
+    verify('folder action beside name',!!action&&action.textContent===''&&action.title==='フォルダを表示'&&action.getAttribute('href')==='?file=docs');
+    verify('folder action visible while collapsed',getComputedStyle(action).display==='inline-flex');
+    verify('folder action icon',getComputedStyle(action,'::before').maskImage!=='none');
+    verify('no redundant folder action in children',!children.querySelector(':scope > .folder-view'));
     verify('collapsed folder hides child guides',!!children&&getComputedStyle(children).display==='none');
     folder.click();
     verify('expanded folder shows guide',branch.open&&getComputedStyle(children).display==='block'&&getComputedStyle(children).borderLeftWidth==='1px'&&getComputedStyle(children).borderLeftStyle==='solid');
