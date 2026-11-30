@@ -6,6 +6,13 @@
 
 [リポジトリTOP](../README.md) ｜ [採用根拠・実験結果の詳細](main_experiment_protocol_v0_98_evidence.md) ｜ [旧v0.97（保存）](main_experiment_protocol_v0_97.md) ｜ [研究概要](research_overview.md)
 
+<details>
+<summary>実験全体のフロー図（クリックして展開）</summary>
+
+[![実験全体のフロー図 — 統合プロトコル v0.98](figures/protocol_v098_vertical_flow.svg)](figures/protocol_v098_vertical_flow.svg)
+
+</details>
+
 ## 最初に確認：現在地と次の作業
 
 | 項目 | 状態 |
