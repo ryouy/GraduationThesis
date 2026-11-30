@@ -95,6 +95,7 @@ GraduationThesis/
 │   ├── research_overview.md   # 研究目的・問い・意義
 │   ├── methods.md             # 分析手法・測定指標
 │   ├── reference/             # 研究理解のための参考資料
+│   ├── history/               # 初期テーマ候補・旧README
 │   ├── experimental_design.md # 実験条件・分析計画
 │   ├── main_experiment_protocol_v0_99.md # 現行の準備プロトコル
 │   ├── main_experiment_protocol_v0_98.md # 旧版（保存）
@@ -121,7 +122,7 @@ GraduationThesis/
 - 過去の実験記録は、後から都合よく書き換えず、実行時点の記録として保持します。
 - **ノートブックは上書きしない。** 修正・APIモデル変更・実験条件変更・実装改善は、実行前であっても新しいバージョン名の `.ipynb` を別ファイルとして作成し、旧版をそのまま保持する。新しい実験版には独立した `run_id` と結果保存先を割り当て、旧結果も上書きしない。
 - **研究データ・実験結果の保存はGitHubで完結させる。** Google Driveは使用しない。Colabのローカル領域は一時作業用とし、`GITHUB_RESULTS_TOKEN` で実験別・run別のGitHub保存先にチェックポイントと結果を保存・復元する。大容量データはGitHub Releasesを使用し、APIは毎時500回以下（通常枠450回を目安）とする。既存成果物は上書きせず、保存失敗時は停止する。
-- 古いREADMEは [README_previous_20261103.md](README_previous_20261103.md) に保存しています。旧状況の参照用であり、現在の方針には最新のドキュメントを優先してください。
+- [過去の研究テーマ・旧README](docs/history/README.md) — 初期のテーマ候補と当時の研究状況（歴史的記録）。
 
 
 ## 過去のProbe再解析結果（2026-11-11・Phi）
