@@ -56,6 +56,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
     verify('file names fade',getComputedStyle(file).maskImage!=='none');
     const notebook=document.querySelector('#tree [data-ext="ipynb"]'), csv=document.querySelector('#tree [data-ext="csv"]'), folder=document.querySelector('#tree .folder-entry');
     verify('file types and folder distinct',!!notebook&&!!csv&&!!folder&&getComputedStyle(notebook).color!==getComputedStyle(csv).color&&getComputedStyle(folder).color!==getComputedStyle(notebook).color);
+    verify('notebook defaults to Pages',notebook.getAttribute('href')==='?file=docs%2Fsample.ipynb'&&!notebook.target);
+    verify('notebook Colab alternative',notebook.parentElement.querySelector('.notebook-colab').href.endsWith('/docs/sample.ipynb')&&notebook.parentElement.querySelector('.notebook-colab').target==='_blank');
     verify('notebook orange',getComputedStyle(notebook).getPropertyValue('--file-color').trim()===getComputedStyle(notebook).getPropertyValue('--file-notebook').trim());
     verify('folder icon',getComputedStyle(folder,'::before').maskImage!=='none');
     const branch=folder.parentElement, children=branch.querySelector(':scope > .tree-children');
@@ -102,7 +104,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     extra.remove();tree.scrollTop=0;
     const field=get('search'), mode=get('search-mode');
     field.value='sample';field.dispatchEvent(new Event('input'));
-    verify('name search',tree.querySelectorAll('a').length===2);
+    verify('name search',tree.querySelectorAll('.file-entry').length===2);
     field.value='本文固有キーワード';field.dispatchEvent(new Event('input'));
     verify('name search excludes content',!tree.querySelector('a'));
     mode.click();
