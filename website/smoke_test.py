@@ -102,9 +102,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
     verify('name search excludes content',!tree.querySelector('a'));
     mode.click();
     for(let i=0;i<50&&!tree.querySelector('mark');i++)await new Promise(r=>setTimeout(r,20));
-    verify('content search match',mode.textContent==='内容'&&tree.querySelector('a')?.title==='docs/sample.csv'&&tree.querySelector('mark')?.textContent==='本文固有キーワード');
+    verify('content search match',mode.getAttribute('aria-pressed')==='true'&&getComputedStyle(mode.querySelector('.search-content-icon')).display!=='none'&&getComputedStyle(mode.querySelector('.search-name-icon')).display==='none'&&tree.querySelector('a')?.title==='docs/sample.csv'&&tree.querySelector('mark')?.textContent==='本文固有キーワード');
     mode.click();
-    verify('switch back to filename',mode.textContent==='名前'&&!tree.querySelector('a'));
+    verify('switch back to filename',mode.getAttribute('aria-pressed')==='false'&&getComputedStyle(mode.querySelector('.search-name-icon')).display!=='none'&&!tree.querySelector('a'));
     field.value='';field.dispatchEvent(new Event('input'));
     verify('clear restores tree',!!tree.querySelector('details'));
     if(mobile)get('close-menu').click();
