@@ -1,5 +1,6 @@
 """manifestからGitHub README内の進捗欄を生成する。追加のWeb APIは不要。"""
 import json
+import math
 import re
 from pathlib import Path
 from html import escape
@@ -72,6 +73,49 @@ def phase_status(run,steps):
             return LABELS[x]
     return "進行中" if "completed" in statuses else "未開始"
 
+
+PHASE_SHORT = ("候補・説明文", "Probe・Cue準備", "本実験", "評価・分析")
+PHASE_COLORS = ("#5584b3", "#4c998b", "#b68a50", "#8a76aa")
+CHART_DIR = "main_experiment/runs"
+
+def _svg_chart(title, rows):
+    """静的な横棒グラフ。実績のない値は0または未記録、上限は計画値。"""
+    height=58+len(rows)*27
+    bar_x,bar_width=228,344
+    esc=lambda v: escape(str(v),quote=True)
+    out=[f'<svg xmlns="http://www.w3.org/2000/svg" width="680" height="{height}" viewBox="0 0 680 {height}" role="img" aria-label="{esc(title)}">',
+         f'<title>{esc(title)}</title><rect width="680" height="{height}" rx="10" fill="#f5f7fa"/>',
+         '<g font-family="system-ui, sans-serif" fill="#344054">',
+         f'<text x="16" y="26" font-size="15" font-weight="600">{esc(title)}</text>']
+    for i,(label,n,d,color) in enumerate(rows):
+        y=42+i*27
+        known=isinstance(n,(int,float)) and not isinstance(n,bool) and math.isfinite(n) and n>=0
+        valid_target=isinstance(d,(int,float)) and not isinstance(d,bool) and math.isfinite(d) and d>0
+        out += [f'<text x="16" y="{y+11}" font-size="12">{esc(label)}</text>',
+                f'<rect x="{bar_x}" y="{y}" width="{bar_width}" height="12" rx="4" fill="#dfe5eb"/>']
+        if known and valid_target and n>0:
+            width=bar_width*min(1,n/d)
+            out.append(f'<rect x="{bar_x}" y="{y}" width="{width:.2f}" height="12" rx="4" fill="{color}"/>')
+        shown_n=num(n) if known else "—"
+        shown_d=num(d) if valid_target else "—"
+        out.append(f'<text x="663" y="{y+11}" font-size="12" text-anchor="end">{esc(shown_n)} / {esc(shown_d)}</text>')
+    out.append("</g></svg>")
+    return ("".join(out)+"\n").encode("utf-8")
+
+def chart_files(run, base=CHART_DIR):
+    phases=config("phases")["phases"]
+    phase_rows=[(f"Phase {i+1}　{PHASE_SHORT[i]}",done(run,p["steps"]),len(p["steps"]),PHASE_COLORS[i])
+                for i,p in enumerate(phases)]
+    cats=run.get("categories",{}) if run else {}
+    cat_rows=[(cat,cats.get(cat,{}).get("adopted",None if run else 0),10,"#5584b3")
+              for cat in config("experiment")["categories"]]
+    return {base+"/phase_progress.svg":_svg_chart("フェーズ別・完了工程数",phase_rows),
+            base+"/category_progress.svg":_svg_chart("カテゴリー別・正式採択数",cat_rows)}
+
+def latest_production(registry):
+    runs=[r for r in registry["runs"].values() if r["mode"]!="test"]
+    return max(runs,key=lambda r:(r.get("updated_at") or "",r["run_id"]),default=None)
+
 def safe_link(label,url):
     if not isinstance(url,str) or re.search(r"[\s<>()\\]",url):
         return None
@@ -80,7 +124,7 @@ def safe_link(label,url):
         return None
     return "["+text(label)+"]("+url+")"
 
-def render_run(run=None, *, prefix="", test=False):
+def render_run(run=None, *, prefix="", test=False, chart_base=CHART_DIR):
     phases=config("phases")["phases"]
     all_steps=[s for p in phases for s in p["steps"]]
     m=run.get("metrics",{}) if run else {}
@@ -94,7 +138,7 @@ def render_run(run=None, *, prefix="", test=False):
     else:
         lines=["**本実験：未開始**　｜　**完了工程：0 / 20**　｜　**正式採択X：0 / 100（目標）**","",
                "共通基盤は実装済み。Colab作成・技術試験・正式候補探索はこれからです。",""]
-    lines+=["| フェーズ | 完了工程 | 状態 |","|---|---:|---|"]
+    lines+=[f"![フェーズ別の完了工程数]({chart_base}/phase_progress.svg)","", "| フェーズ | 完了工程 | 状態 |","|---|---:|---|"]
     for i,p in enumerate(phases,1):
         lines.append(f"| {i}. {p['label']} | {done(run,p['steps'])} / {len(p['steps'])} | {phase_status(run,p['steps'])} |")
     lines.append("")
@@ -114,8 +158,10 @@ def render_run(run=None, *, prefix="", test=False):
                 names={"counts":"内訳","resume_from":"再開位置","missing":"欠損","errors":"エラー","message":"メモ"}
                 details.append("- **"+text(s["label"])+"**："+ " ／ ".join([names[k]+" "+text(val) for k,val in fields]+links))
         lines+=["",*details,"",f"[工程予定・Colab]({prefix}main_experiment/notebooks/{p['id']}/README.md)","","</details>",""]
-    lines+=["<details>","<summary>カテゴリー別・実行資源</summary>","",
-            "| カテゴリー | 採択 / 目標 | 探索 / 初期候補 | 確認 | 監査 |","|---|---:|---:|---:|---:|"]
+    lines+=["<details>","<summary>カテゴリー別・実行資源</summary>",""]
+    if not test:
+        lines+=[f"![カテゴリー別の正式採択数]({chart_base}/category_progress.svg)",""]
+    lines+=["| カテゴリー | 採択 / 目標 | 探索 / 初期候補 | 確認 | 監査 |","|---|---:|---:|---:|---:|"]
     for cat in config("experiment")["categories"]:
         v=run.get("categories",{}).get(cat,{}) if run else {}
         default=None if run else 0
@@ -137,7 +183,7 @@ def render_root(registry):
     lines=[START,"",render_run(production[0] if production else None)]
     if tests:
         t=tests[0]
-        lines+=["<details>",f"<summary>技術テスト（最新：{text(t['run_id'])}）</summary>","",render_run(t,test=True),"</details>",""]
+        lines+=["<details>",f"<summary>技術テスト（最新：{text(t['run_id'])}）</summary>","",render_run(t,test=True,chart_base=CHART_DIR+"/"+t["run_id"]),"</details>",""]
     else:
         lines+=["技術テストrun：未開始。",""]
     if runs:
@@ -168,6 +214,8 @@ def progress_files(storage,head,manifest):
     run=summarize(manifest)
     registry["runs"][run["run_id"]]=run
     readme=replace_section(raw.decode("utf-8"),registry)
-    detail="# Run: "+text(run["run_id"])+"\n\n"+render_run(run,prefix="../../../",test=run["mode"]=="test")
+    detail="# Run: "+text(run["run_id"])+"\n\n"+render_run(run,prefix="../../../",test=run["mode"]=="test",chart_base=".")
     return {"README.md":readme.encode("utf-8"),REGISTRY:json_bytes(registry),
-            "main_experiment/runs/"+run["run_id"]+"/progress.md":detail.encode("utf-8")}
+            "main_experiment/runs/"+run["run_id"]+"/progress.md":detail.encode("utf-8"),
+            **chart_files(latest_production(registry)),
+            **chart_files(run,CHART_DIR+"/"+run["run_id"])}

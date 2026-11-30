@@ -35,7 +35,7 @@
 
 manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）から各工程の保存済み数を集計する。steps に status、target、message、counts（合格・不合格・監査待ち等）、resume_from、missing、errors、links を保存できる。categories はカテゴリーごとの探索・確認・採択等、metrics は公開可能な数値集計のみを指定。件数の単位はconfig/phases.jsonを参照。正式採択後に対象数を更新する。未確定分母はnullにする。テストrunと本番runを分ける。
 
-進捗はトップREADMEの専用マーカー内に統合。Checkpoint.save_batch／publish_progressがmanifest、run別progress.md、progress_index.json、READMEの進捗欄を同一コミットで更新する。READMEの他の節は変更しない。技術テストと本実験を分離し、各runの詳細記録も保持。Web版は同じREADMEを通常の資料閲覧画面で表示するため別画面・閲覧時API呼出しは不要。表示は最終保存（Web版は最終デプロイ）時点。READMEと索引を固定HEADから各1回読み、更新ファイルを一括tree生成する。
+進捗はトップREADMEの専用マーカー内に統合。Checkpoint.save_batch／publish_progressがmanifest、run別progress.md、progress_index.json、READMEの進捗欄・フェーズ別とカテゴリー別のSVGグラフを同一コミットで更新する。READMEの他の節（手動で管理するロードマップを含む）は変更しない。技術テストと本実験を分離し、各runの詳細記録も保持。Web版は同じREADMEを通常の資料閲覧画面で表示するため別画面・閲覧時API呼出しは不要。表示は最終保存（Web版は最終デプロイ）時点。READMEと索引を固定HEADから各1回読み、更新ファイルを一括tree生成する。
 
 ## テスト
 

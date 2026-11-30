@@ -5,7 +5,7 @@ from pathlib import Path
 from main_experiment.common.validation import sha256, safe_path, validate_notebook, config, config_digest
 from main_experiment.common.rate_limit import RateLimiter, RateLimitError
 from main_experiment.common.checkpoint import Checkpoint
-from main_experiment.common.dashboard import make_dashboard, START, END, REGISTRY, replace_section
+from main_experiment.common.dashboard import make_dashboard, START, END, REGISTRY, replace_section, chart_files, CHART_DIR
 
 class FakeStorage:
     def __init__(self, limiter):
@@ -76,7 +76,7 @@ class CommonTests(unittest.TestCase):
                           {"chunk_id":"two","step_id":"01_concept_candidates","artifacts":{"two.csv":b"b"},"units":2}])
             self.assertEqual(len(c.manifest["chunks"]),2)
             self.assertEqual(c.pending(["one","two"]),[])
-            self.assertEqual(len(s.data),6)
+            self.assertEqual(len(s.data),10)
             self.assertIn(b'0 / 20',s.data['README.md'])
             self.assertIn(b'# Other',s.data['README.md'])
             self.assertIn(b'batch',s.data[REGISTRY])
@@ -110,6 +110,8 @@ class CommonTests(unittest.TestCase):
             self.assertIn("3 / 200",body)
             self.assertIn("5 / 5",body)
             self.assertIn("# Other",body)
+            self.assertIn("main_experiment/runs/phase_progress.svg",body)
+            self.assertIn("main_experiment/runs/test/phase_progress.svg",body)
             self.assertIn("main_experiment/runs/real/progress.md",body)
             self.assertIn("main_experiment/runs/test/progress.md",body)
             self.assertEqual(len(json.loads(s.data[REGISTRY])["runs"]),2)
@@ -117,3 +119,31 @@ class CommonTests(unittest.TestCase):
     def test_progress_marker_failure(self):
         with self.assertRaises(RuntimeError):
             replace_section("# No markers",{"schema":1,"runs":{}})
+
+    def test_progress_graphs_no_test_pollution(self):
+        import xml.etree.ElementTree as ET
+        ns={"s":"http://www.w3.org/2000/svg"}
+        with tempfile.TemporaryDirectory() as tmp:
+            s=FakeStorage(RateLimiter(Path(tmp)/"ledger.json",confirmed_idle=True))
+            prod=Checkpoint(s,"main",code_commit="a",config_sha256="b",mode="main")
+            prod.save("one","01_concept_candidates",{"a.csv":b"x"},units=1,progress={"status":"completed"})
+            main_svg=s.data[CHART_DIR+"/phase_progress.svg"]
+            root=ET.fromstring(main_svg)
+            self.assertTrue(any(t.text=="1 / 2" for t in root.findall(".//s:text",ns)))
+            self.assertTrue(any(r.get("width")=="172.00" for r in root.findall(".//s:rect",ns)))
+            category=ET.fromstring(s.data[CHART_DIR+"/category_progress.svg"])
+            self.assertTrue(any(t.text=="— / 10" for t in category.findall(".//s:text",ns)))
+            test=Checkpoint(s,"test",code_commit="a",config_sha256="b",mode="test")
+            test.save("one","01_concept_candidates",{"a.csv":b"x"},units=1,progress={"status":"completed"})
+            self.assertEqual(s.data[CHART_DIR+"/phase_progress.svg"],main_svg)
+            self.assertIn(CHART_DIR+"/test/phase_progress.svg",s.data)
+
+    def test_progress_graphs_initial(self):
+        import xml.etree.ElementTree as ET
+        graphs=chart_files(None)
+        self.assertEqual(len(graphs),2)
+        for svg in graphs.values():
+            root=ET.fromstring(svg)
+            self.assertTrue(root.tag.endswith("svg"))
+        self.assertIn(b"0 / 2",graphs[CHART_DIR+"/phase_progress.svg"])
+        self.assertIn(b"0 / 10",graphs[CHART_DIR+"/category_progress.svg"])
