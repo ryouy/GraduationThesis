@@ -4,12 +4,41 @@ import json
 import re
 import shutil
 import subprocess
+import zipfile
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "_site"
 LOCAL = set("md csv png jpg jpeg gif webp svg pdf py json jsonl txt log tsv".split())
 ALLOWED = LOCAL | set("ipynb zip npz npy parquet xlsx pptx docx".split())
 MAX_LOCAL = 25 * 1024 * 1024
+
+# Search readable content, not notebook outputs or binary arrays.
+TEXT_TYPES = set("md csv tsv py json jsonl txt log svg ipynb pdf docx pptx xlsx".split())
+MAX_SEARCH = 25 * 1024 * 1024
+
+def extract_text(src, suffix):
+    if suffix == "ipynb":
+        data = json.loads(src.read_text(encoding="utf-8-sig"))
+        return "\n".join("".join(c.get("source", [])) for c in data.get("cells", []))
+    if suffix == "pdf":
+        proc = subprocess.run(["pdftotext", "-layout", str(src), "-"], capture_output=True, timeout=45, check=True)
+        return proc.stdout.decode("utf-8", errors="replace")
+    if suffix in {"docx", "pptx", "xlsx"}:
+        with zipfile.ZipFile(src) as z:
+            names = [n for n in z.namelist() if (
+                suffix == "docx" and n == "word/document.xml"
+                or suffix == "pptx" and re.fullmatch(r"ppt/slides/slide\d+\.xml", n)
+                or suffix == "xlsx" and (n == "xl/sharedStrings.xml" or re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n))
+            )]
+            if sum(z.getinfo(n).file_size for n in names) > MAX_SEARCH:
+                raise ValueError("expanded document exceeds search limit")
+            parts = []
+            for n in sorted(names):
+                root = ET.fromstring(z.read(n))
+                parts.extend(e.text for e in root.iter() if e.tag.rsplit("}", 1)[-1] in {"t", "v"} and e.text)
+            return "\n".join(parts)
+    return src.read_text(encoding="utf-8-sig", errors="replace")
 
 def main():
     if OUT.exists():
@@ -36,6 +65,8 @@ def main():
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()
     files = []
+    search_entries = []
+    search_skipped = []
     for name in sorted(filter(None, tracked)):
         rel = Path(name)
         if any(part.startswith(".") for part in rel.parts) or rel.parts[0] == "website":
@@ -59,6 +90,40 @@ def main():
             else:
                 shutil.copyfile(src, dst)
         files.append({"path": name, "size": size, "local": local})
+        if suffix in TEXT_TYPES:
+            if size > MAX_SEARCH:
+                search_skipped.append(name)
+                continue
+            try:
+                searchable = OUT / "data" / rel if local and suffix == "md" else src
+                body = extract_text(searchable, suffix)
+                if body.strip():
+                    search_entries.append({"path": name, "text": body})
+                else:
+                    search_skipped.append(name)
+            except (OSError, ValueError, TypeError, subprocess.SubprocessError, zipfile.BadZipFile, ET.ParseError) as exc:
+                print(f"Search extraction skipped: {name}: {exc}")
+                search_skipped.append(name)
+    shards = []
+    batch = []
+    batch_size = 0
+    def flush():
+        if not batch:
+            return
+        name = f"search-{len(shards)}.json"
+        (OUT / name).write_text(json.dumps(batch, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        shards.append(name)
+    for entry in search_entries:
+        size = len(json.dumps(entry, ensure_ascii=False).encode("utf-8"))
+        if batch and batch_size + size > 2 * 1024 * 1024:
+            flush()
+            batch = []
+            batch_size = 0
+        batch.append(entry)
+        batch_size += size
+    flush()
+    (OUT / "search-index.json").write_text(json.dumps({"commit": commit, "shards": shards, "count": len(search_entries), "skipped": len(search_skipped)}, ensure_ascii=False), encoding="utf-8")
+    print(f"Content search: {len(search_entries)} files, {len(shards)} shards, {len(search_skipped)} skipped.")
     (OUT / "manifest.json").write_text(json.dumps({"commit": commit, "files": files}, ensure_ascii=False), encoding="utf-8")
     print(f"Indexed {len(files)} files; copied {sum(f['local'] for f in files)} files.")
 
