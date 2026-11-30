@@ -20,7 +20,13 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 [採用根拠・検証記録](docs/main_experiment_protocol_v0_98_evidence.md) ｜ [研究テーマ・実験の歩み（詳細・具体例つき）](docs/research_history.md) ｜ [旧v0.98（保存）](docs/main_experiment_protocol_v0_98.md) ｜ [旧v0.97（保存）](docs/main_experiment_protocol_v0_97.md)
 
-現在：初回50組中33組は旧基準の暫定通過。Probe学習・評価方法、概念ペア選定、Cue生成・選定の主要予備検証を終了した。**100 Xに向けた正式候補探索・独立確認・刺激準備は未実施。** 11/30に運用ルールを採用済み。次は共通コード・Colab・ダッシュボード実装、技術試験、候補探索・独立確認・刺激監査、出力評価v5の検証を行い、v1.0を凍結する。GitHub APIは毎時500回を上限とし、すべてのコードセル直前に日本語解説Markdownセルを設ける。
+現在：初回50組中33組は旧基準の暫定通過。Probe学習・評価方法、概念ペア選定、Cue生成・選定の主要予備検証を終了した。**100 Xに向けた正式候補探索・独立確認・刺激準備は未実施。** 11/30に運用ルールを採用済み。共通基盤・ダッシュボードを実装。次はColab実装、技術試験、候補探索・独立確認・刺激監査、出力評価v5の検証を行い、v1.0を凍結する。GitHub APIは毎時500回を上限とし、すべてのコードセル直前に日本語解説Markdownセルを設ける。
+
+## 本実験の進捗
+
+**[本実験ダッシュボード](https://ryouy.github.io/GraduationThesis/dashboard/)** — 各フェーズ・20工程・カテゴリー・run別の詳細進捗。保存済みmanifestから静的表示（API呼出しなし）。
+
+[共通基盤・使い方](main_experiment/README.md) ｜ [ノートブック予定](main_experiment/notebooks/README.md) ｜ [実行データ](main_experiment/runs/README.md)
 
 ## はじめに読む
 
@@ -58,7 +64,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | 補助解析 | 生成出力におけるXの明示的な言及 |
 | 入力規模 | 100概念なら**5,000入力・25,000回答**（Cueあり4,800＋Cueなし200、各入力5回） |
 
-これは**実施前の統合設計**です。追加Probe探索、正式採択、本番用Cueの作成・凍結、出力評価v5、人手監査、Colab・共通コード・ダッシュボードの実装検証は未完了です。統計推定・停止・実行管理の基本方針は採用済みです。詳細は[統合プロトコルv0.99](docs/main_experiment_protocol_v0_99.md)を参照してください。
+これは**実施前の統合設計**です。追加Probe探索、正式採択、本番用Cueの作成・凍結、出力評価v5、人手監査、Colab実装と共通基盤・ダッシュボードの実運用検証は未完了です。統計推定・停止・実行管理の基本方針は採用済みです。詳細は[統合プロトコルv0.99](docs/main_experiment_protocol_v0_99.md)を参照してください。
 
 ### これまでの予備実験
 
@@ -111,6 +117,29 @@ GraduationThesis/
 │   ├── README.md
 │   ├── 2026-10/               # 10月の実験
 │   └── 2026-11/               # 11月の実験
+├── main_experiment/          # 本実験（共通基盤実装、Colab未作成）
+│   ├── README.md
+│   ├── config/                # 実験・モデル・プロンプト・統計・工程設定
+│   ├── common/
+│   │   ├── rate_limit.py      # 毎時500回制限
+│   │   ├── github_storage.py  # Git・Release保存
+│   │   ├── checkpoint.py      # 中断再開・manifest
+│   │   ├── api_client.py      # 文章API・費用管理
+│   │   ├── model_loader.py    # モデルの固定revision
+│   │   ├── validation.py      # データ・日本語解説検査
+│   │   ├── logging_utils.py   # 構造化ログ
+│   │   └── dashboard.py       # 保存済み進捗集計
+│   ├── notebooks/             # 4フェーズの予定（ipynb未作成）
+│   │   ├── phase_01_preparation/
+│   │   ├── phase_02_training/
+│   │   ├── phase_03_inference/
+│   │   └── phase_04_analysis/
+│   ├── runs/                  # 実行データ（run未作成）
+│   ├── tests/                 # 単体試験
+│   └── requirements.txt
+├── website/
+│   ├── build.py               # GitHub Pages生成
+│   └── dashboard/             # 進捗ダッシュボード
 ├── Interim_Posters/           # 中間ポスター
 └── lab_meeting_slides/        # 研究室ミーティング資料
 ```
@@ -139,3 +168,4 @@ GraduationThesis/
 
 - [Probe再解析・独立評価実験](experiments/2026-11/1110_probe_reanalysis/README.md)：既存Hidden Stateを使った全252通りの学習ラベル置換検定と、新しい説明ファミリーによる汎化検証。
 - [Google Colabで実行](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-11/1110_probe_reanalysis/probe_reanalysis_and_independent_generalization.ipynb)
+

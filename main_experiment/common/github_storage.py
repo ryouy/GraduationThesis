@@ -1,0 +1,183 @@
+"""GitHubへの一括・追記型保存。通常GitとReleasesを分ける。"""
+import base64
+import hashlib
+import json
+import time
+from pathlib import Path
+from urllib.parse import quote, urlsplit
+import requests
+from .validation import safe_path, sha256
+from .rate_limit import RateLimitError
+
+class GitHubError(RuntimeError):
+    def __init__(self, status, operation):
+        self.status = status
+        super().__init__(f"GitHub {operation}: HTTP {status}")
+
+def git_blob_sha(data):
+    return hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+
+class GitHubStorage:
+    def __init__(self, repository, token, limiter, *, branch="main", session=None, retries=5):
+        if not token:
+            raise ValueError("GITHUB_RESULTS_TOKENが必要")
+        self.base = "https://api.github.com/repos/" + repository
+        self.repository, self.branch = repository, branch
+        self.limiter, self.retries = limiter, min(5, retries)
+        self.session = session or requests.Session()
+        self.headers = {"Authorization": "Bearer "+token, "Accept": "application/vnd.github+json",
+                        "X-GitHub-Api-Version": "2022-11-28"}
+
+    def _request(self, method, path, *, reserve=False, expected=(200,), retry_safe=None, headers=None, **kwargs):
+        url = path if path.startswith("https://") else self.base+path
+        host = urlsplit(url).hostname
+        if host not in {"api.github.com", "uploads.github.com"}:
+            raise ValueError("許可されていないGitHub APIホスト")
+        safe = method == "GET" if retry_safe is None else retry_safe
+        for attempt in range(self.retries+1):
+            self.limiter.acquire(reserve=reserve)
+            try:
+                response = self.session.request(method, url, headers={**self.headers, **(headers or {})},
+                                                timeout=(15,180), allow_redirects=False, **kwargs)
+            except requests.RequestException as exc:
+                if not safe or attempt == self.retries:
+                    raise GitHubError(0, method) from None
+                time.sleep(min(2**attempt, 60))
+                continue
+            self.limiter.observe(response.headers)
+            if response.status_code in expected:
+                return response
+            transient = response.status_code in {429,500,502,503,504}
+            if response.status_code == 403 and ("Retry-After" in response.headers or response.headers.get("X-RateLimit-Remaining") == "0"):
+                transient = True
+            if not safe or not transient or attempt == self.retries:
+                raise GitHubError(response.status_code, method)
+            # 枠が停止中なら次のacquireで安全に停止する。
+            time.sleep(min(2**attempt,60))
+        raise AssertionError("unreachable")
+
+    def get_json(self, path, *, reserve=False):
+        return self._request("GET", path, reserve=reserve).json()
+
+    def head(self, *, reserve=False):
+        return self.get_json("/git/ref/heads/"+quote(self.branch,safe=""), reserve=reserve)["object"]["sha"]
+
+    def read_bytes(self, path, *, ref=None, reserve=False, missing_ok=False):
+        response = self._request("GET", "/contents/"+quote(safe_path(path),safe="/"),
+                                 params={"ref":ref or self.branch}, reserve=reserve,
+                                 expected=(200,404) if missing_ok else (200,),
+                                 headers={"Accept":"application/vnd.github.raw+json"})
+        return None if response.status_code == 404 else response.content
+
+    def commit_batch(self, files, *, expected_head, message, reserve=True):
+        """content-addressed Git blobs + tree + commit + 非force ref更新。全ファイル同一コミット。
+        呼出し側はmanifestで不変ファイルを検査し、expected_headを固定する。
+        """
+        if not files:
+            raise ValueError("空の保存")
+        # read head/commit + blobs + tree + commit + ref + verify read の安全枠
+        self.limiter.require_capacity(len(files)+6, reserve=reserve)
+        actual = self.head(reserve=reserve)
+        if actual != expected_head:
+            raise RuntimeError("HEAD変更。最新manifestを読み直してください")
+        parent = self.get_json("/git/commits/"+actual,reserve=reserve)
+        entries = []
+        for name, data in sorted(files.items()):
+            if not isinstance(data, bytes) or len(data)>10_000_000:
+                raise ValueError("通常Gitには10MB以下のbytesのみ保存")
+            result = self._request("POST","/git/blobs",reserve=reserve,expected=(201,),retry_safe=True,
+                                   json={"encoding":"base64","content":base64.b64encode(data).decode()}).json()
+            if result["sha"] != git_blob_sha(data):
+                raise RuntimeError("blob SHA不一致")
+            entries.append({"path":safe_path(name),"mode":"100644","type":"blob","sha":result["sha"]})
+        tree = self._request("POST","/git/trees",reserve=reserve,expected=(201,),retry_safe=True,
+                             json={"base_tree":parent["tree"]["sha"],"tree":entries}).json()["sha"]
+        commit = self._request("POST","/git/commits",reserve=reserve,expected=(201,),
+                               json={"message":message,"tree":tree,"parents":[actual]}).json()["sha"]
+        try:
+            self._request("PATCH","/git/refs/heads/"+quote(self.branch,safe=""),reserve=reserve,
+                          json={"sha":commit,"force":False})
+        except GitHubError:
+            # 応答喪失時に成功済みか確認。競合時は上書きしない。
+            if self.head(reserve=reserve) != commit:
+                raise
+        if self.head(reserve=reserve) != commit:
+            raise RuntimeError("保存HEADの確認失敗。再開時に照合してください")
+        return commit
+
+    def release(self, tag, *, reserve=True):
+        path="/releases/tags/"+quote(tag,safe="")
+        r=self._request("GET",path,reserve=reserve,expected=(200,404))
+        if r.status_code==200:
+            return r.json()
+        # POSTの応答喪失・競合時はタグを再照会してから次の判断。
+        try:
+            return self._request("POST","/releases",reserve=reserve,expected=(201,),
+                                 json={"tag_name":tag,"target_commitish":self.branch,"name":tag,
+                                       "draft":False,"prerelease":True}).json()
+        except GitHubError:
+            r=self._request("GET",path,reserve=reserve,expected=(200,404))
+            if r.status_code==200:
+                return r.json()
+            raise
+
+    def assets(self, release_id, *, reserve=True):
+        items=[]
+        for page in range(1,11):
+            batch=self._request("GET",f"/releases/{release_id}/assets",reserve=reserve,
+                                params={"per_page":100,"page":page}).json()
+            items.extend(batch)
+            if len(batch)<100:
+                return items
+        raise RuntimeError("Release asset上限に接近。別Releaseへ分割")
+
+    def download_asset(self, asset_id, *, reserve=True):
+        r=self._request("GET",f"/releases/assets/{int(asset_id)}",reserve=reserve,
+                        headers={"Accept":"application/octet-stream"},expected=(200,302,303,307))
+        if r.status_code==200:
+            if "application/json" in r.headers.get("Content-Type",""):
+                raise RuntimeError("asset本体ではなくメタデータを受信")
+            return r.content
+        # 署名付きURLへ認証ヘッダを転送しない。保守的にこの転送も枠へ計上。
+        url=r.headers["Location"]
+        if urlsplit(url).scheme!="https":
+            raise RuntimeError("安全でないダウンロードURL")
+        self.limiter.acquire(reserve=reserve)
+        response=requests.get(url,timeout=(15,180),allow_redirects=False)
+        if response.status_code!=200:
+            raise GitHubError(response.status_code,"asset download")
+        return response.content
+
+    def upload_asset(self, tag, logical_name, data, *, reserve=True):
+        if not isinstance(data,bytes) or len(data)>1_000_000_000:
+            raise ValueError("assetは1GB以下に分割")
+        digest=sha256(data)
+        name=digest+"-"+Path(logical_name).name
+        if not name.isascii() or any(c not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-" for c in name):
+            raise ValueError("asset名はASCII英数・._-のみ")
+        rel=self.release(tag,reserve=reserve)
+        def existing():
+            assets=self.assets(rel["id"],reserve=reserve)
+            hit=next((a for a in assets if a["name"]==name),None)
+            return hit,len(assets)
+        hit,count=existing()
+        if hit is None:
+            if count>=900:
+                raise RuntimeError("900 asset到達。別Releaseに分割")
+            try:
+                hit=self._request("POST",rel["upload_url"].split("{")[0],reserve=reserve,expected=(201,),
+                                  params={"name":name},headers={"Content-Type":"application/octet-stream"},data=data).json()
+            except GitHubError:
+                hit,_=existing()
+                if hit is None:
+                    raise
+        if hit["size"]!=len(data) or hit.get("state")!="uploaded":
+            raise RuntimeError("既存assetが不完全。上書きせず手動確認")
+        # API digestが存在すれば照合、それ以外は本体を取得して確認。
+        if hit.get("digest"):
+            if hit["digest"]!="sha256:"+digest:
+                raise RuntimeError("asset digest不一致")
+        elif sha256(self.download_asset(hit["id"],reserve=reserve))!=digest:
+            raise RuntimeError("asset hash不一致")
+        return {"kind":"release","tag":tag,"asset_id":hit["id"],"name":name,"sha256":digest,"bytes":len(data)}
+

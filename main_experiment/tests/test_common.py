@@ -1,0 +1,83 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from main_experiment.common.validation import sha256, safe_path, validate_notebook, config, config_digest
+from main_experiment.common.rate_limit import RateLimiter, RateLimitError
+from main_experiment.common.checkpoint import Checkpoint
+from main_experiment.common.dashboard import make_dashboard
+
+class FakeStorage:
+    def __init__(self, limiter):
+        self.limiter=limiter
+        self.data={}
+        self.revision="initial"
+    def head(self): return self.revision
+    def read_bytes(self,path,**kwargs):
+        return self.data.get(path)
+    def commit_batch(self,files,*,expected_head,message):
+        if expected_head!=self.revision:
+            raise RuntimeError("conflict")
+        self.data.update(files)
+        self.revision=sha256(message.encode())
+        return self.revision
+
+class CommonTests(unittest.TestCase):
+    def test_config(self):
+        self.assertEqual(len(config("experiment")["categories"]),10)
+        self.assertEqual(sum(len(x["steps"]) for x in config("phases")["phases"]),20)
+        self.assertEqual(len(config_digest()),64)
+    def test_paths(self):
+        for p in ("../secret","/absolute","a//b","a/../b"):
+            with self.assertRaises(ValueError): safe_path(p)
+    def test_japanese_cells(self):
+        self.assertEqual(validate_notebook({"cells":[{"cell_type":"markdown","source":["日本語の説明"]},{"cell_type":"code","source":["print(1)"]}]}),[])
+        self.assertEqual(validate_notebook({"cells":[{"cell_type":"code"},{"cell_type":"markdown","source":["English"]},{"cell_type":"code"}]}),[0,2])
+    def test_rolling_limit_and_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            now=[10000.]
+            path=Path(tmp)/"ledger.json"
+            limit=RateLimiter(path,confirmed_idle=True,clock=lambda:now[0])
+            for _ in range(450): limit.acquire()
+            with self.assertRaises(RateLimitError): limit.acquire()
+            for _ in range(50): limit.acquire(reserve=True)
+            with self.assertRaises(RateLimitError): limit.acquire(reserve=True)
+            other=RateLimiter(path,clock=lambda:now[0])
+            self.assertEqual(other.snapshot()["remaining"],0)
+            now[0]+=3601
+            other.acquire()
+            self.assertEqual(other.snapshot()["remaining"],499)
+    def test_cold_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            now=[10000.]
+            limit=RateLimiter(Path(tmp)/"ledger.json",clock=lambda:now[0])
+            with self.assertRaises(RateLimitError): limit.acquire(reserve=True)
+            now[0]+=3601
+            limit.acquire()
+    def test_checkpoint_resume_and_corruption(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            limit=RateLimiter(Path(tmp)/"ledger.json",confirmed_idle=True)
+            s=FakeStorage(limit)
+            c=Checkpoint(s,"test",code_commit="a",config_sha256="b")
+            c.save("chunk-01","01_concept_candidates",{"data.csv":b"x\n"},units=1)
+            d=Checkpoint(s,"test",code_commit="a",config_sha256="b")
+            self.assertEqual(d.pending(["chunk-01","chunk-02"]),["chunk-02"])
+            with self.assertRaises(RuntimeError):
+                d.save("chunk-01","01_concept_candidates",{"data.csv":b"changed"},units=1)
+            path=d.manifest["chunks"]["chunk-01"]["artifacts"][0]["path"]
+            s.data[path]=b"bad"
+            with self.assertRaises(RuntimeError): d.verify("chunk-01")
+    def test_dashboard_no_fake_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d=make_dashboard(tmp)
+            self.assertEqual(d["runs"],[])
+            self.assertEqual(len(d["phases"]),4)
+    def test_dashboard_saved_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); run=root/"runs"/"demo";run.mkdir(parents=True)
+            (run/"manifest.json").write_text(json.dumps({"schema":1,"run_id":"demo","mode":"test","chunks":{"a":{"step_id":"01_concept_candidates","units":3,"artifacts":[{"bytes":20}]}}}))
+            d=make_dashboard(root)["runs"][0]
+            self.assertEqual(d["steps"]["01_concept_candidates"]["saved"],3)
+            self.assertEqual(d["metrics"]["saved_bytes"],20)
+            self.assertEqual(d["mode"],"test")
+

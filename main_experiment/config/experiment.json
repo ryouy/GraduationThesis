@@ -1,0 +1,108 @@
+{
+  "protocol": "0.99",
+  "target_concepts": 100,
+  "categories": [
+    "乗り物",
+    "陸上哺乳類",
+    "海洋動物",
+    "昆虫",
+    "楽器",
+    "果物",
+    "家具",
+    "道具",
+    "植物",
+    "自然現象"
+  ],
+  "x_candidates_per_category": 20,
+  "confirmation_candidates_per_category": 15,
+  "y_candidates": 20,
+  "y_max_trials": 5,
+  "y_max_token_difference": 1,
+  "y_distance_priority": 0.6,
+  "probe": {
+    "train_per_label": 64,
+    "explore_per_label": 32,
+    "confirm_per_label": 32,
+    "auc_min": 0.8,
+    "p_max": 0.05,
+    "q_max": 0.05,
+    "permutations": 9999,
+    "C": 0.1,
+    "solver": "liblinear",
+    "random_state": 42,
+    "max_iter": 2000
+  },
+  "cue": {
+    "initial": 140,
+    "related_candidates": 120,
+    "unrelated_candidates": 20,
+    "additional_rounds": 2,
+    "additional_max_per_round": 40,
+    "total_max": 220,
+    "related_bands": 5,
+    "types": [
+      "structure",
+      "action",
+      "situation",
+      "function"
+    ],
+    "unrelated": 4,
+    "width": 0.06,
+    "gap": 0.01,
+    "abs_rho_max": 0.3,
+    "spread_max": 0.05,
+    "words_min": 8,
+    "words_max": 20,
+    "joint_seeds": [
+      11,
+      23,
+      37
+    ],
+    "joint_steps_candidate": 1200
+  },
+  "quality": {
+    "naturalness_min": 4,
+    "sequence_match_threshold": 0.8,
+    "embedding_similarity_threshold": 0.85,
+    "nearest_neighbors": 5,
+    "probe_regeneration_max": 2,
+    "human_per_pair": 14
+  },
+  "generation": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "max_new_tokens": 128,
+    "seeds": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ]
+  },
+  "storage": {
+    "repository": "ryouy/GraduationThesis",
+    "branch": "main",
+    "hourly_limit": 500,
+    "normal_limit": 450,
+    "window_seconds": 3600,
+    "max_retries": 5,
+    "checkpoint_seconds": 300,
+    "git_file_max_bytes": 10000000,
+    "release_asset_max_bytes": 1000000000,
+    "release_max_assets": 900
+  },
+  "budget": {
+    "api_usd": null,
+    "gpu_hours": null,
+    "production_enabled": false
+  },
+  "chunks": {
+    "probe_hidden": 128,
+    "main_hidden": 50,
+    "lens": 25,
+    "responses": 25,
+    "evaluation": 25
+  }
+}

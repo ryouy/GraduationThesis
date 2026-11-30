@@ -62,6 +62,12 @@ def main():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, dst)
     (OUT / ".nojekyll").touch()
+    # 本実験ダッシュボードは保存済みrun manifestから生成。閲覧時のAPI呼出し不要。
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from main_experiment.common.dashboard import write_dashboard
+    shutil.copytree(ROOT / "website/dashboard", OUT / "dashboard")
+    write_dashboard(ROOT / "main_experiment", OUT / "dashboard/data.json")
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()
     files = []
@@ -129,3 +135,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

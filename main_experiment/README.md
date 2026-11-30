@@ -1,0 +1,43 @@
+# 本実験 共通基盤
+
+[統合プロトコル v0.99](../docs/main_experiment_protocol_v0_99.md) ｜ [進捗ダッシュボード](https://ryouy.github.io/GraduationThesis/dashboard/) ｜ [リポジトリTOP](../README.md)
+
+**基盤実装段階。** Phase 1〜4の研究処理・Colab本体・技術テスト・正式採択・本実験はまだ実施していません。設定の未確定箇所（費用、追加モデルrevision、実装定数など）は埋めずに残しています。v1.0凍結前の本実験開始は禁止です。
+
+## 構成
+
+| モジュール | 役割 |
+|---|---|
+| config/ | v0.99設定、モデル、指示、分析、20工程 |
+| common/rate_limit.py | rolling 60分、450通常・50予備、送信前記録 |
+| common/github_storage.py | Git一括コミット、Release upload/download、SHA照合 |
+| common/checkpoint.py | run identity・不変チャンク・復元・進捗 |
+| common/api_client.py | 文章生成・監査API、使用量・費用予算 |
+| common/model_loader.py | 固定revision、実際の層数・次元、GPU |
+| common/validation.py | ID・設定ハッシュ・日本語Markdown・本番ゲート |
+| common/logging_utils.py | 秘密を含まない構造化ログ |
+| common/dashboard.py | manifestから静的進捗データを生成 |
+| tests/ | オフライン単体試験 |
+| notebooks/ | 4フェーズの予定表のみ（ipynbは未作成） |
+| runs/ | run別manifest・チャンク（未開始） |
+
+## 実行契約（後続Colab共通）
+
+- GitHubへのアクセスは1つのColabセッションだけで行う。異なるランタイムでの並列処理・同一tokenの他プロセス利用は禁止。450回で通常処理停止、500回を絶対上限とする。ローカルledgerは送信前に記録。Colab切断でledgerが失われた場合、既定で新規API利用を60分停止する。過去60分間の利用なし・他セッション停止を確認済みの初回のみ confirmed_idle=True。複数端末共有の分散レート制御は未実装。
+- Colab Secretsの GITHUB_RESULTS_TOKEN を使い、コードやmanifestに秘密を書かない。公開リポジトリのため公開可能な研究データだけ保存。GitHub APIアクセス権、Releasesの実アップロード・復元は別途技術テストが必要。
+- GitHubStorageとCheckpointは固定コードcommit・config_digestを記録する。runの版違いを検出して停止。pendingで保存済み成果物をSHA確認後のみスキップする。API枠不足なら新規計算を止め、予約枠で未保存チャンクの保存を優先する。切断前に保存できなかったものは再実行する。
+- 小規模成果物は一括Gitコミット、バイナリはReleaseへ。Release assetを確認してからmanifestを保存。競合時は強制pushや上書きせず停止・再読込。分割数、容量、API使用量を技術試験で調整する。
+- 通常の処理チャンク上限はconfigを使用し、後続ノートブック側が実際のバッチ・5分以内の中間保存・集約を実装する。共通基盤自体は実験データを生成しない。
+- API費用設定は未確定。TextAPIの使用量をチェックポイントへ保存・復元し、応答喪失・課金不明時は停止する。固定プロンプト・監査規則・統計コードは各工程で実装し、v1.0前に照合する。
+- モデル読み込み時のdtypeは記録し、0.5B以外はrevisionを確定するまで停止。実際のhidden state、Probe、Logit Lens、推論は未実装。
+
+## 進捗記録
+
+manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）から各工程の保存済み数を集計する。steps に status、target、message、counts（合格・不合格・監査待ち等）、resume_from、missing、errors、links を保存できる。categories はカテゴリーごとの探索・確認・採択等、metrics は公開可能な数値集計のみを指定。件数の単位はconfig/phases.jsonを参照。正式採択後に対象数を更新する。未確定分母はnullにする。テストrunと本番runを分ける。
+
+ダッシュボードはGitHub Pagesのビルド時にmanifestから静的JSONを生成する。ページ閲覧にGitHub APIは不要。表示は最終保存・デプロイ時点であり、未保存のColab内部状況は表示されない。
+
+## テスト
+
+リポジトリルートで python -m unittest discover -s main_experiment/tests -v を実行。オフライン単体試験は実APIやGPUを使わない。実際のGitHub書込、Release、Colab切断・復元、500回制限の連続運用、モデル数値整合性、費用の技術試験は別途実施する。
+
