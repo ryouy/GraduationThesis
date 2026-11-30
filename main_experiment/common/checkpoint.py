@@ -1,5 +1,6 @@
 """run manifestを唯一の進捗根拠とし、追記型チャンクと同時に保存する。"""
 from copy import deepcopy
+import hashlib
 from .validation import safe_id, safe_path, sha256, json_bytes
 from .logging_utils import utc_now
 
@@ -26,11 +27,14 @@ class Checkpoint:
         if record is None:
             return False
         for a in record["artifacts"]:
-            if a["kind"]=="git":
-                data=self.storage.read_bytes(a["path"],ref=self.head)
+            if a["kind"]=="git" and hasattr(self.storage,"verify_git"):
+                ok=self.storage.verify_git(a,self.head)
+            elif a["kind"]=="release" and hasattr(self.storage,"verify_release"):
+                ok=self.storage.verify_release(a)
             else:
-                data=self.storage.download_asset(a["asset_id"])
-            if len(data)!=a["bytes"] or sha256(data)!=a["sha256"]:
+                data=self.storage.read_bytes(a["path"],ref=self.head) if a["kind"]=="git" else self.storage.download_asset(a["asset_id"])
+                ok=data is not None and len(data)==a["bytes"] and sha256(data)==a["sha256"]
+            if not ok:
                 raise RuntimeError("チェックポイント破損: "+chunk_id)
         return True
 
@@ -42,35 +46,49 @@ class Checkpoint:
         """artifacts: {相対パス: bytes}。releases: {ファイル名: (tag, bytes)}。
         同一chunkを再実行した場合は既存データを検証し、変更を拒否する。
         """
-        safe_id(chunk_id); safe_id(step_id)
-        if not isinstance(units,int) or units<0:
-            raise ValueError("units must be nonnegative")
-        releases=releases or {}
-        if chunk_id in self.manifest["chunks"]:
-            self.verify(chunk_id)
-            old=self.manifest["chunks"][chunk_id]
-            expected=sorted([sha256(v) for v in artifacts.values()]+[sha256(v[1]) for v in releases.values()])
-            if old["step_id"]!=step_id or old["units"]!=units or sorted(a["sha256"] for a in old["artifacts"])!=expected:
-                raise RuntimeError("不変チャンクへの変更は禁止")
-            return self.head
-        if not artifacts and not releases:
-            raise ValueError("保存成果物なし")
-        files={}; refs=[]
-        for name,data in artifacts.items():
-            # chunk単位の名前空間を持ち、過去の成果物を上書きしない。
-            path=self.root+"/checkpoints/"+chunk_id+"/"+safe_path(name)
-            files[path]=data
-            refs.append({"kind":"git","path":path,"sha256":sha256(data),"bytes":len(data)})
-        for name,(tag,data) in releases.items():
-            refs.append(self.storage.upload_asset(tag,name,data))
+        return self.save_batch([{"chunk_id":chunk_id,"step_id":step_id,"artifacts":artifacts,
+                                 "units":units,"releases":releases or {},"progress":progress}])
+
+    def save_batch(self, chunks):
+        """複数の論理チャンクを一つのGit commitにまとめる。全て保存済みになるか、全て未確定のまま。"""
         updated=deepcopy(self.manifest)
-        updated["chunks"][chunk_id]={"step_id":step_id,"units":units,"artifacts":refs,"saved_at":utc_now()}
-        if progress:
-            self._apply_progress(updated,step_id,progress)
+        files={}
+        seen=set()
+        for chunk in chunks:
+            chunk_id=safe_id(chunk["chunk_id"])
+            step_id=safe_id(chunk["step_id"])
+            units=chunk.get("units",0)
+            artifacts=chunk.get("artifacts",{})
+            releases=chunk.get("releases",{})
+            if chunk_id in seen or not isinstance(units,int) or units<0:
+                raise ValueError("重複chunk IDまたは不正units")
+            seen.add(chunk_id)
+            if chunk_id in self.manifest["chunks"]:
+                self.verify(chunk_id)
+                old=self.manifest["chunks"][chunk_id]
+                expected=sorted([sha256(v) for v in artifacts.values()]+[sha256(v[1]) for v in releases.values()])
+                if old["step_id"]!=step_id or old["units"]!=units or sorted(a["sha256"] for a in old["artifacts"])!=expected:
+                    raise RuntimeError("不変チャンクへの変更は禁止")
+                continue
+            if not artifacts and not releases:
+                raise ValueError("保存成果物なし")
+            refs=[]
+            for name,data in artifacts.items():
+                path=self.root+"/checkpoints/"+chunk_id+"/"+safe_path(name)
+                files[path]=data
+                blob=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+                refs.append({"kind":"git","path":path,"sha256":sha256(data),"git_blob_sha":blob,"bytes":len(data)})
+            for name,(tag,data) in releases.items():
+                refs.append(self.storage.upload_asset(tag,name,data))
+            updated["chunks"][chunk_id]={"step_id":step_id,"units":units,"artifacts":refs,"saved_at":utc_now()}
+            if chunk.get("progress"):
+                self._apply_progress(updated,step_id,chunk["progress"])
+        if updated==self.manifest:
+            return self.head
         updated["updated_at"]=utc_now()
         updated["metrics"]["github_api"]=self.storage.limiter.snapshot()
         files[self.path]=json_bytes(updated)
-        commit=self.storage.commit_batch(files,expected_head=self.head,message=f"Checkpoint {self.manifest['run_id']} {chunk_id}")
+        commit=self.storage.commit_batch(files,expected_head=self.head,message=f"Checkpoint {self.manifest['run_id']} ({len(seen)} chunks)")
         self.head,self.manifest=commit,updated
         return commit
 

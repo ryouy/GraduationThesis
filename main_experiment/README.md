@@ -26,7 +26,7 @@
 - GitHubへのアクセスは1つのColabセッションだけで行う。異なるランタイムでの並列処理・同一tokenの他プロセス利用は禁止。450回で通常処理停止、500回を絶対上限とする。ローカルledgerは送信前に記録。Colab切断でledgerが失われた場合、既定で新規API利用を60分停止する。過去60分間の利用なし・他セッション停止を確認済みの初回のみ confirmed_idle=True。複数端末共有の分散レート制御は未実装。
 - Colab Secretsの GITHUB_RESULTS_TOKEN を使い、コードやmanifestに秘密を書かない。公開リポジトリのため公開可能な研究データだけ保存。GitHub APIアクセス権、Releasesの実アップロード・復元は別途技術テストが必要。
 - GitHubStorageとCheckpointは固定コードcommit・config_digestを記録する。runの版違いを検出して停止。pendingで保存済み成果物をSHA確認後のみスキップする。API枠不足なら新規計算を止め、予約枠で未保存チャンクの保存を優先する。切断前に保存できなかったものは再実行する。
-- 小規模成果物は一括Gitコミット、バイナリはReleaseへ。Release assetを確認してからmanifestを保存。競合時は強制pushや上書きせず停止・再読込。分割数、容量、API使用量を技術試験で調整する。
+- 小規模UTF-8成果物はGit treeの一括生成、複数論理チャンクはCheckpoint.save_batchで一括コミット、バイナリはReleaseへ。再開時は固定コミットのGit treeのblob SHAを一括照合（SHA-256も保存）、Releaseはタグごとのasset一覧・digestを照合し、必要時のみ個別取得。Release assetを確認してからmanifestを保存。競合時は強制pushや上書きせず停止・再読込。分割数、容量、API使用量を技術試験で調整する。
 - 通常の処理チャンク上限はconfigを使用し、後続ノートブック側が実際のバッチ・5分以内の中間保存・集約を実装する。共通基盤自体は実験データを生成しない。
 - API費用設定は未確定。TextAPIの使用量をチェックポイントへ保存・復元し、応答喪失・課金不明時は停止する。固定プロンプト・監査規則・統計コードは各工程で実装し、v1.0前に照合する。
 - モデル読み込み時のdtypeは記録し、0.5B以外はrevisionを確定するまで停止。実際のhidden state、Probe、Logit Lens、推論は未実装。

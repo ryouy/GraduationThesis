@@ -25,6 +25,8 @@ class GitHubStorage:
         self.repository, self.branch = repository, branch
         self.limiter, self.retries = limiter, min(5, retries)
         self.session = session or requests.Session()
+        self._tree_cache = {}
+        self._asset_cache = {}
         self.headers = {"Authorization": "Bearer "+token, "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28"}
 
@@ -69,29 +71,76 @@ class GitHubStorage:
                                  headers={"Accept":"application/vnd.github.raw+json"})
         return None if response.status_code == 404 else response.content
 
+    def tree_blobs(self, ref):
+        """固定コミットのGitツリーを一括取得。truncated時は個別検証へフォールバック。"""
+        if ref not in self._tree_cache:
+            commit=self.get_json("/git/commits/"+ref)
+            result=self.get_json("/git/trees/"+commit["tree"]["sha"]+"?recursive=1")
+            self._tree_cache[ref]=None if result.get("truncated") else {
+                x["path"]:x["sha"] for x in result["tree"] if x["type"]=="blob"}
+        return self._tree_cache[ref]
+
+    def verify_git(self, artifact, ref):
+        if artifact.get("git_blob_sha"):
+            blobs=self.tree_blobs(ref)
+            if blobs is not None:
+                return blobs.get(artifact["path"])==artifact["git_blob_sha"]
+        data=self.read_bytes(artifact["path"],ref=ref)
+        return len(data)==artifact["bytes"] and sha256(data)==artifact["sha256"]
+
+    def verify_release(self, artifact):
+        tag=artifact["tag"]
+        if tag not in self._asset_cache:
+            rel=self.get_json("/releases/tags/"+quote(tag,safe=""))
+            self._asset_cache[tag]={x["id"]:x for x in self.assets(rel["id"],reserve=False)}
+        asset=self._asset_cache[tag].get(artifact["asset_id"])
+        if asset is None or asset["size"]!=artifact["bytes"] or asset.get("state")!="uploaded":
+            return False
+        if asset.get("digest"):
+            return asset["digest"]=="sha256:"+artifact["sha256"]
+        return sha256(self.download_asset(artifact["asset_id"],reserve=False))==artifact["sha256"]
+
     def commit_batch(self, files, *, expected_head, message, reserve=True):
         """content-addressed Git blobs + tree + commit + 非force ref更新。全ファイル同一コミット。
         呼出し側はmanifestで不変ファイルを検査し、expected_headを固定する。
         """
         if not files:
             raise ValueError("空の保存")
-        # read head/commit + blobs + tree + commit + ref + verify read の安全枠
-        self.limiter.require_capacity(len(files)+6, reserve=reserve)
-        actual = self.head(reserve=reserve)
-        if actual != expected_head:
-            raise RuntimeError("HEAD変更。最新manifestを読み直してください")
-        parent = self.get_json("/git/commits/"+actual,reserve=reserve)
-        entries = []
-        for name, data in sorted(files.items()):
-            if not isinstance(data, bytes) or len(data)>10_000_000:
+        # UTF-8は1回のtree生成に集約。バイナリのみ個別blob。
+        entries=[]
+        binary=[]
+        expected={}
+        for name,data in sorted(files.items()):
+            if not isinstance(data,bytes) or len(data)>10_000_000:
                 raise ValueError("通常Gitには10MB以下のbytesのみ保存")
-            result = self._request("POST","/git/blobs",reserve=reserve,expected=(201,),retry_safe=True,
-                                   json={"encoding":"base64","content":base64.b64encode(data).decode()}).json()
-            if result["sha"] != git_blob_sha(data):
+            name=safe_path(name)
+            expected[name]=git_blob_sha(data)
+            entry={"path":name,"mode":"100644","type":"blob"}
+            try:
+                entry["content"]=data.decode("utf-8")
+            except UnicodeDecodeError:
+                binary.append((entry,data))
+            entries.append(entry)
+        self.limiter.require_capacity(len(binary)+7,reserve=reserve)
+        actual=self.head(reserve=reserve)
+        if actual!=expected_head:
+            raise RuntimeError("HEAD変更。最新manifestを読み直してください")
+        parent=self.get_json("/git/commits/"+actual,reserve=reserve)
+        for entry,data in binary:
+            result=self._request("POST","/git/blobs",reserve=reserve,expected=(201,),retry_safe=True,
+                                  json={"encoding":"base64","content":base64.b64encode(data).decode()}).json()
+            if result["sha"]!=expected[entry["path"]]:
                 raise RuntimeError("blob SHA不一致")
-            entries.append({"path":safe_path(name),"mode":"100644","type":"blob","sha":result["sha"]})
-        tree = self._request("POST","/git/trees",reserve=reserve,expected=(201,),retry_safe=True,
-                             json={"base_tree":parent["tree"]["sha"],"tree":entries}).json()["sha"]
+            entry["sha"]=result["sha"]
+        tree=self._request("POST","/git/trees",reserve=reserve,expected=(201,),retry_safe=True,
+                           json={"base_tree":parent["tree"]["sha"],"tree":entries}).json()["sha"]
+        # 公開する前に実際のtreeが期待したblobを指すか照合する。
+        verified=self.get_json("/git/trees/"+tree+"?recursive=1",reserve=reserve)
+        if verified.get("truncated"):
+            raise RuntimeError("Git treeの一括照合が不完全。保存方式を再確認してください")
+        actual_blobs={x["path"]:x["sha"] for x in verified["tree"] if x["type"]=="blob"}
+        if any(actual_blobs.get(name)!=digest for name,digest in expected.items()):
+            raise RuntimeError("保存treeのblob SHA不一致")
         commit = self._request("POST","/git/commits",reserve=reserve,expected=(201,),
                                json={"message":message,"tree":tree,"parents":[actual]}).json()["sha"]
         try:
@@ -103,6 +152,7 @@ class GitHubStorage:
                 raise
         if self.head(reserve=reserve) != commit:
             raise RuntimeError("保存HEADの確認失敗。再開時に照合してください")
+        self._tree_cache={commit:actual_blobs}
         return commit
 
     def release(self, tag, *, reserve=True):
@@ -179,5 +229,6 @@ class GitHubStorage:
                 raise RuntimeError("asset digest不一致")
         elif sha256(self.download_asset(hit["id"],reserve=reserve))!=digest:
             raise RuntimeError("asset hash不一致")
+        self._asset_cache.pop(tag,None)
         return {"kind":"release","tag":tag,"asset_id":hit["id"],"name":name,"sha256":digest,"bytes":len(data)}
 

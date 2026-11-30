@@ -65,6 +65,8 @@ def main():
     # 本実験ダッシュボードは保存済みrun manifestから生成。閲覧時のAPI呼出し不要。
     import sys
     sys.path.insert(0, str(ROOT))
+    # 共通基盤のオフライン単体試験をPagesビルドで実行。
+    subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "main_experiment/tests", "-v"], cwd=ROOT, check=True)
     from main_experiment.common.dashboard import write_dashboard
     shutil.copytree(ROOT / "website/dashboard", OUT / "dashboard")
     write_dashboard(ROOT / "main_experiment", OUT / "dashboard/data.json")

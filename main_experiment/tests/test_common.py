@@ -67,6 +67,16 @@ class CommonTests(unittest.TestCase):
             path=d.manifest["chunks"]["chunk-01"]["artifacts"][0]["path"]
             s.data[path]=b"bad"
             with self.assertRaises(RuntimeError): d.verify("chunk-01")
+    def test_checkpoint_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            limit=RateLimiter(Path(tmp)/"ledger.json",confirmed_idle=True)
+            s=FakeStorage(limit)
+            c=Checkpoint(s,"batch",code_commit="a",config_sha256="b")
+            c.save_batch([{"chunk_id":"one","step_id":"01_concept_candidates","artifacts":{"one.csv":b"a"},"units":1},
+                          {"chunk_id":"two","step_id":"01_concept_candidates","artifacts":{"two.csv":b"b"},"units":2}])
+            self.assertEqual(len(c.manifest["chunks"]),2)
+            self.assertEqual(c.pending(["one","two"]),[])
+            self.assertEqual(len(s.data),3)
     def test_dashboard_no_fake_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=make_dashboard(tmp)
