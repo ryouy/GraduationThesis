@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     const action=folder.querySelector('.folder-view');
     verify('folder action beside name',!!action&&action.textContent===''&&action.title==='フォルダを表示'&&action.getAttribute('href')==='?file=docs');
     verify('folder action visible while collapsed',getComputedStyle(action).display==='inline-flex');
-    verify('folder action icon',getComputedStyle(action,'::before').maskImage!=='none');
+    verify('folder action icon',!!action.querySelector('svg path')&&getComputedStyle(action.querySelector('svg')).display==='block'&&getComputedStyle(action).opacity==='1');
     verify('no redundant folder action in children',!children.querySelector(':scope > .folder-view'));
     verify('collapsed folder hides child guides',!!children&&getComputedStyle(children).display==='none');
     folder.click();
