@@ -22,7 +22,7 @@ stubs = """
 <script>
 window.marked={parse:()=>'<h1>Layout regression test</h1><details><summary>実験全体のフロー図</summary><p>図の内容</p></details><h2>Section</h2><p>Content</p>'};
 window.DOMPurify={sanitize:x=>x};
-window.fetch=async url=>({ok:true,json:async()=>({commit:'main',files:[{path:'README.md',local:true},{path:'docs/very_long_research_document_name_to_test_fading.md',local:true},{path:'docs/sample.ipynb',local:false},{path:'docs/sample.csv',local:true},{path:'docs/nested/example.md',local:true}]}),text:async()=> '# Layout regression test'});
+window.fetch=async url=>({ok:true,json:async()=>String(url).startsWith('search-index.json')?({commit:'main',shards:['search-0.json'],count:2,skipped:0}):String(url).startsWith('search-0.json')?([{path:'docs/sample.csv',text:'本文固有キーワード and data'},{path:'docs/sample.ipynb',text:'probe notebook source'}]):({commit:'main',files:[{path:'README.md',local:true},{path:'docs/very_long_research_document_name_to_test_fading.md',local:true},{path:'docs/sample.ipynb',local:false},{path:'docs/sample.csv',local:true},{path:'docs/nested/example.md',local:true}]}),text:async()=> '# Layout regression test'});
 </script>
 """
 fixture = fixture.replace('</head>', stubs + '</head>')
@@ -95,6 +95,18 @@ document.addEventListener('DOMContentLoaded',async()=>{
     verify('file tree scrolls independently',tree.scrollTop>0&&sidebar.scrollTop===0);
     verify('sidebar controls stay fixed',tools.getBoundingClientRect().top===toolsTop&&search.getBoundingClientRect().top===searchTop);
     extra.remove();tree.scrollTop=0;
+    const field=get('search'), mode=get('search-mode');
+    field.value='sample';field.dispatchEvent(new Event('input'));
+    verify('name search',tree.querySelectorAll('a').length===2);
+    field.value='本文固有キーワード';field.dispatchEvent(new Event('input'));
+    verify('name search excludes content',!tree.querySelector('a'));
+    mode.click();
+    for(let i=0;i<50&&!tree.querySelector('mark');i++)await new Promise(r=>setTimeout(r,20));
+    verify('content search match',mode.textContent==='内容'&&tree.querySelector('a')?.title==='docs/sample.csv'&&tree.querySelector('mark')?.textContent==='本文固有キーワード');
+    mode.click();
+    verify('switch back to filename',mode.textContent==='名前'&&!tree.querySelector('a'));
+    field.value='';field.dispatchEvent(new Event('input'));
+    verify('clear restores tree',!!tree.querySelector('details'));
     if(mobile)get('close-menu').click();
   }catch(e){checks.push([String(e),false])}
   const output=document.createElement('pre');output.id='smoke-result';
