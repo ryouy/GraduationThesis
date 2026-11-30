@@ -71,6 +71,12 @@ document.addEventListener('DOMContentLoaded',async()=>{
     verify('collapsed folder hides child guides',!!children&&getComputedStyle(children).display==='none');
     folder.click();
     verify('expanded folder shows guide',branch.open&&getComputedStyle(children).display==='block'&&getComputedStyle(children).borderLeftWidth==='1px'&&getComputedStyle(children).borderLeftStyle==='solid');
+    if(!mobile){
+      const colabAction=notebook.parentElement.querySelector('.notebook-colab');
+      notebook.focus();
+      verify('notebook action revealed on focus',getComputedStyle(colabAction).visibility==='visible'&&colabAction.getBoundingClientRect().width>=36);
+      notebook.blur();
+    }
     const nested=children.querySelector('details'), nestedChildren=nested?.querySelector(':scope > .tree-children');
     if(nested){nested.querySelector('summary').click();verify('nested guide',nested.open&&getComputedStyle(nestedChildren).display==='block'&&parseFloat(getComputedStyle(nestedChildren).marginLeft)>0&&getComputedStyle(nestedChildren).borderLeftWidth==='1px');}
     else verify('nested folder exists',false);

@@ -127,14 +127,14 @@ main{container-type:inline-size}
 #tree summary.folder-entry::before{flex:0 0 13px;margin-right:0}
 #tree .folder-name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:0 1 auto}
 #tree summary .folder-view{display:inline-flex;align-items:center;justify-content:center;flex:0 0 23px;width:23px;height:21px;padding:0;margin-left:0;color:var(--muted);opacity:.7;mask-image:none;-webkit-mask-image:none}
-#tree summary .folder-view svg{display:block;width:15px;height:15px;flex:none;overflow:visible}
+#tree summary .folder-view svg{display:block;width:12px;height:12px;flex:none;overflow:visible}
 #tree summary .folder-view:hover,#tree summary .folder-view:focus-visible{opacity:1;color:var(--link);background:var(--hover)}
 
 /* Notebook names open locally; secondary Colab action on hover/focus/touch. */
 .notebook-row{display:flex;align-items:center;min-width:0;gap:3px}
 .notebook-row>.file-entry{flex:1 1 0;min-width:0}
 :is(#tree,.file-list) .notebook-row .notebook-colab{flex:none;font-size:10px;color:var(--muted);padding:2px 4px;line-height:1.4;white-space:nowrap;border:1px solid var(--line);border-radius:3px;mask-image:none;-webkit-mask-image:none;visibility:hidden}
-.notebook-row:hover .notebook-colab,.notebook-row:focus-within .notebook-colab{visibility:visible}
+:is(#tree,.file-list) .notebook-row:hover .notebook-colab,:is(#tree,.file-list) .notebook-row:focus-within .notebook-colab,:is(#tree,.file-list) .notebook-row.show-actions .notebook-colab{visibility:visible}
 :is(#tree,.file-list) .notebook-colab:hover{color:var(--file-notebook);text-decoration:none;background:var(--hover)}
 @media(hover:none),(pointer:coarse){:is(#tree,.file-list) .notebook-row .notebook-colab{visibility:visible}}
 .notebook-toolbar{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:0 0 12px}
@@ -144,5 +144,7 @@ main{container-type:inline-size}
 .notebook-output{margin:8px 0;color:var(--muted);font-size:12px}
 .notebook-output img{max-width:100%;height:auto}
 
-#tree summary .folder-view{opacity:1;color:var(--fg);flex:0 0 24px;width:24px;height:22px;overflow:visible;text-decoration:none}
+#tree summary .folder-view{opacity:1;color:var(--muted);flex:0 0 24px;width:24px;height:22px;overflow:visible;text-decoration:none}
 #tree summary .folder-view:hover,#tree summary .folder-view:focus-visible{color:var(--link)}
+
+:is(#tree,.file-list) .notebook-row .notebook-colab{display:block;min-width:36px;flex-shrink:0}
