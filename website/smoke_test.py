@@ -63,7 +63,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
     const branch=folder.parentElement, children=branch.querySelector(':scope > .tree-children');
     const action=folder.querySelector('.folder-view');
     verify('folder action beside name',!!action&&action.textContent===''&&action.title==='フォルダを表示'&&action.getAttribute('href')==='?file=docs');
-    verify('folder action visible while collapsed',getComputedStyle(action).display==='inline-flex');
+    // A flex item is blockified: inline-flex computes to flex in a flex parent.
+    verify('folder action visible while collapsed',!branch.open&&['flex','inline-flex'].includes(getComputedStyle(action).display)&&getComputedStyle(action).visibility==='visible');
+    if(!mobile){const ar=action.getBoundingClientRect(),fr=folder.getBoundingClientRect();verify('folder action fits row',ar.width>=15&&ar.height>=15&&ar.right<=fr.right+1&&ar.left>=fr.left);}
     verify('folder action icon',!!action.querySelector('svg path')&&getComputedStyle(action.querySelector('svg')).display==='block'&&getComputedStyle(action).opacity==='1');
     verify('no redundant folder action in children',!children.querySelector(':scope > .folder-view'));
     verify('collapsed folder hides child guides',!!children&&getComputedStyle(children).display==='none');

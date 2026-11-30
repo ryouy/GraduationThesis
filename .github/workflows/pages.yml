@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Install PDF text extraction
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: python3 website/build.py
       - run: python3 website/smoke_test.py
       - uses: actions/upload-pages-artifact@v4
