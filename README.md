@@ -16,17 +16,18 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 ## 本実験の統合プロトコル（最初に読む）
 
-**[本実験・統合プロトコル v0.98](docs/main_experiment_protocol_v0_98.md)** — 現行の準備プロトコル。概念ペア・Cue選定の統合検証を反映。実行用v1.0は未凍結。
+**[本実験・統合プロトコル v0.99](docs/main_experiment_protocol_v0_99.md)** — 2026-11-30採用の全方針（概念ペア・Cue・品質監査・出力評価・統計・実行管理）を統合。実装・正式採択・v1.0凍結は未完了。
 
-[採用根拠・検証記録](docs/main_experiment_protocol_v0_98_evidence.md) ｜ [研究テーマ・実験の歩み（詳細・具体例つき）](docs/research_history.md) ｜ [旧v0.97（保存）](docs/main_experiment_protocol_v0_97.md)
+[採用根拠・検証記録](docs/main_experiment_protocol_v0_98_evidence.md) ｜ [研究テーマ・実験の歩み（詳細・具体例つき）](docs/research_history.md) ｜ [旧v0.98（保存）](docs/main_experiment_protocol_v0_98.md) ｜ [旧v0.97（保存）](docs/main_experiment_protocol_v0_97.md)
 
-現在：初回50組中33組は旧基準の暫定通過。Probe学習・評価方法、概念ペア選定、Cue生成・選定の主要予備検証を終了した。**100 Xに向けた正式候補探索・独立確認・刺激準備は未実施。** 品質監査・停止規則・出力評価・統計・実装照合を経てv1.0を凍結する。
+現在：初回50組中33組は旧基準の暫定通過。Probe学習・評価方法、概念ペア選定、Cue生成・選定の主要予備検証を終了した。**100 Xに向けた正式候補探索・独立確認・刺激準備は未実施。** 11/30に運用ルールを採用済み。次は共通コード・Colab・ダッシュボード実装、技術試験、候補探索・独立確認・刺激監査、出力評価v5の検証を行い、v1.0を凍結する。GitHub APIは毎時500回を上限とし、すべてのコードセル直前に日本語解説Markdownセルを設ける。
 
 ## はじめに読む
 
 | ページ | 内容 |
 |---|---|
-| **[統合プロトコル v0.98（現行）](docs/main_experiment_protocol_v0_98.md)** | 100 X目標・Avoid X中心／Neutral X対照・Probe／Logit Lens主解析、刺激設計・残作業 |
+| **[統合プロトコル v0.99（現行）](docs/main_experiment_protocol_v0_99.md)** | 100 X目標・刺激設計・品質・出力・統計・実行管理・開始条件 |
+| [旧統合プロトコル v0.98](docs/main_experiment_protocol_v0_98.md) | 主要予備検証と旧準備方針（保存） |
 | [採用根拠・検証記録](docs/main_experiment_protocol_v0_98_evidence.md) | 選定理由・実験方法・実測値・限界・原資料 |
 | **[研究テーマ・実験の歩み（詳細・具体例つき）](docs/research_history.md)** | テーマ候補の比較から予備実験・現行v0.98までを時系列で整理 |
 | [旧統合プロトコル v0.97](docs/main_experiment_protocol_v0_97.md) | 旧版・Probe確定の経緯（保存） |
@@ -41,7 +42,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | [月別の実験一覧](experiments/README.md) | 月別・日付別に実験を探す |
 | [実験記録・資料一覧](docs/experiment_index.md) | 目的別に実験コードと結果へアクセス |
 
-## 現在の本実験の概要（v0.98）
+## 現在の本実験の概要（v0.99）
 
 > **研究質問：** 「Xについて考えないで」という指示を与えたLLMで、対象概念XとCueとの意味的距離は、内部表現に読み出されるX/Y相対情報とどのような関係を持つか？
 
@@ -57,7 +58,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | 補助解析 | 生成出力におけるXの明示的な言及 |
 | 入力規模 | 100概念なら**5,000入力・25,000回答**（Cueあり4,800＋Cueなし200、各入力5回） |
 
-これは**実施前の統合設計**です。追加Probe探索、正式採択、本番用Cueの作成・凍結、統計推定法、GPU本実験・CPU分析Colabの最終固定は未完了です。詳細は[統合プロトコルv0.98](docs/main_experiment_protocol_v0_98.md)を参照してください。
+これは**実施前の統合設計**です。追加Probe探索、正式採択、本番用Cueの作成・凍結、出力評価v5、人手監査、Colab・共通コード・ダッシュボードの実装検証は未完了です。統計推定・停止・実行管理の基本方針は採用済みです。詳細は[統合プロトコルv0.99](docs/main_experiment_protocol_v0_99.md)を参照してください。
 
 ### これまでの予備実験
 
@@ -77,7 +78,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 - [10概念Pre-main](experiments/2026-11/1124_pre_main_experiment/README.md)（実装済み・探索的）
 - [最終出力評価・検証Colab v3（GPT-6 Luna、GitHub保存専用、未実行）](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-11/1126_output_evaluation_validation/output_evaluation_validation_luna_v3.ipynb)
 - [最終出力評価・検証Colab v4（実行済み・正式採点は未確定）](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-11/1126_output_evaluation_validation/output_evaluation_validation_luna_v4.ipynb)
-- **追加Probe探索・本番用Cue準備：後日実施。** 仕様・開始条件は[統合プロトコル](docs/main_experiment_protocol_v0_98.md)に記載。
+- **追加Probe探索・本番用Cue準備：後日実施。** 仕様・開始条件は[統合プロトコル](docs/main_experiment_protocol_v0_99.md)に記載。
 
 ## 実験へのアクセス
 
@@ -95,7 +96,8 @@ GraduationThesis/
 │   ├── methods.md             # 分析手法・測定指標
 │   ├── reference/             # 研究理解のための参考資料
 │   ├── experimental_design.md # 実験条件・分析計画
-│   ├── main_experiment_protocol_v0_98.md # 現行の準備プロトコル
+│   ├── main_experiment_protocol_v0_99.md # 現行の準備プロトコル
+│   ├── main_experiment_protocol_v0_98.md # 旧版（保存）
 │   ├── main_experiment_protocol_v0_98_evidence.md # 採用根拠・検証記録
 │   ├── main_experiment_protocol_v0_97.md # 旧版（保存）
 │   ├── main_experiment_protocol_v0_95.md # 旧版（保存）
@@ -114,11 +116,11 @@ GraduationThesis/
 
 ## 記録の扱い
 
-- **本実験の最新方針は [統合プロトコル v0.98](docs/main_experiment_protocol_v0_98.md) を参照してください。**
+- **本実験の最新方針は [統合プロトコル v0.99](docs/main_experiment_protocol_v0_99.md) を参照してください。**
 - 各実験フォルダには、その時点の計画・コード・結果を保存します。
 - 過去の実験記録は、後から都合よく書き換えず、実行時点の記録として保持します。
 - **ノートブックは上書きしない。** 修正・APIモデル変更・実験条件変更・実装改善は、実行前であっても新しいバージョン名の `.ipynb` を別ファイルとして作成し、旧版をそのまま保持する。新しい実験版には独立した `run_id` と結果保存先を割り当て、旧結果も上書きしない。
-- **研究データ・実験結果の保存はGitHubで完結させる。** Google Driveは使用しない。Colabのローカル領域は一時作業用とし、`GITHUB_RESULTS_TOKEN` で実験別・run別のGitHub保存先にチェックポイントと結果を保存・復元する。既存成果物は上書きせず、保存失敗時は停止する。
+- **研究データ・実験結果の保存はGitHubで完結させる。** Google Driveは使用しない。Colabのローカル領域は一時作業用とし、`GITHUB_RESULTS_TOKEN` で実験別・run別のGitHub保存先にチェックポイントと結果を保存・復元する。大容量データはGitHub Releasesを使用し、APIは毎時500回以下（通常枠450回を目安）とする。既存成果物は上書きせず、保存失敗時は停止する。
 - 古いREADMEは [README_previous_20261103.md](README_previous_20261103.md) に保存しています。旧状況の参照用であり、現在の方針には最新のドキュメントを優先してください。
 
 
