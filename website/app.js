@@ -92,7 +92,7 @@ function runSearch(){
 }
 function setSearchMode(mode){
  searchMode=mode;
- searchToggle.textContent=mode==="content"?"内容":"名前";
+ searchToggle.title=mode==="content"?"現在：本文検索（クリックでファイル名検索）":"現在：ファイル名検索（クリックで本文検索）";
  searchToggle.setAttribute("aria-pressed",String(mode==="content"));
  searchToggle.setAttribute("aria-label",mode==="content"?"ファイル名検索に切替":"本文検索に切替");
  searchInput.setAttribute("aria-label",mode==="content"?"ファイルの本文を検索":"ファイル名を検索");
