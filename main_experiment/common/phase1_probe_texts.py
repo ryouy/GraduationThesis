@@ -455,13 +455,23 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
     result={}
     for pair,prior in pairs:
         result[pair["pair_id"]]=process_pair(p,pair,mode,embedding,tokenizer,folder,prior)
-    totals=Counter()
-    for v in result.values():
-        for k in ("generated","audited","approved","rejected","regenerated","human_wait"): totals[k]+=v.get(k,0)
+    previous=p.cp.manifest.get("steps",{}).get(STEP,{}).get("counts",{}).get("pair_counts",{})
+    pair_counts=dict(previous)
+    for pair,_ in pairs:
+        pid=pair["pair_id"]
+        pair_counts[mode+":"+pid]={**result[pid],"category":pair["x"]["category"]}
+    totals=Counter();per_category={}
+    for v in pair_counts.values():
+        cat=per_category.setdefault(v["category"],Counter())
+        for k in ("generated","audited","approved","rejected","regenerated","human_wait"):
+            totals[k]+=v.get(k,0);cat[k]+=v.get(k,0)
     status="audit_wait" if totals["human_wait"] else "running"
-    if any(v["status"] in {"systemic_stop","length_review_stop"} for v in result.values()): status="paused"
-    progress={"status":status,"target":None,"counts":{**totals,"mode":mode,"pair_status":{k:v["status"] for k,v in result.items()}},
+    if any(v["status"] in {"systemic_stop","length_review_stop"} for v in pair_counts.values()): status="paused"
+    if mode=="confirm" and result and all(v["status"] in {"approved","rejected"} for v in result.values()) and status!="paused":
+        status="completed"
+    progress={"status":status,"target":None,"counts":{**totals,"mode":mode,"pair_counts":pair_counts,
+              "per_category":{k:dict(v) for k,v in per_category.items()}},
               "resume_from":"human review / next tick / Phase 2 decision","errors":p.blocked,
-              "message":"今回の選択窓の内訳。正式採択ではない。過去の全合格文数は保存済み列を参照。"}
+              "message":"全保存済みペアの説明文進捗。正式採択ではない。"}
     p.flush(progress)
     return {"progress":progress,"api":p.dispatch(),"pairs":result}

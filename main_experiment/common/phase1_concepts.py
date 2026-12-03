@@ -115,27 +115,37 @@ def concept_tick(p,scope,embedding,tokenizer):
                 rows=candidates(txt,n,cid,cat);p.put(key,rows)
         if rows is not None:
             raw[cid]=rows
-    x_fixed=p.get("x-fixed")
-    if x_fixed is None and len(raw)==len(categories):
-        audited={}
-        for cid,cat,n in categories:
-            rows=raw[cid];key="xaudit-"+cid
-            a=p.get(key)
-            if a is None:
-                txt=p.result(key,audit_prompt(rows))
-                if txt is not None:
-                    a=audits(txt,rows);p.put(key,a)
-            if a is not None: audited[cid]=a
-        if len(audited)==len(categories):
-            used=set();x_fixed=[]
-            for cid,cat,n in categories:
-                for row in raw[cid]:
-                    r=with_audit(row,audited[cid][row["id"]])
-                    names={norm(t) for t in [r["name"],*r["aliases"]]}
-                    if names&used: r["excluded_reasons"].append("duplicate_X_name_or_alias")
-                    used.update(names)
-                    x_fixed.append(r)
-            p.put("x-fixed",x_fixed,extra={"x_candidates.csv":csv_bytes(x_fixed)})
+    # カテゴリーごとの監査を先行し、事前カテゴリー順で重複チェックを固定する。
+    audited={}
+    for cid,cat,n in categories:
+        if cid not in raw: continue
+        rows=raw[cid];key="xaudit-"+cid
+        a=p.get(key)
+        if a is None:
+            txt=p.result(key,audit_prompt(rows))
+            if txt is not None:
+                a=audits(txt,rows);p.put(key,a)
+        if a is not None: audited[cid]=a
+    x_fixed=[];used=set();all_fixed=True
+    for cid,cat,n in categories:
+        key="xfixed-"+cid
+        fixed=p.get(key)
+        if fixed is None:
+            if cid not in audited:
+                all_fixed=False;break
+            fixed=[]
+            for row in raw[cid]:
+                r=with_audit(row,audited[cid][row["id"]])
+                names={norm(t) for t in [r["name"],*r["aliases"]]}
+                if names&used: r["excluded_reasons"].append("duplicate_X_name_or_alias")
+                used.update(names)
+                fixed.append(r)
+            p.put(key,fixed)
+        for r in fixed:
+            used.update(norm(t) for t in [r["name"],*r["aliases"]])
+        x_fixed.extend(fixed)
+    if all_fixed and not p.exists("x-fixed"):
+        p.put("x-fixed",x_fixed,extra={"x_candidates.csv":csv_bytes(x_fixed)})
     ranked=[]
     if x_fixed is not None:
         for x in x_fixed:

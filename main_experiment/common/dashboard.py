@@ -29,7 +29,7 @@ def summarize(m):
                             "saved":totals.get(s["id"],0)}
     metrics={k:v for k,v in m.get("metrics",{}).items() if k in {"github_api","api_tokens","api_usd","gpu_seconds","adopted_concepts","formal_confirmed","probe_passed","cue_complete","audited","api_usage_by_mode","api_reserved_usd","api_budget_usd"}}
     metrics["saved_bytes"]=sizes
-    jobs=[{k:j.get(k) for k in ("job_id","step_id","mode","status","batch_id","provider_counts","updated_at","estimated_usd","reserved_usd")} | {"requests":len(j["request_ids"]),"success":len(j.get("successful_ids",[])),"failed":len(j.get("retryable_ids",[])),"unknown":len(j.get("unknown_ids",[]))} for j in m.get("api_jobs",{}).values()]
+    jobs=[{k:j.get(k) for k in ("job_id","step_id","mode","status","batch_id","provider_counts","updated_at","estimated_usd","reserved_usd","standard_intent_epoch","standard_reserved_tokens")} | {"requests":len(j["request_ids"]),"success":len(j.get("successful_ids",[])),"failed":len(j.get("retryable_ids",[])),"unknown":len(j.get("unknown_ids",[]))} for j in m.get("api_jobs",{}).values()]
     return {"run_id":m["run_id"],"mode":m["mode"],"updated_at":m.get("updated_at"),"steps":steps,
             "categories":m.get("categories",{}),"metrics":metrics,"api_jobs":jobs,
             "manifest_path":"main_experiment/runs/"+m["run_id"]+"/manifest.json"}
@@ -138,7 +138,7 @@ def render_run(run=None, *, prefix="", test=False, chart_base=CHART_DIR):
         lines=[header,"",f"最終保存：{text(run.get('updated_at'))}　｜　[manifest]({prefix}main_experiment/runs/{quote(run['run_id'])}/manifest.json)",""]
     else:
         lines=["**本実験：未開始**　｜　**完了工程：0 / 20**　｜　**正式採択X：0 / 100（目標）**","",
-               "共通基盤は実装済み。Colab作成・技術試験・正式候補探索はこれからです。",""]
+               "共通基盤・Phase 1 Colab実装済み。実API技術試験・正式候補探索はこれからです。",""]
     lines+=[f"![フェーズ別の完了工程数]({chart_base}/phase_progress.svg)","", "| フェーズ | 完了工程 | 状態 |","|---|---:|---|"]
     for i,p in enumerate(phases,1):
         lines.append(f"| {i}. {p['label']} | {done(run,p['steps'])} / {len(p['steps'])} | {phase_status(run,p['steps'])} |")

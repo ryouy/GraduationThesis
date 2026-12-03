@@ -1,10 +1,45 @@
-# 候補・説明文の準備（未作成）
+# Phase 1：候補・Probe説明文準備
 
-- 01_concept_candidates — X/Y候補・距離・順位（CPU/API）
-- 02_probe_text_generation — Probe説明文生成・監査（CPU/API）
+v0.99の研究条件を継承する実装。**実API通信・人手監査・全工程の実データによる技術試験・正式採択は未実施**。Phase 2以降はまだ作成しない。
 
-ここに後日、バージョン付き.ipynbを追加します。
+| ノートブック | 役割 | Colab |
+|---|---|---|
+| [01_concept_candidates.ipynb](01_concept_candidates.ipynb) | 概念候補生成・独立監査・固定距離と順位 | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) |
+| [02_probe_text_generation.ipynb](02_probe_text_generation.ipynb) | Probe説明文の生成・機械/AI/意味/人手監査 | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) |
 
-## OpenAI APIの方式
+## 実行順
 
-01は通常APIを既定、02の大量説明文生成・監査はBatch優先。候補集合固定後の独立確認文は別処理。 [併用運用方針](../../../docs/main_experiment_batch_api_policy_20261203.md)
+1. 01をDRY_RUN=Trueで実行。テスト・2概念計画・コードSHAを確認する。
+2. 実行者がColab Secretsに OPENAI_API_KEY / GITHUB_RESULTS_TOKEN を登録。両ノートブックは同じ固定SHA・RUN_ID・予算・MAX_ITEMSを使用。技術試験用のrunは test とする。
+3. 01でCODE_COMMITを入力、DRY_RUN=False、ALLOW_PAID_TEST=True、MAX_ITEMS=2、API_BUDGET_USDを明示。API_MODEの既定はbatch。GitHub API ledgerが消失した場合、過去60分に利用がなければCONFIRMED_IDLE=Trueを指定。それ以外は60分安全停止。通常APIは外部利用のないことを確認しCONFIRM_ACCOUNT_EXCLUSIVE=True。
+4. 01の処理セルを5分以上の間隔で繰り返す。送信済みBatchはColab切断中にもOpenAI側で処理。切断後はRESUME=True。未送信キューは再開が必要。Batch待機中のGPU占有は不要。
+5. 02を同じrun、RESUME=True、TEXT_MODE=exploreで開始。固定順位の第1 Yから探索し、既存の探索判定が不合格になるまで次順位Yを生成しない。PAIR_WINDOW=2が技術試験初期値。
+6. 人手監査CSVはチェックポイントが原本。Colab一時領域に復元されるCSVのdecision、reason、reviewer（仮名ID）を編集して同名ファイルを置く。未確認のまま合格にしない。処理セルを再実行し保存する。抽出監査不合格は該当生成グループの追加監査。系統的問題、長さ偏りは人手判断で停止する。
+7. 02のconfirmはPhase 2の固定成果物が揃うまで停止する。手動で架空の通過記録を作らない。
+
+## 保存仕様
+
+原リクエスト、Batch ID、応答・エラー、usage、費用はManagedAPIの不変APIイベント。研究成果物は `main_experiment/runs/{run_id}/checkpoints/{chunk_id}/` の manifest 参照付きSHA-256管理。Google Driveには保存しない。Colab一時ファイルは消失可能、GitHubから復元する。
+
+| chunk ID | data.json / その他 |
+|---|---|
+| phase1-run-settings | scope、固定モデル・commit・config hash・予算、environment.json |
+| xraw-{category_id}, xaudit-{category_id}, xfixed-{category_id}, x-fixed | X候補原順位、監査、固定定義・別名・除外理由、x_candidates.csv |
+| yraw-{x_id}, yaudit-{x_id}, rank-{x_id} | Y候補20、独立監査、定義、dXY、X/Y tokens、順位・除外理由、pairs.csv |
+| concept-summary-* | 保存済み順位の集計、カテゴリー・距離分布SVG |
+| pt-{mode}-{pair_id}-r{0..2}-* | 生成ID・スロットID・attempt、品質、重複候補と判定、監査票・人手判定・再生成履歴 |
+| probe-approved-explore-{pair_id} | 192文の学習/探索承認データ。probe_texts.csvにconcept, split, label, style, user_prompt, id, slot_id |
+| probe-approved-confirm-{pair_id} | 64文の独立確認承認データ。同じCSV契約 |
+| probe-rejected-{mode}-{pair_id} | 2回の追加生成後の不足理由、保持データ |
+
+固定順位：(dXY>=0.60優先、同一token数優先、差昇順、dXY降順、固定ID昇順)。0.60未満も残す。正式採択とは別。X/Y定義を書き換えない。文章タイプはstructure/action/situation/function。予備実験v5の10–24語生成・機械検査6–40語を継承。固定seed 42、正規化NFKC・英数字語境界、複数形簡易規則は実装初期案で技術試験後に凍結。埋め込み類似度0.85、SequenceMatcher 0.80、上位5近傍は比較候補抽出であり、自動除外は完全一致のみ。AIによる意味判定を別に行う。最終独立文は既存学習・探索・Cueと比較する。Phase 2側でCue生成時にもProbe文との比較が必要。
+
+## Phase 2接続契約（未実装のため技術試験後に照合）
+
+探索結果 `explore-decision-{pair_id}` のdata.jsonは pair_id, decision(pass/fail), reason, probe_pass, cue_pass, probe_chunk, cue_chunk を保持。テキスト不足の場合のみ text_fail=true と保存済み probe-rejected-* が必要。通過時はProbeとCueの合格根拠を保存。これらを実際のPhase 2実装で生成する。
+
+正式確認候補全体の固定チャンク `phase2-confirmation-freeze` は protocol="0.99", complete=true, pairs（pair_id, x_id, probe_chunk, cue_chunk, probe_chunk_sha256, cue_chunk_sha256, explore_sha256 の配列）, pairs_sha256 を持つ。各SHAは共通json_bytesのSHA-256。probe/cue SHAはmanifestのartifacts配列を対象。Cue data.jsonはrowsに24件のid,text,quality_status=pass。02は保存済み参照・ハッシュ・探索合格・重複X・カテゴリー15候補上限を確認してから生成する。Phase 2の実装・実物との結合試験は未実施。
+
+## 制約
+
+通常APIは同一writer・24h rolling ledger。GitHubのprogress_indexから全runの送信前intentを復元する。外部アカウント使用分を自動把握する機能はない。GitHub APIの450/50枠・Batch token枠・予算は既存共通コードで制御。通常APIは安全優先の直列、Batchは最大10並列。自動GPU/CPU工程切替や分散writerは行わない。実際のAPI応答・モデルダウンロード・料金・GitHub連続保存・復元はColabで要検証。

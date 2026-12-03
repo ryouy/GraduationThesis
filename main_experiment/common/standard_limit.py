@@ -55,4 +55,39 @@ class StandardLimiter:
     def acquire(self,tokens):
         with self.lock:
             self.require_capacity(tokens)
-            self.events.append([self.clock(),tokens]); self._save()
+            stamp=self.clock()
+            self.events.append([stamp,tokens]); self._save()
+            return stamp
+
+    def restore_registry(self, registry, *, exclusive=False):
+        """全runのGitHub保存済み送信intentを復元。外部利用は別途利用者が確認する。"""
+        if not exclusive:
+            return
+        if registry.get("schema")!=1 or not isinstance(registry.get("runs"),dict):
+            raise RuntimeError("通常API使用履歴の索引不正")
+        from datetime import datetime
+        with self.lock:
+            now=self.clock()
+            history={float(t):int(n) for t,n in self.events}
+            for run in registry["runs"].values():
+                for j in run.get("api_jobs",[]):
+                    if j.get("mode")!="standard" or j.get("status")=="prepared":
+                        continue
+                    if j.get("status")=="submitting":
+                        raise StandardLimitError("他のrunを含む通常API結果不明intentの照合が必要")
+                    t=j.get("standard_intent_epoch")
+                    n=j.get("standard_reserved_tokens")
+                    if t is None or n is None:
+                        # 旧版はtoken予約が不明。更新時点・最大TPMで安全側に計上。
+                        stamp=j.get("updated_at")
+                        if not stamp:
+                            raise RuntimeError("旧通常APIの送信時刻不明")
+                        t=datetime.fromisoformat(stamp.replace("Z","+00:00")).timestamp()
+                        n=self.tpm
+                    if not isinstance(t,(int,float)) or not isinstance(n,int) or n<=0:
+                        raise RuntimeError("通常API履歴不正")
+                    if t>now-86400:
+                        history[t]=max(n,history.get(t,0))
+            self.events=[[t,n] for t,n in sorted(history.items())]
+            self.block_until=0
+            self._save()

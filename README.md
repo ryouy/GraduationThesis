@@ -24,7 +24,14 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 ## 今後の作業・ロードマップ
 
-**次に取り組む作業：Phase 1のColabノートブック作成。** 共通基盤を使用し、まず候補生成・順位付けとProbe説明文生成の2本を準備する。
+**次に取り組む作業：Phase 1の2概念技術試験。** 2本のColabを実装済み。実API・品質・費用・保存復元はまだ未検証。
+
+| Phase 1 | ノートブック | 実行 |
+|---|---|---|
+| 01 概念候補 | [ipynb](main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) |
+| 02 Probe説明文 | [ipynb](main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) |
+
+[Phase 1の実行手順・データ仕様](main_experiment/notebooks/phase_01_preparation/README.md)
 
 <details>
 <summary>完了した作業（5項目）</summary>
@@ -40,7 +47,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 <details open>
 <summary>次の作業：実装・技術検証</summary>
 
-- [ ] Phase 1：概念候補・Probe説明文のColab 2本を作成
+- [x] Phase 1：概念候補・Probe説明文のColab 2本を作成（技術試験未実施）
 - [ ] Phase 2：Probe学習・概念採択・Cue準備のColab 5本を作成
 - [ ] Phase 3・4：本実験・出力評価・統計分析のColab 13本を作成
 - [ ] 品質監査用データ・人手確認の仕組みを実装
@@ -79,7 +86,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 **本実験：未開始**　｜　**完了工程：0 / 20**　｜　**正式採択X：0 / 100（目標）**
 
-共通基盤は実装済み。Colab作成・技術試験・正式候補探索はこれからです。
+共通基盤・Phase 1 Colab実装済み。実API技術試験・正式候補探索はこれからです。
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase_progress.svg)
 
@@ -276,7 +283,7 @@ GraduationThesis/
 │   ├── README.md
 │   ├── 2026-10/               # 10月の実験
 │   └── 2026-11/               # 11月の実験
-├── main_experiment/          # 本実験（共通基盤実装、Colab未作成）
+├── main_experiment/          # 本実験（共通基盤・Phase 1 Colab実装）
 │   ├── README.md
 │   ├── config/                # 実験・モデル・プロンプト・統計・工程設定
 │   ├── common/
@@ -286,12 +293,19 @@ GraduationThesis/
 │   │   ├── api_client.py      # 旧通常API入口
 │   │   ├── batch_api_client.py # 通常／Batch統合管理・費用・復元
 │   │   ├── batch_scheduler.py # 複数Batchの並列投入・待機管理
+│   │   ├── standard_limit.py # 通常APIのRPM/RPD/TPM制御
+│   │   ├── phase1_runtime.py # Phase 1実行・保存・復元
+│   │   ├── phase1_concepts.py # 候補・固定順位
+│   │   ├── phase1_probe_texts.py # 説明文・品質監査
 │   │   ├── model_loader.py    # モデルの固定revision
 │   │   ├── validation.py      # データ・日本語解説検査
 │   │   ├── logging_utils.py   # 構造化ログ
 │   │   └── dashboard.py       # 保存済み進捗集計
-│   ├── notebooks/             # 4フェーズの予定（ipynb未作成）
+│   ├── notebooks/             # 4フェーズ（Phase 1の2本実装）
 │   │   ├── phase_01_preparation/
+│   │   │   ├── 01_concept_candidates.ipynb
+│   │   │   ├── 02_probe_text_generation.ipynb
+│   │   │   └── README.md
 │   │   ├── phase_02_training/
 │   │   ├── phase_03_inference/
 │   │   └── phase_04_analysis/

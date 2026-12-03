@@ -2,7 +2,7 @@
 
 [統合プロトコル v0.99](../docs/main_experiment_protocol_v0_99.md) ｜ [本実験の進捗](../README.md#本実験の進捗) ｜ [リポジトリTOP](../README.md)
 
-**基盤実装段階。** Phase 1〜4の研究処理・Colab本体・技術テスト・正式採択・本実験はまだ実施していません。設定の未確定箇所（費用、追加モデルrevision、実装定数など）は埋めずに残しています。v1.0凍結前の本実験開始は禁止です。
+**Phase 1実装段階。** 候補・説明文準備のColab2本を作成。実API・技術テスト・正式採択・本実験・Phase 2以降は未実施。設定の未確定箇所（費用、追加モデルrevision、実装定数など）は埋めずに残しています。v1.0凍結前の本実験開始は禁止です。
 
 ## 構成
 
@@ -20,7 +20,7 @@
 | common/logging_utils.py | 秘密を含まない構造化ログ |
 | common/dashboard.py | manifestから静的進捗データを生成 |
 | tests/ | オフライン単体試験 |
-| notebooks/ | 4フェーズの予定表のみ（ipynbは未作成） |
+| notebooks/ | Phase 1の2本・Phase 2以降の予定表 |
 | runs/ | run別manifest・チャンク（未開始） |
 
 ## 実行契約（後続Colab共通）
@@ -45,9 +45,13 @@ manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）�
 
 ## Batch並列処理
 
-`BatchScheduler` にOpenAIの管理画面で確認したqueued input token上限を明示し、独立リクエスト群を `enqueue`、`tick` で回収・確認・複数投入する。既定最大10 Batch、確認した上限の80%から外部待機tokenを差し引く。2026-12-03確認値は200,000（通常枠とは別）、ローカル枠160,000、1 Batchの目標20,000入力token。実行前に現在の管理画面と照合し明示指定する。`tick` は待たずに戻り、Colab再開時にもmanifestから既存Batchを復元する。依存チャンクを指定し品質検査・正式候補固定などの順序を守る。GitHub保存は単一writer・毎時500回制限を維持。通常APIスレッド並列化・GPU/CPUの自動工程スケジューリングは未実装。詳細は[併用方針](../docs/main_experiment_batch_api_policy_20261203.md#並列batch投入2026-12-03追記)。
+`BatchScheduler` にOpenAIの管理画面で確認したqueued input token上限を明示し、独立リクエスト群を `enqueue`、`tick` で回収・確認・複数投入する。既定最大10 Batch、確認した上限の80%から外部待機tokenを差し引く。2026-12-03確認値は200,000（通常枠とは別）、ローカル枠160,000、1 Batchの目標20,000入力token。実行前に現在の管理画面と照合し明示指定する。`tick` は待たずに戻り、Colab再開時にもmanifestから既存Batchを復元する。依存チャンクを指定し品質検査・正式候補固定などの順序を守る。GitHub保存は単一writer・毎時500回制限を維持。通常APIは単一writer・直列でRPM/RPD/TPMを管理しGitHubの送信intentから復元。GPU/CPUの自動工程スケジューリングは未実装。詳細は[併用方針](../docs/main_experiment_batch_api_policy_20261203.md#並列batch投入2026-12-03追記)。
 
 ## テスト
 
 リポジトリルートで python -m unittest discover -s main_experiment/tests -v を実行。オフライン単体試験は実APIやGPUを使わない。実際のGitHub書込、Release、Colab切断・復元、500回制限の連続運用、モデル数値整合性、費用の技術試験は別途実施する。
 
+
+## Phase 1
+
+[実行手順・Colab・データ仕様](notebooks/phase_01_preparation/README.md)。通常APIの永続記録はGitHub上の送信intentを使用。研究データはGoogle Driveに保存しない。

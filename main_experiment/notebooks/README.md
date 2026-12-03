@@ -1,3 +1,8 @@
-# 本実験ノートブック（未作成）
+# 本実験ノートブック
 
-4フェーズ20本を今後作成します。今回の対象は共通基盤のみです。各コードセル直前にその処理専用の日本語Markdownセルを必ず置き、common.validation.validate_notebook と人手で確認します。
+4フェーズ20本のうちPhase 1の2本を実装。Phase 2〜4は未実装。各コードセル直前の日本語解説と構文をCIで検査。
+
+- [Phase 1：候補・説明文（Colabリンク、実行手順）](phase_01_preparation/README.md)
+- [Phase 2：Probe・Cue準備](phase_02_training/README.md)
+- [Phase 3：本実験](phase_03_inference/README.md)
+- [Phase 4：評価・分析](phase_04_analysis/README.md)

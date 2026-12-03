@@ -273,7 +273,8 @@ class ManagedAPI:
         if self.standard_limiter is None:
             raise RuntimeError("通常APIには永続StandardLimiterが必要")
         bound=job["bounds"][row["custom_id"]]
-        self.standard_limiter.acquire(bound["input"]+bound["output"])
+        job["standard_reserved_tokens"]=bound["input"]+bound["output"]
+        job["standard_intent_epoch"]=self.standard_limiter.acquire(job["standard_reserved_tokens"])
         job["status"]="submitting"
         job=self._event(job)
         try:

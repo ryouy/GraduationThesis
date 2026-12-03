@@ -181,7 +181,7 @@ class Phase1:
 
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
-               github_token,api_key,run_mode="test"):
+               github_token,api_key,run_mode="test",exclusive_standard=False):
     from openai import OpenAI
     root=Path(ledger_dir)
     if not re.fullmatch(r"[a-f0-9]{40}",code_commit):
@@ -195,6 +195,12 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     s=config("experiment")["storage"]
     storage=GitHubStorage(s["repository"],github_token,limiter,branch=s["branch"])
     cp=Checkpoint(storage,run_id,code_commit=code_commit,config_sha256=config_digest(),mode=run_mode)
+    if mode=="standard":
+        if not exclusive_standard:
+            raise RuntimeError("通常APIは他run/外部サービスの同モデル利用がないことを明示確認")
+        from .dashboard import REGISTRY
+        raw=storage.read_bytes(REGISTRY,ref=cp.head,missing_ok=True)
+        std.restore_registry(json.loads(raw) if raw else {"schema":1,"runs":{}},exclusive=True)
     existing=cp.manifest["chunks"].get("phase1-run-settings")
     if bool(existing)!=bool(resume):
         raise RuntimeError("RESUMEと保存済みrunの有無が不一致")

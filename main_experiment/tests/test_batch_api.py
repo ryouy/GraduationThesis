@@ -138,7 +138,7 @@ class BatchTests(unittest.TestCase):
 
     def test_standard_ambiguous_stops(self):
         m=self.manager()
-        m.prepare("std","01_concept_candidates",[self.req("a")])
+        m.prepare("std","01_concept_candidates",[self.req("a")],mode="standard")
         def lost(**kwargs):
             self.api.standard_calls+=1
             raise TimeoutError()
@@ -169,7 +169,7 @@ class BatchTests(unittest.TestCase):
         class Rejected(Exception):
             status_code=429
         m=self.manager()
-        m.prepare("std","01_concept_candidates",[self.req("a")])
+        m.prepare("std","01_concept_candidates",[self.req("a")],mode="standard")
         self.api.responses.create=lambda **kwargs: (_ for _ in ()).throw(Rejected())
         self.assertEqual(m.submit("std")["retryable_ids"],["a"])
         m.retry_failed("std","std-retry",mode="standard")
