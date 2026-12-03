@@ -43,3 +43,15 @@ v0.99の研究条件を継承する実装。**実API通信・人手監査・全�
 ## 制約
 
 通常APIは同一writer・24h rolling ledger。GitHubのprogress_indexから全runの送信前intentを復元する。外部アカウント使用分を自動把握する機能はない。GitHub APIの450/50枠・Batch token枠・予算は既存共通コードで制御。通常APIは安全優先の直列、Batchは最大10並列。自動GPU/CPU工程切替や分散writerは行わない。実際のAPI応答・モデルダウンロード・料金・GitHub連続保存・復元はColabで要検証。
+
+## ローカル自動運用（新版）
+
+新版の既定runは phase1-tech-002。旧 phase1-tech-001 は固定SHA ce24dbb0a7793e87caa602084d5438e10749541a のまま保持し、コードの混在を禁止する。新runでのみ以下を試験する。
+
+1. リポジトリをcloneし、Python 3.11/3.12の仮想環境を作る。JupyterLabまたはVS Codeで01を開く。
+2. ~/.graduation_thesis/.env に OPENAI_API_KEY と GITHUB_RESULTS_TOKEN を設定する（リポジトリ外、共有しない）。環境変数でも可。Colabは既存Secrets。THESIS_STATE_DIRで履歴・コードキャッシュの場所を変更可能。
+3. DRY_RUN=True（既定）で確認。実行を許可する場合はDRY_RUN=False、予算を明示し、8のセルを1度実行。AUTO_RUN=Trueなら自動巡回する。02は01の同一runの完了後。
+4. 人手監査時は表示されるCSVを編集し8を再実行する。Phase 2の判定が必要な段階は停止する。PCのスリープ・カーネル終了時は未送信処理停止、送信済みBatchは継続。新しい端末へ移る際は他writerを終了し60分枠を遵守する。
+5. CLIも利用可能：[ローカル運用ガイド](../../LOCAL_RUN.md)。
+
+同一PCの複数writerはファイルロックで禁止。別端末間の分散ロックは未実装。通常APIとBatchは明示選択し、同じ研究条件を使用。異常な応答や送信結果不明は自動再送しない。GitHubの同一run以外の変更のみ、ファイル照合後に自動追従する。

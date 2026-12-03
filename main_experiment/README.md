@@ -55,3 +55,7 @@ manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）�
 ## Phase 1
 
 [実行手順・Colab・データ仕様](notebooks/phase_01_preparation/README.md)。通常APIの永続記録はGitHub上の送信intentを使用。研究データはGoogle Driveに保存しない。
+
+## ローカル／Colab自動運用
+
+[ローカル実行ガイド](LOCAL_RUN.md)。Phase 1のNotebook・CLIはローカル優先、GPU工程はColabを予定。新版で技術試験を行い、Phase 2以降の未実装工程にも共通運用を適用する予定。同一runの固定SHAは維持する。

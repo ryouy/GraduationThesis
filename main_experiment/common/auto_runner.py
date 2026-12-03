@@ -31,7 +31,9 @@ def stop_reason(phase,result):
     pairs=result.get("pairs")
     if pairs is not None and not any(v["status"]=="running" for v in pairs.values()):
         return "現時点の説明文処理完了。Phase 2の探索判定または候補の準備が必要。"
-    if q["queued"] and not q["active"] and q["available_input_upper"]==0:
+    if q["queued"] and not q["active"] and not any(
+            phase.scheduler._tokens(j)<=q["available_input_upper"]
+            for j in phase.api.jobs.values() if j["mode"]=="batch" and j["status"] in {"prepared","uploaded"}):
         return "外部Batchの使用枠を確認してから再実行"
     return None
 
@@ -56,8 +58,8 @@ def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit
             sleep(delay)
         except RateLimitError as exc:
             emit(str(exc))
-            if not automatic:
-                return last
+            if not automatic or "安全停止" not in str(exc):
+                raise
             delay=max(interval,phase.cp.storage.limiter.wait_seconds(60))
             sleep(delay)
         except StandardLimitError as exc:

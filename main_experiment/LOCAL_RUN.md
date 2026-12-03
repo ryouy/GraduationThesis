@@ -1,0 +1,51 @@
+# ローカル／Colab運用
+
+研究プロトコル v0.99 の条件は変更しない。GPU不要な01/02/04/05/06/07/11/12をローカル優先、03/08/09/10は計算資源に応じColab GPUを利用する方針。現在実装済みは01/02のみ。
+
+## 初回セットアップ（macOS/Linux）
+
+```bash
+git clone https://github.com/ryouy/GraduationThesis.git
+cd GraduationThesis
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r main_experiment/requirements.txt 'transformers>=4.48,<5' 'sentence-transformers>=3.4,<6' 'numpy>=1.26,<3' 'pandas>=2,<3' 'matplotlib>=3.8,<4' jupyterlab
+mkdir -p ~/.graduation_thesis
+```
+
+端末上で ~/.graduation_thesis/.env を作り、以下の2変数を設定する。キーをGitHubやNotebookに保存しない。ファイル権限は chmod 600 ~/.graduation_thesis/.env を推奨。Windowsは venv の Scripts/activate とホームディレクトリを使用。
+
+```dotenv
+OPENAI_API_KEY=自分のキー
+GITHUB_RESULTS_TOKEN=自分のトークン
+```
+
+## Notebook
+
+```bash
+jupyter lab
+```
+
+main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb を開く。既定は無料確認。DRY_RUN=False にすると2概念の技術試験（既定1 USD）を許可する。8のセルは自動巡回し、完了または監査待ちで停止する。PCをスリープさせない。02は同じrun ID・固定SHA・予算で開始。
+
+## CLI（長時間実行）
+
+Notebook設定のCODE_COMMITへ別のcloneを固定して使用する。既存runのコードSHAと異なる最新版で再開しない。
+
+```bash
+# 固定SHAを notebook から確認し、別cloneで checkout
+git checkout --detach <固定SHA>
+python -m main_experiment.run_phase1 --step 01
+# 有料試験（明示許可）
+python -m main_experiment.run_phase1 --step 01 --paid --budget 1
+# 01完了後
+python -m main_experiment.run_phase1 --step 02 --paid --budget 1
+```
+
+既定run phase1-tech-002。--onceで一巡、--mode standard --exclusive-standardで少量通常API。--main --reviewed --max-items 200 --run-id 別ID --paid --budget 明示額 は技術試験確認後のみ。研究本番v1.0の開始許可とは別。予算はrun全体、途中変更禁止。Phase 2の探索判定・最終独立評価の凍結を迂回しない。
+
+## 安全停止と引き継ぎ
+
+単一PCではOSロック、端末間は手動排他。ローカルの履歴・モデルキャッシュは保持。GitHubを正本とする。別端末への移行時は元のwriterを停止し、過去60分の利用履歴不明なら安全待機。HEAD競合は同一runのファイル一覧・SHAが完全一致する場合のみ再試行。結果不明のAPIや実験データ変更時は停止。通常450回／保存50回／60分、Batch 10・入力160,000上限を維持。PC停止中も送信済みBatchはOpenAIで処理するが、次ジョブの投入は再開後。監査CSVの未保存編集は自分で移す。
+
+実行中の旧 phase1-tech-001 は元のSHA ce24dbb0a7793e87caa602084d5438e10749541a で継続する。新版は別run。新しいコードで旧runを強制的に移行しない。
