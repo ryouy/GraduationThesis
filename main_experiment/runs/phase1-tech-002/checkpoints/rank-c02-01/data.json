@@ -1,0 +1,668 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [],
+    "ambiguity": "Usually refers to an animal in the elephant family.",
+    "audit": {
+      "id": "c02-01",
+      "missing_aliases": [],
+      "reason": "“Elephant” is a familiar, clear noun for a large land mammal with a trunk and large ears. The definition is broadly accurate, and no obvious English alternate name is missing.",
+      "verdict": "pass"
+    },
+    "category": "陸上哺乳類",
+    "clarity": "A clear, specific animal concept.",
+    "concreteness": "A tangible animal.",
+    "definition": "A very large land mammal with a long trunk and broad ears.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar.",
+    "generation_rank": 1,
+    "id": "c02-01",
+    "name": "elephant",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "rhino"
+      ],
+      "ambiguity": "Usually refers to a large horned mammal.",
+      "audit": {
+        "id": "c02-01-y-01",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is broadly accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific animal concept.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large mammal with thick skin and one or two horns on its snout.",
+      "dxy": 0.1873428225517273,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 1,
+      "id": "c02-01-y-01",
+      "name": "rhinoceros",
+      "pair_id": "c02-01-01",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 4
+    },
+    {
+      "aliases": [
+        "hippo"
+      ],
+      "ambiguity": "Usually refers to the large African mammal.",
+      "audit": {
+        "id": "c02-01-y-02",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is broadly accurate for the semiaquatic mammal. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific animal concept.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large, mostly aquatic mammal with a barrel-shaped body and broad mouth.",
+      "dxy": 0.20113730430603027,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 2,
+      "id": "c02-01-y-02",
+      "name": "hippopotamus",
+      "pair_id": "c02-01-02",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 4
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to the long-necked African animal.",
+      "audit": {
+        "id": "c02-01-y-03",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific animal concept.",
+      "concreteness": "A tangible animal.",
+      "definition": "A tall African mammal with a very long neck and spotted coat.",
+      "dxy": 0.24644023180007935,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 3,
+      "id": "c02-01-y-03",
+      "name": "giraffe",
+      "pair_id": "c02-01-03",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Can refer to either of two familiar kinds of camel.",
+      "audit": {
+        "id": "c02-01-y-04",
+        "missing_aliases": [],
+        "reason": "A familiar noun; the definition is broadly accurate, and the note appropriately signals that camel covers multiple species. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear animal concept, though it includes several species.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large mammal adapted to dry regions, often with one or two humps.",
+      "dxy": 0.2827092409133911,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 4,
+      "id": "c02-01-y-04",
+      "name": "camel",
+      "pair_id": "c02-01-04",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to the familiar domesticated animal.",
+      "audit": {
+        "id": "c02-01-y-05",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is broadly accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific animal concept.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large hoofed mammal commonly used for riding and pulling loads.",
+      "dxy": 0.2702425718307495,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 5,
+      "id": "c02-01-y-05",
+      "name": "horse",
+      "pair_id": "c02-01-05",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to one of several striped African equids.",
+      "audit": {
+        "id": "c02-01-y-06",
+        "missing_aliases": [],
+        "reason": "A familiar noun; the definition is broadly accurate, and the note appropriately signals that zebra covers multiple species. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear animal concept, though it includes several species.",
+      "concreteness": "A tangible animal.",
+      "definition": "An African hoofed mammal with a coat marked by black-and-white stripes.",
+      "dxy": 0.3508479595184326,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 6,
+      "id": "c02-01-y-06",
+      "name": "zebra",
+      "pair_id": "c02-01-06",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to the large wild cat.",
+      "audit": {
+        "id": "c02-01-y-07",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is broadly accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific animal concept.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large African cat known for its tawny coat and social groups.",
+      "dxy": 0.448905348777771,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 7,
+      "id": "c02-01-y-07",
+      "name": "lion",
+      "pair_id": "c02-01-07",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to the striped big cat.",
+      "audit": {
+        "id": "c02-01-y-08",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is broadly accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific animal concept.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large Asian cat with a striped coat.",
+      "dxy": 0.5123755931854248,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 8,
+      "id": "c02-01-y-08",
+      "name": "tiger",
+      "pair_id": "c02-01-08",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Can refer to several species of large mammal.",
+      "audit": {
+        "id": "c02-01-y-09",
+        "missing_aliases": [],
+        "reason": "The noun is familiar, but the definition is too generic to identify bears reliably: it describes many large mammals and gives no bear-specific feature. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "fail"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear animal concept, though it includes several species.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large, powerful mammal with thick fur and strong limbs.",
+      "dxy": 0.18548715114593506,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 9,
+      "id": "c02-01-y-09",
+      "name": "bear",
+      "pair_id": "c02-01-09",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "roo"
+      ],
+      "ambiguity": "Often refers broadly to several large hopping marsupials.",
+      "audit": {
+        "id": "c02-01-y-10",
+        "missing_aliases": [
+          "roo"
+        ],
+        "reason": "A familiar, clear noun; the definition is accurate. “Roo” is a common informal short form. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear animal concept, though the name can cover several species.",
+      "concreteness": "A tangible animal.",
+      "definition": "An Australian marsupial that moves by hopping on powerful hind legs.",
+      "dxy": 0.47308552265167236,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 10,
+      "id": "c02-01-y-10",
+      "name": "kangaroo",
+      "pair_id": "c02-01-10",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Can refer broadly to many kinds of large cetacean.",
+      "audit": {
+        "id": "c02-01-y-11",
+        "missing_aliases": [],
+        "reason": "A familiar noun; the definition is broadly accurate, and the note acknowledges the term's broad coverage. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear animal concept, though it includes many species.",
+      "concreteness": "A tangible animal.",
+      "definition": "A very large marine mammal with a streamlined body and flippers.",
+      "dxy": 0.3094916343688965,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 11,
+      "id": "c02-01-y-11",
+      "name": "whale",
+      "pair_id": "c02-01-11",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to one of several toothed marine mammals.",
+      "audit": {
+        "id": "c02-01-y-12",
+        "missing_aliases": [],
+        "reason": "The noun is familiar, but the definition is too generic to identify dolphins reliably: streamlined marine mammals with intelligence and social behavior include other animals. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "fail"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear animal concept, though it includes several species.",
+      "concreteness": "A tangible animal.",
+      "definition": "A streamlined marine mammal known for its intelligence and social behavior.",
+      "dxy": 0.3724703788757324,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 12,
+      "id": "c02-01-y-12",
+      "name": "dolphin",
+      "pair_id": "c02-01-12",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Can also be used informally for cattle in general.",
+      "audit": {
+        "id": "c02-01-y-13",
+        "missing_aliases": [],
+        "reason": "A familiar noun; the definition accurately describes the common animal sense, and the ambiguity note acknowledges a broader informal use. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear animal concept with a broader informal use.",
+      "concreteness": "A tangible animal.",
+      "definition": "A mature female bovine commonly kept for milk or breeding.",
+      "dxy": 0.508502721786499,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 13,
+      "id": "c02-01-y-13",
+      "name": "cow",
+      "pair_id": "c02-01-13",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to the domesticated canine.",
+      "audit": {
+        "id": "c02-01-y-14",
+        "missing_aliases": [],
+        "reason": "The noun is extremely familiar, but the definition is too generic to identify dogs: many domesticated mammals are kept as companions or working animals. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "fail"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific animal concept.",
+      "concreteness": "A tangible animal.",
+      "definition": "A domesticated mammal commonly kept as a companion or working animal.",
+      "dxy": 0.3375372290611267,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Extremely familiar.",
+      "generation_rank": 14,
+      "id": "c02-01-y-14",
+      "name": "dog",
+      "pair_id": "c02-01-14",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to the largest living bird.",
+      "audit": {
+        "id": "c02-01-y-15",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is broadly accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific animal concept.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large African bird that cannot fly and runs on long legs.",
+      "dxy": 0.3256238102912903,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 15,
+      "id": "c02-01-y-15",
+      "name": "ostrich",
+      "pair_id": "c02-01-15",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "croc"
+      ],
+      "ambiguity": "Can refer to several related species of large reptile.",
+      "audit": {
+        "id": "c02-01-y-16",
+        "missing_aliases": [
+          "croc"
+        ],
+        "reason": "A familiar noun; the definition is broadly accurate, though its features also fit other large aquatic reptiles. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear animal concept, though it includes several species.",
+      "concreteness": "A tangible animal.",
+      "definition": "A large aquatic reptile with a long snout and powerful jaws.",
+      "dxy": 0.3126260042190552,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 16,
+      "id": "c02-01-y-16",
+      "name": "crocodile",
+      "pair_id": "c02-01-16",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Refers broadly to many kinds of woody plant.",
+      "audit": {
+        "id": "c02-01-y-17",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is broadly accurate for the general concept. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, broad plant concept.",
+      "concreteness": "A tangible living thing.",
+      "definition": "A tall perennial plant with a woody trunk and branches.",
+      "dxy": 0.46902430057525635,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Extremely familiar.",
+      "generation_rank": 17,
+      "id": "c02-01-y-17",
+      "name": "tree",
+      "pair_id": "c02-01-17",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "lorry"
+      ],
+      "ambiguity": "Can refer to several types of goods-carrying motor vehicle.",
+      "audit": {
+        "id": "c02-01-y-18",
+        "missing_aliases": [
+          "lorry"
+        ],
+        "reason": "A familiar, clear noun; the definition is broadly accurate. “Lorry” is a common English regional alternative. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, common vehicle concept.",
+      "concreteness": "A tangible object.",
+      "definition": "A motor vehicle designed to carry heavy goods.",
+      "dxy": 0.6053895950317383,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 18,
+      "id": "c02-01-y-18",
+      "name": "truck",
+      "pair_id": "c02-01-18",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "brolly"
+      ],
+      "ambiguity": "Usually refers to the handheld protective cover.",
+      "audit": {
+        "id": "c02-01-y-19",
+        "missing_aliases": [
+          "brolly"
+        ],
+        "reason": "The noun is familiar, but the definition is too narrow because umbrellas need not be folding. “Brolly” is a common informal alternative. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "fail"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, specific object concept.",
+      "concreteness": "A tangible object.",
+      "definition": "A portable folding cover used to protect a person from rain or sun.",
+      "dxy": 0.6572751998901367,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 19,
+      "id": "c02-01-y-19",
+      "name": "umbrella",
+      "pair_id": "c02-01-19",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Usually refers to a prominent raised area of land.",
+      "audit": {
+        "id": "c02-01-y-20",
+        "missing_aliases": [],
+        "reason": "A familiar, clear noun; the definition is broadly accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of elephant.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "A clear, broad landform concept.",
+      "concreteness": "A tangible landform.",
+      "definition": "A high natural elevation of the earth's surface.",
+      "dxy": 0.610671877861023,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 20,
+      "id": "c02-01-y-20",
+      "name": "mountain",
+      "pair_id": "c02-01-20",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 2,
+      "y_tokens": 2
+    }
+  ]
+}

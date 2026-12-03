@@ -1,27 +1,27 @@
 # Run: phase1-tech-002
 
-**技術テスト：phase1-tech-002**　｜　**完了工程：0 / 20**
+**技術テスト：phase1-tech-002**　｜　**完了工程：1 / 20**
 
-最終保存：2026-12-03T06:22:12.977082+00:00　｜　[manifest](../../../main_experiment/runs/phase1-tech-002/manifest.json)
+最終保存：2026-12-03T06:22:19.006273+00:00　｜　[manifest](../../../main_experiment/runs/phase1-tech-002/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
 | フェーズ | 完了工程 | 状態 |
 |---|---:|---|
-| 1. 候補・説明文の準備 | 0 / 2 | 実行中 |
+| 1. 候補・説明文の準備 | 1 / 2 | 進行中 |
 | 2. Probe学習・概念採択・Cue準備 | 0 / 5 | 未開始 |
 | 3. 本実験 | 0 / 3 | 未開始 |
 | 4. 評価・統計・可視化 | 0 / 10 | 未開始 |
 
 <details>
-<summary>Phase 1：候補・説明文の準備（0 / 2）</summary>
+<summary>Phase 1：候補・説明文の準備（1 / 2）</summary>
 
 | 工程 | 環境 | 保存済み / 対象数 | 状態 |
 |---|---|---:|---|
-| 01 X/Y候補・距離・順位 | CPU/API | 1 / 2 X候補 | 実行中 |
+| 01 X/Y候補・距離・順位 | CPU/API | 2 / 2 X候補 | 完了 |
 | 02 Probe説明文生成・監査 | CPU/API | 0 / 未確定 説明文 | 未開始 |
 
-- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}, "陸上哺乳類": {"x&#95;generated": 1, "x&#95;ranked": 0, "y&#95;ranked": 0}}, "x&#95;generated": 2, "x&#95;ranked": 1, "y&#95;eligible": 16, "y&#95;ranked": 20} ／ 再開位置 candidate generation/audit/ranking ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
+- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}, "陸上哺乳類": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}}, "x&#95;generated": 2, "x&#95;ranked": 2, "y&#95;eligible": 30, "y&#95;ranked": 40} ／ 再開位置 all ranked ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
 
 [工程予定・Colab](../../../main_experiment/notebooks/phase_01_preparation/README.md)
 
@@ -100,11 +100,11 @@
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 217 / 500 |
+| GitHub API残り枠（保存前の記録） | 207 / 500 |
 | API使用トークン | 18661 |
 | API費用 USD | 0.0064465 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 298944 |
+| 保存容量（bytes） | 345678 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
