@@ -82,7 +82,7 @@ class Phase2Tests(unittest.TestCase):
         rng=np.random.default_rng(23)
         def fake_extract(m,t,text,device):
             v=rng.normal(0,.1,(24,896)).astype(np.float32)
-            v[:,0]+=1 if "-X-" in text else -1
+            v[:,:64]+=1 if "-X-" in text else -1
             return v,{"input_ids":[10,11],"last_index":1,"last_token_id":11,"text_sha256":sha256(text.encode())}
         environment={"device":"cpu","synthetic":True}
         extract_all(cp,source,None,None,environment,extractor=fake_extract,emit=lambda _:None)
