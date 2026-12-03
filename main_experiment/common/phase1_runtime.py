@@ -15,6 +15,7 @@ from .local_storage import LocalStorage
 from .execution_env import is_colab
 from .rate_limit import RateLimiter, RateLimitError
 from .standard_limit import StandardLimiter, StandardLimitError
+from .transport_policy import record_transport,select_route,convert_unsent_standard
 
 def csv_bytes(rows):
     rows=list(rows)
@@ -156,11 +157,16 @@ class Phase1:
             return {"blocked":list(self.blocked),"queue":self.scheduler.snapshot()}
         if self.scheduler.snapshot()["ambiguous_ids"]:
             return {"blocked":["API結果不明。管理画面との照合が必要"]}
-        if self.mode=="standard":
-            # まず既存preparedを処理。日次枠/分枠を超えて送信しない。
-            actions={"standard_completed":[],"standard_wait_seconds":0}
-            prepared=[(jid,j) for jid,j in self.api.jobs.items()
-                      if j["step_id"]==self.step and j["mode"]=="standard" and j["status"]=="prepared"]
+        prepared=[(jid,j) for jid,j in self.api.jobs.items()
+                  if j["step_id"]==self.step and j["mode"]=="standard" and j["status"]=="prepared"]
+        route=select_route(self.mode,self.api.standard_limiter,len(reqs)+len(prepared))
+        if route=="batch":
+            for jid,_ in prepared:
+                convert_unsent_standard(self.api,jid)
+            if reqs or prepared:
+                print(f"Batch投入準備: 未登録 {len(reqs)} 件 / 未送信方式変更 {len(prepared)} 件",flush=True)
+        if route=="standard":
+            actions={"standard_completed":[],"standard_wait_seconds":0,"route":route}
             items=[(jid,sum(v["input"]+v["output"] for v in j["bounds"].values()),None)
                    for jid,j in prepared]
             items.extend(("std-"+sha256(r["custom_id"].encode())[:24],
@@ -184,7 +190,7 @@ class Phase1:
                     self.blocked.append("通常APIの明示的失敗または未確定: "+jid)
                     break
                 actions["standard_completed"].append(jid)
-            return {**self.scheduler.tick(submit=False),**actions}
+            return {**self.scheduler.tick(submit=not self.blocked),**actions}
         if reqs:
             state=self.scheduler.snapshot()
             allowance=max(0,self.scheduler.max_active-state["queued"])
@@ -197,16 +203,16 @@ class Phase1:
                     chosen.append(r);tokens+=r["input_upper"]
                 digest=sha256(json_bytes([r["custom_id"] for r in chosen]))[:20]
                 self.scheduler.enqueue("p1-"+digest,self.step,chosen)
-        return self.scheduler.tick(submit=True)
+        return {**self.scheduler.tick(submit=True),"route":route}
 
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
-               github_token,api_key,run_mode="test",exclusive_standard=False):
+               github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False):
     from openai import OpenAI
     root=Path(ledger_dir)
     if not re.fullmatch(r"[a-f0-9]{40}",code_commit):
         raise ValueError("固定コードcommitが必要")
-    if mode not in {"batch","standard"} or run_mode not in {"test","main"}:
+    if mode not in {"batch","standard","auto"} or run_mode not in {"test","main"}:
         raise ValueError("mode")
     if model_size!="0.5B":
         raise ValueError("Phase 1は固定revisionの0.5Bのみ")
@@ -217,8 +223,13 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         raise RuntimeError("新版Phase 1のSQLiteは永続ディスクが必要。VS Code/ローカルで実行。旧runは旧SHAを使用")
     print("ローカル保存を復元・GitHub同期状態を確認中",flush=True)
     storage=LocalStorage(root/"storage"/safe_id(run_id),s["repository"],github_token,limiter,run_id,branch=s["branch"])
-    cp=Checkpoint(storage,run_id,code_commit=code_commit,config_sha256=config_digest(),mode=run_mode)
-    if mode=="standard":
+    raw_manifest=storage.read_bytes(storage.manifest_path,missing_ok=True)
+    stored=json.loads(raw_manifest) if raw_manifest is not None else None
+    prior_code=stored["code_commit"] if stored else code_commit
+    if prior_code!=code_commit and not allow_transport_upgrade:
+        raise RuntimeError("固定コードcommitが不一致。承認済み移行設定を確認")
+    cp=Checkpoint(storage,run_id,code_commit=prior_code,config_sha256=config_digest(),mode=run_mode)
+    if mode in {"standard","auto"}:
         if not exclusive_standard:
             raise RuntimeError("通常APIは他run/外部サービスの同モデル利用がないことを明示確認")
         from .dashboard import REGISTRY
@@ -237,13 +248,28 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     frozen={"scope":scope,"model_size":model_size,"models":config("models"),"code_commit":code_commit,
             "api_budget_usd":api_budget,"queue_limit":queue_limit,"config_sha256":config_digest(),"api_mode":mode,"storage_mode":"sqlite-git-v1"}
     if existing:
-        if p.get("phase1-run-settings")!=frozen:
-            raise RuntimeError("run設定の変更は禁止")
+        cp.verify("phase1-run-settings")
+        original=p.get("phase1-run-settings")
+        # Immutable original settings preserve initial code/API mode. Only transport has a separate history.
+        expected={**frozen,"code_commit":original["code_commit"],"api_mode":original["api_mode"]}
+        if original!=expected:
+            raise RuntimeError("研究条件・予算等のrun設定の変更は禁止")
+        if prior_code!=original["code_commit"]:
+            history=cp.manifest.get("transport_history",[])
+            if not history or history[0]["from_code"]!=original["code_commit"] or history[-1]["to_code"]!=prior_code:
+                raise RuntimeError("コード移行履歴の不一致")
+        changed=record_transport(cp,step=step,mode=mode,new_code=code_commit,
+                                 allow_upgrade=allow_transport_upgrade,initial_mode=original["api_mode"])
+        if changed:
+            storage.sync(force=True)
+            print("API方式の選択を記録・同期:",mode,flush=True)
     else:
         env={"python":platform.python_version(),"packages":{}}
         for name in ("openai","requests","torch","transformers","sentence-transformers","numpy","pandas"):
             try: env["packages"][name]=importlib.metadata.version(name)
             except importlib.metadata.PackageNotFoundError: pass
         cp.save("phase1-run-settings","01_concept_candidates",{"data.json":json_bytes(frozen),"environment.json":json_bytes(env)})
+        record_transport(cp,step=step,mode=mode,new_code=code_commit,initial_mode=mode)
+        storage.sync(force=True)
     print("保存先:",storage.directory,flush=True)
     return p

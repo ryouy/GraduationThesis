@@ -57,3 +57,11 @@ python -m main_experiment.run_phase1 --step 02 --paid --budget 1 --exclusive-sta
 状態は ~/.graduation_thesis/storage/<run-id>/state.sqlite3 と git/ に保持。GitHubのwriter.jsonで同じrunの別端末再開を拒否する。所有権の自動解除・自動移行は未実装。別端末への移行は元の実行停止・同期確認・状態領域一式の安全なコピーが必要（同時利用不可）。ディスク消失時に未同期の送信intentを復元できないため、別端末での再生成を禁止する。Colab一時領域では新版を使わない。
 
 旧phase1-tech-001/002は変更しない。新版の試験はphase1-tech-003の01から新規実行し、02も同じID・SHAで実行。研究条件は変更しない。無料テストと実API試験で同期・復元・消費量を確認する。
+
+## 通常API / Batchの工程別選択・既存run移行
+
+02の既定はBatch。standard / batch / autoを選択でき、autoは通常APIの日次残枠が未処理数に足りなければBatchへ振り分ける。短いRPM/TPM待ちは従来どおり。Batchは通常APIの日次枠とは別に既存のqueued token制御を維持。送信済みIDと原応答は再利用し、送信前のpreparedのみ方式変更可能（同一入力SHA・ID・履歴維持）。結果不明は停止。
+
+phase1-tech-003は旧固定コード 0774828dbac07f4151c7443a9aa2761c7f6825e5 から明示的に02のみ移行可。元の設定・データは不変。研究config、生成・品質・Probe/Cue条件関連コードとAPI本文生成のGit blobを照合し、全チェックポイントのハッシュも検証。transport_historyと新しい実行コードSHAを原子的に保存し、旧コードの再開を拒否する。元のrun予算1 USDは変更しない。移行前にNotebookを停止し、カーネル再起動、同じMac・state領域・run IDで最新版02を実行する。
+
+小規模技術試験の終了範囲はPhase 2の探索・選定まで。192文、Probe学習/探索評価、24 Cue、探索通過判定・保存復元を確認する。正式採択・独立確認・本実験全体は本番準備以降。 

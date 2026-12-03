@@ -21,6 +21,8 @@ def report(phase,result,emit=print):
     emit(f"{bar}{progress['status']} | X生成 {counts.get('x_generated','-')} / Y順位 {counts.get('y_ranked','-')} / 承認文 {counts.get('approved','-')} | Batch稼働 {q['active']} 待機 {q['queued']} 回収 {q['collected']} | GitHub REST（全run直近60分） {r['used_last_hour']}/500 | 費用 ${m.get('api_usd',0):.5f} + 予約 ${m.get('api_reserved_usd',0):.5f} USD")
     if getattr(phase.cp.storage,"buffered",False):
         emit("保存通信: "+str(phase.cp.storage.statistics()))
+    if result.get("api",{}).get("route"):
+        emit("API方式: "+result["api"]["route"])
     if counts.get("human_wait"):
         emit(f"人手監査待ち: {counts['human_wait']} 件")
 
@@ -69,14 +71,17 @@ def _run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emi
             if not automatic or (max_cycles is not None and cycles>=max_cycles):
                 return last
             # schedulerによる枠不足は次巡回で再確認。予備枠は温存。
-            if getattr(phase,"mode","batch")=="standard":
+            if getattr(phase,"mode","batch") in {"standard","auto"}:
                 api=last.get("api",{})
                 # 通常APIは結果回収済みなら次の依存処理へ直ちに進む。
                 if api.get("standard_completed"):
                     continue
                 delay=max(1,api.get("standard_wait_seconds",0),phase.cp.storage.limiter.wait_seconds(60))
+                q=phase.scheduler.snapshot()
                 if not api.get("standard_wait_seconds") and delay==1:
-                    delay=5
+                    delay=interval if q["active"] or q["queued"] else 5
+                if getattr(phase,"mode","batch")=="auto" and delay>interval:
+                    delay=interval
             else:
                 delay=max(interval,phase.cp.storage.limiter.wait_seconds(60))
             emit(f"次回確認: {format_jst(time.time()+delay)}")

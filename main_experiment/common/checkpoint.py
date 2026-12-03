@@ -80,7 +80,7 @@ class Checkpoint:
         return self.save_batch([{"chunk_id":chunk_id,"step_id":step_id,"artifacts":artifacts,
                                  "units":units,"releases":releases or {},"progress":progress}])
 
-    def save_batch(self, chunks, *, api_job=None, api_budget_usd=None):
+    def save_batch(self, chunks, *, api_job=None, api_budget_usd=None, transport_event=None):
         """複数の論理チャンクを一つのGit commitにまとめる。全て保存済みになるか、全て未確定のまま。"""
         updated=deepcopy(self.manifest)
         files={}
@@ -127,6 +127,12 @@ class Checkpoint:
             updated["metrics"]["api_usd"]=sum(v["estimated_usd"] for v in usage.values())
             updated["metrics"]["api_reserved_usd"]=sum(v["reserved_usd"] for v in usage.values())
             updated["metrics"]["api_budget_usd"]=api_budget_usd
+        if transport_event is not None:
+            if transport_event["from_code"]!=updated["code_commit"] or transport_event["sequence"]!=len(updated.get("transport_history",[]))+1:
+                raise RuntimeError("transport migration sequence mismatch")
+            updated.setdefault("transport_history",[]).append(transport_event)
+            updated.setdefault("transport_policy",{})[transport_event["step"]]=transport_event["to_mode"]
+            updated["code_commit"]=transport_event["to_code"]
         if updated==self.manifest:
             return self.head
         updated["updated_at"]=utc_now()

@@ -59,3 +59,5 @@ v0.99の研究条件を継承する実装。**最新のphase1-tech-003は末尾�
 ## SQLite・native Git版（phase1-tech-003以降）
 
 ローカルVS Codeで実行。旧runは固定SHAを維持。新runは01から開始し、02は同じrunを使用。API送信前と応答受領直後にSQLiteへ記録し、5分目安・終了時にnative Gitでまとめて公開する。別端末で同じrunを起動しないこと。詳細は[ローカル運用ガイド](../../LOCAL_RUN.md)。研究プロトコル・生成条件・採択条件は変更しない。
+
+02の既定API_MODEはbatch。未送信だけを投入し、既存phase1-tech-003の通常API結果を再利用。移行履歴はmanifestと不変チェックポイントに保存。小規模技術試験はPhase 2探索・選定まで。
