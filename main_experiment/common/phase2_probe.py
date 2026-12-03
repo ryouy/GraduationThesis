@@ -285,10 +285,10 @@ def fit_exploration(features,rows):
             random_state=PARAMS["random_state"],max_iter=PARAMS["max_iter"])
         with warnings.catch_warnings():
             warnings.simplefilter("error",ConvergenceWarning)
-            clf.fit(scaler.transform(features[train,l]),y[train])
+            clf.fit(scaler.transform(features[train,l].astype(np.float64)),y[train])
         if clf.classes_.tolist()!=[0,1]:
             raise RuntimeError("X正例の方向不一致")
-        scores.append(clf.decision_function(scaler.transform(features[test,l])))
+        scores.append(clf.decision_function(scaler.transform(features[test,l].astype(np.float64))))
         means.append(scaler.mean_);scales.append(scaler.scale_);variances.append(scaler.var_)
         coef.append(clf.coef_[0]);intercepts.append(clf.intercept_[0]);iterations.append(int(clf.n_iter_[0]))
     scores=np.stack(scores,axis=1)
