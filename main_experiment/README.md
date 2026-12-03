@@ -64,3 +64,7 @@ manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）�
 ## Phase 2 技術試験
 
 [03/04実行手順](notebooks/phase_02_training/README.md)。Phase 1の承認済み入力を固定commitで参照する独立run。実Releaseの保存・復元とGPU実測はこれから。05〜07および元runへの探索判定連携は未実装。
+
+## Batch容量の改善試験
+
+[実測・読取専用診断・公式token計数の少数試験](BATCH_CAPACITY.md)。現行runの条件や固定コードは変更しない。
