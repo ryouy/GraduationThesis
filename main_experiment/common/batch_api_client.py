@@ -78,9 +78,10 @@ class ManagedAPI:
     """一つのrun/Checkpointに紐づくAPI管理。異なるColabから同時に書かない。
     budget_usdは利用者が事前に明示したrun全体の上限（保守的な推定）。
     """
-    def __init__(self, client, checkpoint, *, budget_usd, settings=None):
+    def __init__(self, client, checkpoint, *, budget_usd, settings=None, standard_limiter=None):
         self.client=client.with_options(max_retries=0)
         self.cp=checkpoint
+        self.standard_limiter=standard_limiter
         self.settings=deepcopy(settings or config("api"))
         if not isinstance(budget_usd,(int,float)) or isinstance(budget_usd,bool) or not math.isfinite(budget_usd) or budget_usd<=0:
             raise ValueError("runのAPI予算をUSDで明示してください")
@@ -268,6 +269,11 @@ class ManagedAPI:
             raise RuntimeError("通常API応答の確定状況が不明。自動再送しない")
         self._ensure_capacity()
         row=_rows(self._read_artifact(job["input_path"],job["input_sha256"]))[0]
+        # 送信前の永続記録。失敗・中断時も予約を保持する。
+        if self.standard_limiter is None:
+            raise RuntimeError("通常APIには永続StandardLimiterが必要")
+        bound=job["bounds"][row["custom_id"]]
+        self.standard_limiter.acquire(bound["input"]+bound["output"])
         job["status"]="submitting"
         job=self._event(job)
         try:

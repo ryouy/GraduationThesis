@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from main_experiment.common.batch_api_client import ManagedAPI, make_request, api_mode
 from main_experiment.common.api_client import BudgetExceeded
 from main_experiment.common.checkpoint import Checkpoint
+from main_experiment.common.standard_limit import StandardLimiter
 from main_experiment.common.rate_limit import RateLimiter
 from test_common import FakeStorage
 
@@ -62,7 +63,7 @@ class BatchTests(unittest.TestCase):
         self.api=FakeAPI()
         self.cp=Checkpoint(self.storage,"run",code_commit="abc",config_sha256="def")
     def manager(self,budget=1):
-        return ManagedAPI(self.api,self.cp,budget_usd=budget)
+        return ManagedAPI(self.api,self.cp,budget_usd=budget,standard_limiter=StandardLimiter(Path(self.tmp.name)/"standard.json",confirmed_idle=True))
     def req(self,cid):
         return make_request(cid,"Example",max_output_tokens=100,input_token_upper_bound=100)
     def reload(self):
@@ -70,7 +71,7 @@ class BatchTests(unittest.TestCase):
         return self.manager()
     def test_modes(self):
         self.assertEqual(api_mode("02_probe_text_generation"),"batch")
-        self.assertEqual(api_mode("01_concept_candidates"),"standard")
+        self.assertEqual(api_mode("01_concept_candidates"),"batch")
         with self.assertRaises(ValueError): api_mode("08_main_hidden_states")
     def test_order_resume_retry_and_budget(self):
         m=self.manager()

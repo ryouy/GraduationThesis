@@ -85,8 +85,8 @@ class SchedulerTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.scheduler(max_active=11)
 
     def test_shard_target_and_external_tokens(self):
-        self.settings["batch"]["max_requests"]=500
-        self.settings["batch"]["parallel"]["target_input_tokens_per_batch"]=20000
+        self.manager.settings["batch"]["max_requests"]=500
+        self.manager.settings["batch"]["parallel"]["target_input_tokens_per_batch"]=20000
         q=self.scheduler(limit=200000,max_active=10)
         req=[make_request(f"long{i}","Test",max_output_tokens=100,input_token_upper_bound=5000) for i in range(20)]
         ids=q.enqueue("balanced","06_cue_generation",req)["job_ids"]

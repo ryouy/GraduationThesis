@@ -6,7 +6,7 @@
 
 | ノートブック | 既定 | 利用対象 |
 |---|---|---|
-| 01 概念候補 | standard | まとめて生成する場合はbatch可 |
+| 01 概念候補 | batch | 少量技術試験・追加のみstandard可 |
 | 02 Probe説明文 | batch | 学習・探索・独立評価の生成、品質監査 |
 | 06 Cue生成 | batch | 初回の大量候補生成 |
 | 07 Cue選定 | batch | 品質監査・意味的重複判定 |
@@ -64,4 +64,4 @@
 
 ### アカウントの確認値（2026-12-03）
 
-GPT-6 Luna：通常API 60,000 TPM / 10 RPM / 50 RPD、Batch/Background queue limit 200,000（画面表記TPD）。公式のBatchキュー定義では処理待ち入力tokenの上限で、完了により枠が解放される。実アカウントの確認値を config/api.json に記録。通常APIの日次50件は記録のみで自動制御は未実装。Batchは160,000入力tokenを同時投入の保守的上限、1 Batchの目標を20,000入力tokenとする。単独リクエストが目標を超える場合は全体枠内で単独分割。500件・8MB上限も維持。入力上限は保守的見積りであり、実際のtoken数・利用枠変更は技術試験時に再確認する。分割は外部キューの変動によらず、投入可否のみ外部利用分を差し引く。01は既定standardを維持するが大量生成時はbatchに切替推奨。公式：[Rate limits](https://developers.openai.com/api/docs/guides/rate-limits) ／ [Batch FAQ](https://help.openai.com/en/articles/9197833-batch-api-faq)。
+GPT-6 Luna：通常API 60,000 TPM / 10 RPM / 50 RPD、Batch/Background queue limit 200,000（画面表記TPD）。公式のBatchキュー定義では処理待ち入力tokenの上限で、完了により枠が解放される。実アカウントの確認値を config/api.json に記録。通常APIの日次50件・毎分10件・60,000 TPMは永続rolling ledgerで制御する（実通信未検証）。Batchは160,000入力tokenを同時投入の保守的上限、1 Batchの目標を20,000入力tokenとする。単独リクエストが目標を超える場合は全体枠内で単独分割。500件・8MB上限も維持。入力上限は保守的見積りであり、実際のtoken数・利用枠変更は技術試験時に再確認する。分割は外部キューの変動によらず、投入可否のみ外部利用分を差し引く。01の既定もbatchに変更する（2026-12-03合意）。公式：[Rate limits](https://developers.openai.com/api/docs/guides/rate-limits) ／ [Batch FAQ](https://help.openai.com/en/articles/9197833-batch-api-faq)。
