@@ -74,9 +74,9 @@ class LocalStorage:
                 self._set("revision","0")
         if self._get("identity")!=self.root+"|"+self.remote+"|"+branch:
             raise SyncError("ローカル保存先のrun・repository不一致")
+        self.claimed=False
         self._refresh()
         self._reconcile()
-        self.claimed=False
 
     def close(self):
         self.db.close()
@@ -91,6 +91,10 @@ class LocalStorage:
     def _pending(self):
         return dict(self.db.execute("SELECT path,data FROM pending"))
     def _git(self,*args,data=None,env=None,allow_missing=False):
+        if args[0] in {"fetch","push"}:
+            with self.db:
+                key="git_"+args[0]+"_count"
+                self._set(key,int(self._get(key,"0"))+1)
         try:
             p=subprocess.run(["git","--git-dir="+str(self.git_dir),*args],input=data,
                              stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env or self.env,timeout=180)
@@ -108,7 +112,6 @@ class LocalStorage:
     def _read_git(self,ref,path,missing_ok=False):
         path=safe_path(path)
         obj=ref+":"+path
-        found=self._git("cat-file","-e",obj,allow_missing=False) if not missing_ok else None
         if missing_ok:
             entries=self._git("ls-tree","-z",ref,"--",path)
             if not entries:
@@ -127,6 +130,7 @@ class LocalStorage:
                 self.db.execute("DELETE FROM pending")
                 self._delete("inflight")
                 self._set("last_sync",self.clock())
+                self._set("synced_batches",int(self._get("synced_batches","0"))+1)
     def _reconcile(self):
         base=self._get("base")
         if base is None:
@@ -151,6 +155,12 @@ class LocalStorage:
             if json.loads(raw).get("owner")!=owner:
                 raise SyncError("別端末が所有するrun。元のstate.sqlite3とGit保存領域を保持して再開してください")
             self.claimed=True
+            # A crash before the first claim push may leave only a local guard.
+            published=self._read_git(self._get("base"),self.guard,True)
+            if published is None:
+                self.sync(force=True)
+            elif json.loads(published).get("owner")!=owner:
+                raise SyncError("remote所有権不一致")
             return
         if self.read_bytes(self.manifest_path,missing_ok=True) is not None:
             raise SyncError("旧runを新版で引き継ぐことは禁止。新しいrun IDを使用")
@@ -188,6 +198,11 @@ class LocalStorage:
             self.db.executemany("INSERT OR REPLACE INTO pending VALUES (?,?)",files.items())
             self._set("revision",int(self._get("revision"))+1)
         return self.head()
+    def statistics(self):
+        return {"native_git_fetches":int(self._get("git_fetch_count","0")),
+                "native_git_pushes":int(self._get("git_push_count","0")),
+                "synced_batches":int(self._get("synced_batches","0")),"rest_calls":0,
+                "pending_files":self.pending_count()}
     def pending_count(self):
         return self.db.execute("SELECT count(*) FROM pending").fetchone()[0]
     def sync(self,*,force=False,interval=300):

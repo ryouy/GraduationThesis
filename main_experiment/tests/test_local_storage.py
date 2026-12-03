@@ -1,0 +1,129 @@
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from main_experiment.common.local_storage import LocalStorage,SyncError
+from main_experiment.common.rate_limit import RateLimiter
+from main_experiment.common.checkpoint import Checkpoint
+from main_experiment.common.dashboard import START,END,REGISTRY
+from main_experiment.common.batch_api_client import ManagedAPI,make_request
+from main_experiment.common.standard_limit import StandardLimiter
+from test_batch_api import FakeAPI
+
+class LocalStorageTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        self.remote=self.root/"remote.git"
+        self.work=self.root/"work"
+        self.git("init","--bare",str(self.remote))
+        self.git("init","-b","main",str(self.work))
+        self.git("-C",str(self.work),"config","user.name","test")
+        self.git("-C",str(self.work),"config","user.email","test@example.com")
+        (self.work/"README.md").write_text("# Thesis\n"+START+"\nold\n"+END+"\n# Other\n")
+        self.git("-C",str(self.work),"add",".")
+        self.git("-C",str(self.work),"commit","-m","initial")
+        self.git("-C",str(self.work),"push",str(self.remote),"main")
+        self.limiter=RateLimiter(self.root/"ledger",confirmed_idle=True)
+    def git(self,*args):
+        return subprocess.check_output(["git",*args],stderr=subprocess.DEVNULL)
+    def open(self,name="local"):
+        s=LocalStorage(self.root/name,"example/repo",None,self.limiter,"tech",remote=str(self.remote))
+        self.addCleanup(s.close)
+        return s
+    def cp(self,s):
+        return Checkpoint(s,"tech",code_commit="a",config_sha256="b")
+    def remote_read(self,path):
+        return self.git("--git-dir",str(self.remote),"show","main:"+path)
+    def test_local_checkpoint_restart_and_single_sync(self):
+        s=self.open();s.claim();c=self.cp(s)
+        for n in range(100):
+            c.save("chunk-"+str(n),"01_concept_candidates",{"data.json":b"{}"})
+        self.assertEqual(s.statistics()["native_git_pushes"],1)
+        self.assertEqual(self.limiter.snapshot()["used_last_hour"],0)
+        self.assertEqual(s.pending_count(),101)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.remote_read(c.path)
+        d=self.open();d.claim();r=self.cp(d)
+        self.assertEqual(len(r.manifest["chunks"]),100)
+        self.assertTrue(r.verify("chunk-99"))
+        self.assertTrue(d.sync(force=True))
+        self.assertEqual(d.pending_count(),0)
+        self.assertEqual(d.statistics()["native_git_pushes"],2)
+        self.assertEqual(len(json.loads(self.remote_read(c.path))["chunks"]),100)
+        self.assertIn("tech",json.loads(self.remote_read(REGISTRY))["runs"])
+    def test_owner_guard_prevents_other_machine(self):
+        s=self.open();s.claim()
+        other=self.open("other")
+        with self.assertRaisesRegex(SyncError,"別端末"):
+            other.claim()
+    def test_lost_claim_push_cannot_start_until_published(self):
+        s=self.open()
+        original=s._git
+        def fail(*args,**kwargs):
+            if args[0]=="push":
+                raise SyncError("offline")
+            return original(*args,**kwargs)
+        s._git=fail
+        with self.assertRaises(SyncError):
+            s.claim()
+        d=self.open()
+        self.assertEqual(d.pending_count(),1)
+        d.claim()
+        self.assertEqual(d.pending_count(),0)
+        self.assertIsNotNone(self.remote_read(d.guard))
+    def test_lost_push_response_reconciles_without_duplicate(self):
+        s=self.open();s.claim();c=self.cp(s)
+        c.save("data","01_concept_candidates",{"data.json":b"{}"})
+        original=s._git
+        def lost(*args,**kwargs):
+            result=original(*args,**kwargs)
+            if args[0]=="push":
+                raise SyncError("lost response")
+            return result
+        s._git=lost
+        self.assertTrue(s.sync(force=True))
+        self.assertEqual(s.pending_count(),0)
+        self.assertEqual(s.statistics()["native_git_pushes"],2)
+        self.assertTrue(self.cp(self.open()).verify("data"))
+    def external_change(self,path,content):
+        self.git("-C",str(self.work),"pull","--ff-only",str(self.remote),"main")
+        p=self.work/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(content)
+        self.git("-C",str(self.work),"add",".")
+        self.git("-C",str(self.work),"commit","-m","external")
+        self.git("-C",str(self.work),"push",str(self.remote),"main")
+    def test_unrelated_readme_change_preserved(self):
+        s=self.open();s.claim();c=self.cp(s)
+        c.save("data","01_concept_candidates",{"data.json":b"{}"})
+        self.external_change("README.md",("# Thesis\n"+START+"\nold\n"+END+"\nNew text\n").encode())
+        self.assertTrue(s.sync(force=True))
+        self.assertIn(b"New text",self.remote_read("README.md"))
+    def test_same_run_change_stops_and_preserves_pending(self):
+        s=self.open();s.claim();c=self.cp(s)
+        c.save("data","01_concept_candidates",{"data.json":b"{}"})
+        self.external_change(s.root+"/other.json",b"{}")
+        with self.assertRaisesRegex(SyncError,"同一run"):
+            s.sync(force=True)
+        self.assertGreater(s.pending_count(),0)
+    def test_unsynced_api_intent_restart_does_not_resend(self):
+        s=self.open();s.claim();c=self.cp(s);api=FakeAPI()
+        std=StandardLimiter(self.root/"std",confirmed_idle=True)
+        m=ManagedAPI(api,c,budget_usd=1,standard_limiter=std)
+        m.prepare("job","01_concept_candidates",[make_request("a","Test",max_output_tokens=100,input_token_upper_bound=100)],mode="standard")
+        def lost(**kwargs):
+            api.standard_calls+=1
+            raise TimeoutError()
+        api.responses.create=lost
+        with self.assertRaises(RuntimeError): m.submit("job")
+        d=self.open();d.claim();m=ManagedAPI(api,self.cp(d),budget_usd=1,standard_limiter=std)
+        with self.assertRaises(RuntimeError): m.submit("job")
+        self.assertEqual(api.standard_calls,1)
+        self.assertEqual(m.jobs["job"]["status"],"submitting")
+        self.assertTrue(d.sync(force=True))
+    def test_sync_is_deferred_until_interval_or_forced(self):
+        s=self.open();s.claim();c=self.cp(s)
+        c.save("data","01_concept_candidates",{"data.json":b"{}"})
+        self.assertFalse(s.sync())
+        self.assertTrue(s.sync(force=True))

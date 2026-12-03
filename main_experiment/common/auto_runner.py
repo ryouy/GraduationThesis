@@ -19,6 +19,8 @@ def report(phase,result,emit=print):
     m=phase.cp.manifest.get("metrics",{})
     r=phase.cp.storage.limiter.snapshot()
     emit(f"{bar}{progress['status']} | X生成 {counts.get('x_generated','-')} / Y順位 {counts.get('y_ranked','-')} / 承認文 {counts.get('approved','-')} | Batch稼働 {q['active']} 待機 {q['queued']} 回収 {q['collected']} | GitHub {r['used_last_hour']}/500 | 費用 ${m.get('api_usd',0):.5f} + 予約 ${m.get('api_reserved_usd',0):.5f} USD")
+    if getattr(phase.cp.storage,"buffered",False):
+        emit("保存通信: "+str(phase.cp.storage.statistics()))
     if counts.get("human_wait"):
         emit(f"人手監査待ち: {counts['human_wait']} 件")
 
@@ -44,7 +46,7 @@ def sync_phase(phase,*,force=False,emit=print):
     storage=phase.cp.storage
     if getattr(storage,"buffered",False):
         if storage.sync(force=force):
-            emit("GitHub同期完了（native Git）")
+            emit("GitHub同期完了（native Git）: "+str(storage.statistics()))
         elif storage.pending_count():
             emit(f"ローカル保存済み・未同期ファイル {storage.pending_count()}")
 
