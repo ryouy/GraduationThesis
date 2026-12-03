@@ -1,6 +1,65 @@
 {
+  "api_budget_usd": 0.25,
+  "api_jobs": {
+    "trial-effort-00": {
+      "bounds": {
+        "effort-00": {
+          "input": 1082,
+          "output": 6000
+        }
+      },
+      "endpoint": "/v1/responses",
+      "estimated_usd": 0.0,
+      "event": 1,
+      "input_path": "main_experiment/runs/effort-tech-001-medium/checkpoints/api-trial-effort-00-0001/input.jsonl",
+      "input_sha256": "20c39dc0f2ad9a956332131b7de88740e1ff51e353af3f6b3e1e4e1b3a3b8b65",
+      "input_tokens": 0,
+      "job_id": "trial-effort-00",
+      "mode": "standard",
+      "model": "gpt-6-luna",
+      "output_tokens": 0,
+      "parent_job": null,
+      "prices": {
+        "input": 0.1,
+        "output": 0.5
+      },
+      "pricing_as_of": "2026-12-03",
+      "reasoning_effort": "medium",
+      "request_ids": [
+        "effort-00"
+      ],
+      "reserved_usd": 0.0031081999999999998,
+      "retryable_ids": [],
+      "status": "prepared",
+      "step_id": "02_probe_text_generation",
+      "successful_ids": [],
+      "unknown_ids": [],
+      "updated_at": "2026-12-03T08:10:07.616147+00:00"
+    }
+  },
   "categories": {},
   "chunks": {
+    "api-trial-effort-00-0001": {
+      "artifacts": [
+        {
+          "bytes": 1002,
+          "git_blob_sha": "cadf07fae76eed2565d2979c6b618839f922a009",
+          "kind": "git",
+          "path": "main_experiment/runs/effort-tech-001-medium/checkpoints/api-trial-effort-00-0001/input.jsonl",
+          "sha256": "20c39dc0f2ad9a956332131b7de88740e1ff51e353af3f6b3e1e4e1b3a3b8b65"
+        },
+        {
+          "bytes": 885,
+          "git_blob_sha": "fba37aaa1d76aea48d35f24aa4a8b947e449bcc6",
+          "kind": "git",
+          "path": "main_experiment/runs/effort-tech-001-medium/checkpoints/api-trial-effort-00-0001/job.json",
+          "sha256": "d8120f155de4d0b6e901af956864888325692f521199c8135f9a973d3e13ccfd"
+        }
+      ],
+      "saved_at": "2026-12-03T08:10:07.616284+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "effort-plan": {
       "artifacts": [
         {
@@ -20,6 +79,28 @@
   "config_sha256": "4d083102f2a23530a63d2a9007d8742da01c15004ca73ead3ad080fa4f3c554d",
   "created_at": "2026-12-03T08:10:03.711729+00:00",
   "metrics": {
+    "api_budget_usd": 0.25,
+    "api_reserved_usd": 0.0031081999999999998,
+    "api_tokens": 0,
+    "api_usage_by_mode": {
+      "batch": {
+        "estimated_usd": 0.0,
+        "input_tokens": 0,
+        "jobs": 0,
+        "output_tokens": 0,
+        "requests": 0,
+        "reserved_usd": 0.0
+      },
+      "standard": {
+        "estimated_usd": 0.0,
+        "input_tokens": 0,
+        "jobs": 1,
+        "output_tokens": 0,
+        "requests": 1,
+        "reserved_usd": 0.0031081999999999998
+      }
+    },
+    "api_usd": 0.0,
     "github_api": {
       "blocked_until_epoch": 0.0,
       "bootstrap_until_epoch": 0.0,
@@ -31,16 +112,16 @@
       "used_last_hour": 0
     },
     "local_storage": {
-      "native_git_fetches": 3,
-      "native_git_pushes": 1,
+      "native_git_fetches": 5,
+      "native_git_pushes": 2,
       "pending_files": 0,
       "rest_calls": 0,
-      "synced_batches": 1
+      "synced_batches": 2
     }
   },
   "mode": "test",
   "run_id": "effort-tech-001-medium",
   "schema": 1,
   "steps": {},
-  "updated_at": "2026-12-03T08:10:03.729398+00:00"
+  "updated_at": "2026-12-03T08:10:07.616302+00:00"
 }
