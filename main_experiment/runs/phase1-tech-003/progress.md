@@ -2,7 +2,7 @@
 
 **技術テスト：phase1-tech-003**　｜　**完了工程：1 / 20**
 
-最終保存：2026-12-03T06:53:59.896337+00:00　｜　[manifest](../../../main_experiment/runs/phase1-tech-003/manifest.json)
+最終保存：2026-12-03T07:10:44.190492+00:00　｜　[manifest](../../../main_experiment/runs/phase1-tech-003/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -105,7 +105,7 @@
 | API使用トークン | 89629 |
 | API費用 USD | 0.0339109 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 1822732 |
+| 保存容量（bytes） | 1823173 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 

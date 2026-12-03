@@ -5205,6 +5205,20 @@
       "step_id": "01_concept_candidates",
       "units": 1
     },
+    "transport-policy-0001": {
+      "artifacts": [
+        {
+          "bytes": 441,
+          "git_blob_sha": "3497c2d2d72d433a6f1233e8f95c0e25aa03205e",
+          "kind": "git",
+          "path": "main_experiment/runs/phase1-tech-003/checkpoints/transport-policy-0001/data.json",
+          "sha256": "180f4588bb8c9d67760228e9741f096deb9b62c91ed1b04426ba72732f8fa46c"
+        }
+      ],
+      "saved_at": "2026-12-03T07:10:44.190481+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "x-fixed": {
       "artifacts": [
         {
@@ -5367,7 +5381,7 @@
       "units": 0
     }
   },
-  "code_commit": "0774828dbac07f4151c7443a9aa2761c7f6825e5",
+  "code_commit": "58376fbe316bf4f595334d5d39a3c58d7ffe3f0f",
   "config_sha256": "4d083102f2a23530a63d2a9007d8742da01c15004ca73ead3ad080fa4f3c554d",
   "created_at": "2026-12-03T06:39:06.036953+00:00",
   "metrics": {
@@ -5404,11 +5418,11 @@
       "used_last_hour": 302
     },
     "local_storage": {
-      "native_git_fetches": 9,
-      "native_git_pushes": 3,
-      "pending_files": 202,
+      "native_git_fetches": 12,
+      "native_git_pushes": 4,
+      "pending_files": 0,
       "rest_calls": 0,
-      "synced_batches": 3
+      "synced_batches": 4
     }
   },
   "mode": "test",
@@ -5480,5 +5494,22 @@
       "target": null
     }
   },
-  "updated_at": "2026-12-03T06:53:59.896337+00:00"
+  "transport_history": [
+    {
+      "at": "2026-12-03T07:10:44.183960+00:00",
+      "from_code": "0774828dbac07f4151c7443a9aa2761c7f6825e5",
+      "from_mode": "standard",
+      "jobs_before": 42,
+      "previous_manifest_sha256": "b0ea37819e39743725493cef0114ef1816541a6a471e35b37cd26f7e40851b74",
+      "reason": "approved transport-only runtime upgrade",
+      "sequence": 1,
+      "step": "02_probe_text_generation",
+      "to_code": "58376fbe316bf4f595334d5d39a3c58d7ffe3f0f",
+      "to_mode": "batch"
+    }
+  ],
+  "transport_policy": {
+    "02_probe_text_generation": "batch"
+  },
+  "updated_at": "2026-12-03T07:10:44.190492+00:00"
 }
