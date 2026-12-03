@@ -207,7 +207,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 **技術テスト：phase1-tech-002**　｜　**完了工程：0 / 20**
 
-最終保存：2026-12-03T06:15:00.685510+00:00　｜　[manifest](main_experiment/runs/phase1-tech-002/manifest.json)
+最終保存：2026-12-03T06:15:06.630990+00:00　｜　[manifest](main_experiment/runs/phase1-tech-002/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-002/phase_progress.svg)
 
@@ -305,11 +305,11 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 298 / 500 |
+| GitHub API残り枠（保存前の記録） | 287 / 500 |
 | API使用トークン | 6927 |
 | API費用 USD | 0.0029147 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 115190 |
+| 保存容量（bytes） | 133766 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -348,7 +348,7 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | Run | 種別 | 最終保存 |
 |---|---|---|
-| [phase1-tech-002](main_experiment/runs/phase1-tech-002/progress.md) | 技術テスト | 2026-12-03T06:15:00.685510+00:00 |
+| [phase1-tech-002](main_experiment/runs/phase1-tech-002/progress.md) | 技術テスト | 2026-12-03T06:15:06.630990+00:00 |
 | [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:45:59.444464+00:00 |
 
 </details>
