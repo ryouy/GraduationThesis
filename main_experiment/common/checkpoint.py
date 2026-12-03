@@ -131,6 +131,8 @@ class Checkpoint:
             return self.head
         updated["updated_at"]=utc_now()
         updated["metrics"]["github_api"]=self.storage.limiter.snapshot()
+        if getattr(self.storage,"buffered",False):
+            updated["metrics"]["local_storage"]=self.storage.statistics()
         files[self.path]=json_bytes(updated)
         commit=self._commit_with_rebase(files,updated,f"Checkpoint {self.manifest['run_id']} ({len(seen)} chunks)")
         self.head,self.manifest=commit,updated
@@ -167,6 +169,8 @@ class Checkpoint:
         if metrics is not None:
             updated["metrics"].update(metrics)
         updated["metrics"]["github_api"]=self.storage.limiter.snapshot()
+        if getattr(self.storage,"buffered",False):
+            updated["metrics"]["local_storage"]=self.storage.statistics()
         updated["updated_at"]=utc_now()
         files={self.path:json_bytes(updated)}
         commit=self._commit_with_rebase(files,updated,f"Progress {updated['run_id']} {step_id}")

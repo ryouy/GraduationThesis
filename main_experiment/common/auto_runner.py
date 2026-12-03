@@ -18,7 +18,7 @@ def report(phase,result,emit=print):
     q=phase.scheduler.snapshot()
     m=phase.cp.manifest.get("metrics",{})
     r=phase.cp.storage.limiter.snapshot()
-    emit(f"{bar}{progress['status']} | X生成 {counts.get('x_generated','-')} / Y順位 {counts.get('y_ranked','-')} / 承認文 {counts.get('approved','-')} | Batch稼働 {q['active']} 待機 {q['queued']} 回収 {q['collected']} | GitHub {r['used_last_hour']}/500 | 費用 ${m.get('api_usd',0):.5f} + 予約 ${m.get('api_reserved_usd',0):.5f} USD")
+    emit(f"{bar}{progress['status']} | X生成 {counts.get('x_generated','-')} / Y順位 {counts.get('y_ranked','-')} / 承認文 {counts.get('approved','-')} | Batch稼働 {q['active']} 待機 {q['queued']} 回収 {q['collected']} | GitHub REST（全run直近60分） {r['used_last_hour']}/500 | 費用 ${m.get('api_usd',0):.5f} + 予約 ${m.get('api_reserved_usd',0):.5f} USD")
     if getattr(phase.cp.storage,"buffered",False):
         emit("保存通信: "+str(phase.cp.storage.statistics()))
     if counts.get("human_wait"):
@@ -63,6 +63,7 @@ def _run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emi
             sync_phase(phase,emit=emit)
             reason=stop_reason(phase,last)
             if reason:
+                sync_phase(phase,force=True,emit=emit)
                 emit(reason)
                 return last
             if not automatic or (max_cycles is not None and cycles>=max_cycles):
@@ -101,7 +102,7 @@ def _run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emi
             emit("予算枠に達しました。未送信の処理を停止。既存runの予算は勝手に変更しないでください。")
             raise
         except (HeadConflict,GitHubError,SyncError):
-            emit("GitHubへの保存を確認できません。再送せず、manifestとAPI管理画面を確認して再開してください。")
+            emit("GitHub同期を確認できません。SQLiteを保持し、同じrunで再開してください。結果不明のAPIは自動再送しません。")
             raise
         except (ValueError,KeyError,TypeError):
             emit("生成結果・監査形式または設定が不正。原応答は保存済みの場合があります。確認前に同一リクエストを再送しないでください。")
