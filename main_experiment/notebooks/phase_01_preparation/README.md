@@ -7,7 +7,7 @@ v0.99の研究条件を継承する実装。**実API通信・人手監査・全�
 | [01_concept_candidates.ipynb](01_concept_candidates.ipynb) | 概念候補生成・独立監査・固定距離と順位 | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) |
 | [02_probe_text_generation.ipynb](02_probe_text_generation.ipynb) | Probe説明文の生成・機械/AI/意味/人手監査 | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) |
 
-## 実行順
+## 実行順（旧版の手動巡回手順。新版は下のローカル自動運用を参照）
 
 1. 01をDRY_RUN=Trueで実行。テスト・2概念計画・コードSHAを確認する。
 2. 実行者がColab Secretsに OPENAI_API_KEY / GITHUB_RESULTS_TOKEN を登録。両ノートブックは同じ固定SHA・RUN_ID・予算・MAX_ITEMSを使用。技術試験用のrunは test とする。

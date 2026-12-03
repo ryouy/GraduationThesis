@@ -2,6 +2,8 @@
 import time
 from .rate_limit import RateLimitError,format_jst
 from .standard_limit import StandardLimitError
+from .batch_api_client import BudgetExceeded
+from .github_storage import HeadConflict,GitHubError
 
 def report(phase,result,emit=print):
     progress=result["progress"]
@@ -70,3 +72,15 @@ def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit
         except KeyboardInterrupt:
             emit("停止しました。GitHub保存済みの状態から再開できます。")
             return last
+        except BudgetExceeded:
+            emit("予算枠に達しました。未送信の処理を停止。既存runの予算は勝手に変更しないでください。")
+            raise
+        except (HeadConflict,GitHubError):
+            emit("GitHubへの保存を確認できません。再送せず、manifestとAPI管理画面を確認して再開してください。")
+            raise
+        except (ValueError,KeyError,TypeError):
+            emit("生成結果・監査形式または設定が不正。原応答は保存済みの場合があります。確認前に同一リクエストを再送しないでください。")
+            raise
+        except RuntimeError:
+            emit("安全停止。保存済みmanifestとエラー内容を確認してください。結果不明の送信は自動再送しません。")
+            raise

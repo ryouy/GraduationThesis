@@ -141,7 +141,7 @@ class RateLimiter:
 def format_jst(epoch):
     return datetime.fromtimestamp(epoch,tz=timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M:%S JST")
 
-def prepare_github_session(ledger, *, confirmed_idle=False, ask=input, clock=time.time):
+def prepare_github_session(ledger, *, confirmed_idle=False, ask=input, clock=time.time, wait=False, sleep=time.sleep):
     """Colabの事前確認。API通信なしで履歴を読み、必要な場合だけ明示確認する。"""
     limiter=RateLimiter(ledger,confirmed_idle=confirmed_idle,clock=clock)
     state=limiter.snapshot()
@@ -152,5 +152,10 @@ def prepare_github_session(ledger, *, confirmed_idle=False, ask=input, clock=tim
             limiter.confirm_idle()
         else:
             print("確認できない場合は安全停止します。履歴は削除しません。")
+    if wait:
+        delay=limiter.wait_seconds(1)
+        if delay:
+            print("GitHub API安全停止。再開予定:",format_jst(clock()+delay),"（中断可能）")
+            sleep(delay+1)
     limiter.require_capacity()
     return limiter.snapshot()

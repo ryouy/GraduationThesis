@@ -57,7 +57,7 @@ def main(argv=None):
     root=state_directory()
     with single_writer(root):
         secrets=get_secrets(repo)
-        prepare_github_session(root/"github.json",confirmed_idle=a.confirmed_idle)
+        prepare_github_session(root/"github.json",confirmed_idle=a.confirmed_idle,wait=not a.once)
         spec=config("models")["models"]["0.5B"]
         tokenizer=AutoTokenizer.from_pretrained(spec["id"],revision=spec["revision"],trust_remote_code=False)
         embedding=load_embedding(device="cuda" if torch.cuda.is_available() else "cpu")
