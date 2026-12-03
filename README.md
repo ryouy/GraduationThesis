@@ -203,13 +203,13 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 </details>
 
 <details>
-<summary>技術テスト（最新：phase1-tech-002）</summary>
+<summary>技術テスト（最新：phase1-tech-003）</summary>
 
-**技術テスト：phase1-tech-002**　｜　**完了工程：1 / 20**
+**技術テスト：phase1-tech-003**　｜　**完了工程：1 / 20**
 
-最終保存：2026-12-03T06:22:19.006273+00:00　｜　[manifest](main_experiment/runs/phase1-tech-002/manifest.json)
+最終保存：2026-12-03T06:40:54.017242+00:00　｜　[manifest](main_experiment/runs/phase1-tech-003/manifest.json)
 
-![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-002/phase_progress.svg)
+![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-003/phase_progress.svg)
 
 | フェーズ | 完了工程 | 状態 |
 |---|---:|---|
@@ -226,7 +226,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | 01 X/Y候補・距離・順位 | CPU/API | 2 / 2 X候補 | 完了 |
 | 02 Probe説明文生成・監査 | CPU/API | 0 / 未確定 説明文 | 未開始 |
 
-- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}, "陸上哺乳類": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}}, "x&#95;generated": 2, "x&#95;ranked": 2, "y&#95;eligible": 30, "y&#95;ranked": 40} ／ 再開位置 all ranked ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
+- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}, "陸上哺乳類": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}}, "x&#95;generated": 2, "x&#95;ranked": 2, "y&#95;eligible": 16, "y&#95;ranked": 40} ／ 再開位置 all ranked ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
 
 [工程予定・Colab](main_experiment/notebooks/phase_01_preparation/README.md)
 
@@ -305,11 +305,11 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 207 / 500 |
-| API使用トークン | 18661 |
-| API費用 USD | 0.0064465 |
+| GitHub API残り枠（保存前の記録） | 198 / 500 |
+| API使用トークン | 19943 |
+| API費用 USD | 0.0069671 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 345678 |
+| 保存容量（bytes） | 356788 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -320,7 +320,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 | API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
 |---|---:|---:|---:|---:|
-| standard | 7,210 | 11,451 | 0.006446 | 0.000000 |
+| standard | 7,511 | 12,432 | 0.006967 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
 
 **Batch：実行・送信確認中 0 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 0**
@@ -350,6 +350,7 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | Run | 種別 | 最終保存 |
 |---|---|---|
+| [phase1-tech-003](main_experiment/runs/phase1-tech-003/progress.md) | 技術テスト | 2026-12-03T06:40:54.017242+00:00 |
 | [phase1-tech-002](main_experiment/runs/phase1-tech-002/progress.md) | 技術テスト | 2026-12-03T06:22:19.006273+00:00 |
 | [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:45:59.444464+00:00 |
 

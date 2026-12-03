@@ -1,0 +1,673 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [
+      "domestic dog"
+    ],
+    "ambiguity": "Low; usually refers to the domesticated animal.",
+    "audit": {
+      "id": "c02-01",
+      "missing_aliases": [],
+      "reason": "“Dog” is a familiar noun. The definition is clear and broadly accurate; “domestic dog,” already listed, is an obvious alternate name. X is null, so no comparison with X is applicable.",
+      "verdict": "pass"
+    },
+    "category": "陸上哺乳類",
+    "clarity": "Clear and easy to understand.",
+    "concreteness": "High; a tangible animal.",
+    "definition": "A dog is a domesticated mammal commonly kept as a pet or working animal.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar to English speakers.",
+    "generation_rank": 1,
+    "id": "c02-01",
+    "name": "dog",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "domestic cat",
+        "kitty",
+        "pussycat"
+      ],
+      "ambiguity": "Low; usually refers to the familiar pet.",
+      "audit": {
+        "id": "c02-01-y-01",
+        "missing_aliases": [
+          "kitty",
+          "pussycat"
+        ],
+        "reason": "“Cat” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech. “Domestic cat” is already listed.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A cat is a small domesticated mammal often kept as a pet.",
+      "dxy": 0.4759058952331543,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 1,
+      "id": "c02-01-y-01",
+      "name": "cat",
+      "pair_id": "c02-01-01",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "gray wolf",
+        "grey wolf"
+      ],
+      "ambiguity": "Low; usually refers to the wild animal.",
+      "audit": {
+        "id": "c02-01-y-02",
+        "missing_aliases": [
+          "gray wolf",
+          "grey wolf"
+        ],
+        "reason": "“Wolf” is a familiar noun and the definition is clear and broadly accurate. Both terms are nouns, but dogs are often classified as a subspecies of the gray wolf, so the absence of a direct taxonomic hyponym relation is uncertain.",
+        "verdict": "uncertain"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A wolf is a large wild canine mammal that lives and hunts in groups.",
+      "dxy": 0.44141823053359985,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_uncertain"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 2,
+      "id": "c02-01-y-02",
+      "name": "wolf",
+      "pair_id": "c02-01-02",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the animal.",
+      "audit": {
+        "id": "c02-01-y-03",
+        "missing_aliases": [],
+        "reason": "“Fox” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A fox is a small to medium-sized wild mammal with a pointed muzzle and bushy tail.",
+      "dxy": 0.5493046045303345,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 3,
+      "id": "c02-01-y-03",
+      "name": "fox",
+      "pair_id": "c02-01-03",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "steed"
+      ],
+      "ambiguity": "Low; usually refers to the familiar animal.",
+      "audit": {
+        "id": "c02-01-y-04",
+        "missing_aliases": [
+          "steed"
+        ],
+        "reason": "“Horse” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A horse is a large domesticated mammal often used for riding or pulling loads.",
+      "dxy": 0.4918704032897949,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 4,
+      "id": "c02-01-y-04",
+      "name": "horse",
+      "pair_id": "c02-01-04",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bunny"
+      ],
+      "ambiguity": "Low; usually refers to the animal.",
+      "audit": {
+        "id": "c02-01-y-05",
+        "missing_aliases": [],
+        "reason": "“Rabbit” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech. “Bunny” is already listed.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A rabbit is a small mammal with long ears and strong hind legs.",
+      "dxy": 0.6466403007507324,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 5,
+      "id": "c02-01-y-05",
+      "name": "rabbit",
+      "pair_id": "c02-01-05",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the farm animal.",
+      "audit": {
+        "id": "c02-01-y-06",
+        "missing_aliases": [],
+        "reason": "“Cow” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A cow is a domesticated female bovine kept for milk or breeding.",
+      "dxy": 0.4339333772659302,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 6,
+      "id": "c02-01-y-06",
+      "name": "cow",
+      "pair_id": "c02-01-06",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the farm animal.",
+      "audit": {
+        "id": "c02-01-y-07",
+        "missing_aliases": [],
+        "reason": "“Sheep” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A sheep is a domesticated grazing mammal raised for its wool or meat.",
+      "dxy": 0.45585769414901733,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 7,
+      "id": "c02-01-y-07",
+      "name": "sheep",
+      "pair_id": "c02-01-07",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "hog",
+        "swine"
+      ],
+      "ambiguity": "Low; usually refers to the farm animal.",
+      "audit": {
+        "id": "c02-01-y-08",
+        "missing_aliases": [
+          "hog"
+        ],
+        "reason": "“Pig” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech. “Swine” is already listed.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A pig is a stout domesticated mammal raised for its meat.",
+      "dxy": 0.5274922251701355,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 8,
+      "id": "c02-01-y-08",
+      "name": "pig",
+      "pair_id": "c02-01-08",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the farm animal.",
+      "audit": {
+        "id": "c02-01-y-09",
+        "missing_aliases": [],
+        "reason": "“Goat” is a familiar noun, and the definition is clear and broadly accurate as a general description. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A goat is a hardy domesticated mammal with horns and a beard.",
+      "dxy": 0.513917088508606,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 9,
+      "id": "c02-01-y-09",
+      "name": "goat",
+      "pair_id": "c02-01-09",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the hoofed animal.",
+      "audit": {
+        "id": "c02-01-y-10",
+        "missing_aliases": [],
+        "reason": "“Deer” is a familiar noun, and the definition is clear and broadly accurate; it appropriately notes that antlers occur in many kinds, not all. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A deer is a hoofed mammal, many kinds of which have antlers.",
+      "dxy": 0.6191883087158203,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 10,
+      "id": "c02-01-y-10",
+      "name": "deer",
+      "pair_id": "c02-01-10",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the animal.",
+      "audit": {
+        "id": "c02-01-y-11",
+        "missing_aliases": [],
+        "reason": "“Bear” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A bear is a large, powerful mammal with thick fur and strong claws.",
+      "dxy": 0.6643997430801392,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 11,
+      "id": "c02-01-y-11",
+      "name": "bear",
+      "pair_id": "c02-01-11",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the marine animal.",
+      "audit": {
+        "id": "c02-01-y-12",
+        "missing_aliases": [],
+        "reason": "“Dolphin” is a familiar noun, but the definition overgeneralizes: dolphins do not all have a long snout. It is distinct from dog and has the same part of speech.",
+        "verdict": "fail"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A dolphin is an intelligent marine mammal with a streamlined body and a long snout.",
+      "dxy": 0.6008604168891907,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail",
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 12,
+      "id": "c02-01-y-12",
+      "name": "dolphin",
+      "pair_id": "c02-01-12",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the flying mammal.",
+      "audit": {
+        "id": "c02-01-y-13",
+        "missing_aliases": [],
+        "reason": "“Bat” is a familiar noun, and the definition is clear and accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A bat is a flying mammal with wings formed from skin stretched between elongated fingers.",
+      "dxy": 0.7217047810554504,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 13,
+      "id": "c02-01-y-13",
+      "name": "bat",
+      "pair_id": "c02-01-13",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the bird.",
+      "audit": {
+        "id": "c02-01-y-14",
+        "missing_aliases": [],
+        "reason": "“Eagle” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "An eagle is a large bird of prey with a hooked beak and powerful talons.",
+      "dxy": 0.7650697827339172,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 14,
+      "id": "c02-01-y-14",
+      "name": "eagle",
+      "pair_id": "c02-01-14",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the bird.",
+      "audit": {
+        "id": "c02-01-y-15",
+        "missing_aliases": [],
+        "reason": "“Parrot” is a familiar noun, but the definition overgeneralizes by presenting colorful plumage as characteristic of all parrots. It is distinct from dog and has the same part of speech.",
+        "verdict": "fail"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A parrot is a colorful bird with a curved beak and strong feet.",
+      "dxy": 0.776210367679596,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 15,
+      "id": "c02-01-y-15",
+      "name": "parrot",
+      "pair_id": "c02-01-15",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the shelled reptile.",
+      "audit": {
+        "id": "c02-01-y-16",
+        "missing_aliases": [],
+        "reason": "“Turtle” is a familiar noun, and the definition is clear and accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A turtle is a reptile with a protective shell covering its body.",
+      "dxy": 0.7078354358673096,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 16,
+      "id": "c02-01-y-16",
+      "name": "turtle",
+      "pair_id": "c02-01-16",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the amphibian.",
+      "audit": {
+        "id": "c02-01-y-17",
+        "missing_aliases": [],
+        "reason": "“Frog” is a familiar noun, but the definition overgeneralizes: frogs are not all small or smooth-skinned. It is distinct from dog and has the same part of speech.",
+        "verdict": "fail"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A frog is a small amphibian with long hind legs and smooth skin.",
+      "dxy": 0.7627866268157959,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 17,
+      "id": "c02-01-y-17",
+      "name": "frog",
+      "pair_id": "c02-01-17",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the fish.",
+      "audit": {
+        "id": "c02-01-y-18",
+        "missing_aliases": [],
+        "reason": "“Salmon” is a familiar noun, and the definition is clear and broadly accurate; it appropriately says that migration occurs often, not universally. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible animal.",
+      "definition": "A salmon is a large fish that often migrates from the sea into freshwater to spawn.",
+      "dxy": 0.7457849979400635,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 18,
+      "id": "c02-01-y-18",
+      "name": "salmon",
+      "pair_id": "c02-01-18",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "bike"
+      ],
+      "ambiguity": "Low; usually refers to the pedal-powered vehicle.",
+      "audit": {
+        "id": "c02-01-y-19",
+        "missing_aliases": [],
+        "reason": "“Bicycle” is a familiar noun, and the definition is clear and accurate. It is distinct from dog and has the same part of speech. “Bike” is already listed.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible object.",
+      "definition": "A bicycle is a two-wheeled vehicle propelled by pedals.",
+      "dxy": 0.879042387008667,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 19,
+      "id": "c02-01-y-19",
+      "name": "bicycle",
+      "pair_id": "c02-01-19",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 1,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to the familiar plant.",
+      "audit": {
+        "id": "c02-01-y-20",
+        "missing_aliases": [],
+        "reason": "“Tree” is a familiar noun, and the definition is clear and broadly accurate. It is distinct from dog and has the same part of speech.",
+        "verdict": "pass"
+      },
+      "category": "陸上哺乳類",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a tangible plant.",
+      "definition": "A tree is a perennial plant with a woody trunk and branches.",
+      "dxy": 0.7994368076324463,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar to English speakers.",
+      "generation_rank": 20,
+      "id": "c02-01-y-20",
+      "name": "tree",
+      "pair_id": "c02-01-20",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c02-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    }
+  ]
+}
