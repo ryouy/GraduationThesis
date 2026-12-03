@@ -13,3 +13,8 @@ class EffortTrialTests(unittest.TestCase):
         self.assertEqual(out["rows"][0]["unsafe_relaxations"],1)
         self.assertFalse(out["adopted"])
         self.assertNotIn("medium",out["human_review"][0])
+
+    def test_multiline_quality_prompt(self):
+        r={"id":"q","kind":"quality","body":{"input":'No extra prose. X={\n "name":"dog"\n}\n Y={\n "name":"tree"\n}\n\n[{"id":"a","sentence":"A sentence","style":"structure","label":"X"}]'}}
+        a={"id":"a","naturalness":5,"reason":"test",**{k:"pass" for k in ("facts","form","style","discriminative","exposure")}}
+        self.assertEqual(assess(r,json.dumps({"audits":[a]}))[0]["decision"],"pass")

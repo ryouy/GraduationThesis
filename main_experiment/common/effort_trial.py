@@ -45,7 +45,13 @@ def assess(r,text):
             rows.append({"id":str(i),"text":s,"machine_pass":valid,"prompt_length_pass":10<=len(s.split())<=24})
         return rows
     if r["kind"]=="quality":
-        stimuli=json.loads(prompt.split("\n",1)[1])
+        decoder=json.JSONDecoder()
+        rest=prompt.split("No extra prose. X=",1)[1]
+        _,end=decoder.raw_decode(rest)
+        rest=rest[end:].strip()
+        if not rest.startswith("Y="):raise ValueError("missing Y definition")
+        _,end=decoder.raw_decode(rest[2:])
+        stimuli=json.loads(rest[2+end:].strip())
         d=audit_results(text,stimuli)
         return [{**s,"decision":d[s["id"]]["status"],"audit":d[s["id"]]} for s in stimuli]
     stimuli=json.loads(prompt.split("No extra prose. ",1)[1])
