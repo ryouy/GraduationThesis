@@ -207,7 +207,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 **技術テスト：phase1-tech-001**　｜　**完了工程：0 / 20**
 
-最終保存：2026-12-03T05:32:18.437343+00:00　｜　[manifest](main_experiment/runs/phase1-tech-001/manifest.json)
+最終保存：2026-12-03T05:32:22.210514+00:00　｜　[manifest](main_experiment/runs/phase1-tech-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-001/phase_progress.svg)
 
@@ -305,11 +305,11 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 480 / 500 |
+| GitHub API残り枠（保存前の記録） | 470 / 500 |
 | API使用トークン | 0 |
 | API費用 USD | 0.0 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 3747 |
+| 保存容量（bytes） | 4715 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -323,14 +323,14 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | standard | 0 | 0 | 0.000000 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.004575 |
 
-**Batch：実行・送信確認中 0 ／ 待機 1 ／ 回収待ち 0 ／ 回収済み 0**
+**Batch：実行・送信確認中 0 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 0**
 
 
 run予算：1.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |
 |---|---|---|---:|---|---|
-| 01&#95;concept&#95;candidates / p1-22090d4e51841f35a1ea-0001 | batch | prepared | 2 | 0 / 0 / 0 | — |
+| 01&#95;concept&#95;candidates / p1-22090d4e51841f35a1ea-0001 | batch | uploading | 2 | 0 / 0 / 0 | — |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
@@ -343,7 +343,7 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | Run | 種別 | 最終保存 |
 |---|---|---|
-| [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:32:18.437343+00:00 |
+| [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:32:22.210514+00:00 |
 
 </details>
 
