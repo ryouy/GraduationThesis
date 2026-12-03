@@ -13,7 +13,7 @@ from .common.auto_runner import run_automatic
 def parser():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--step",choices=["01","02"],default="01")
-    p.add_argument("--run-id",default="phase1-tech-002")
+    p.add_argument("--run-id",default="phase1-tech-003")
     p.add_argument("--paid",action="store_true",help="明示的なAPI使用許可")
     p.add_argument("--budget",type=float,default=None)
     p.add_argument("--mode",choices=["batch","standard"],default=None,help="既定は技術試験standard、本番batch")
@@ -58,7 +58,6 @@ def main(argv=None):
     root=state_directory()
     with single_writer(root):
         secrets=get_secrets(repo)
-        prepare_github_session(root/"github.json",confirmed_idle=a.confirmed_idle,wait=not a.once)
         spec=config("models")["models"]["0.5B"]
         tokenizer=AutoTokenizer.from_pretrained(spec["id"],revision=spec["revision"],trust_remote_code=False)
         embedding=load_embedding(device="cuda" if torch.cuda.is_available() else "cpu")

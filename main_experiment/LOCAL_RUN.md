@@ -42,10 +42,18 @@ python -m main_experiment.run_phase1 --step 01 --paid --budget 1 --exclusive-sta
 python -m main_experiment.run_phase1 --step 02 --paid --budget 1 --exclusive-standard
 ```
 
-既定run phase1-tech-002。技術試験の既定はstandard（--exclusive-standard必須）、本番準備はbatch。--onceで一巡。明示切替は --mode batch / standard。同一runでは方式を固定する。02は50件/日の枠を超えうるため、自動待機または別途Batch技術試験を検討する。--main --reviewed --max-items 200 --run-id 別ID --paid --budget 明示額 は技術試験確認後のみ。研究本番v1.0の開始許可とは別。予算はrun全体、途中変更禁止。Phase 2の探索判定・最終独立評価の凍結を迂回しない。
+既定run phase1-tech-003。技術試験の既定はstandard（--exclusive-standard必須）、本番準備はbatch。--onceで一巡。明示切替は --mode batch / standard。同一runでは方式を固定する。02は50件/日の枠を超えうるため、自動待機または別途Batch技術試験を検討する。--main --reviewed --max-items 200 --run-id 別ID --paid --budget 明示額 は技術試験確認後のみ。研究本番v1.0の開始許可とは別。予算はrun全体、途中変更禁止。Phase 2の探索判定・最終独立評価の凍結を迂回しない。
 
 ## 安全停止と引き継ぎ
 
 単一PCではOSロック、端末間は手動排他。ローカルの履歴・モデルキャッシュは保持。GitHubを正本とする。別端末への移行時は元のwriterを停止し、過去60分の利用履歴不明なら安全待機。HEAD競合は同一runのファイル一覧・SHAが完全一致する場合のみ再試行。結果不明のAPIや実験データ変更時は停止。通常450回／保存50回／60分、Batch 10・入力160,000上限を維持。PC停止中も送信済みBatchはOpenAIで処理するが、次ジョブの投入は再開後。監査CSVの未保存編集は自分で移す。
 
 実行中の旧 phase1-tech-001 は元のSHA ce24dbb0a7793e87caa602084d5438e10749541a で継続する。新版は別run。新しいコードで旧runを強制的に移行しない。
+
+## ローカル保存基盤 v2（phase1-tech-003以降）
+
+01/02はローカル専用。SQLite (synchronous=FULL、transaction) にAPI intent、原応答、manifestを即時保存。GitHubはnative Gitの非force pushで5分ごとを目安に同期、終了・手動停止・長い待機前にも同期する。同期エラー時は未同期データを残し停止。READMEとグラフは公開時に最新remoteから再生成。既存REST API枠は他工程のため保持するが新版Phase 1の保存には使わない。Git通信はGitHubの別の制限・障害の影響を受ける。
+
+状態は ~/.graduation_thesis/storage/<run-id>/state.sqlite3 と git/ に保持。GitHubのwriter.jsonで同じrunの別端末再開を拒否する。所有権の自動解除・自動移行は未実装。別端末への移行は元の実行停止・同期確認・状態領域一式の安全なコピーが必要（同時利用不可）。ディスク消失時に未同期の送信intentを復元できないため、別端末での再生成を禁止する。Colab一時領域では新版を使わない。
+
+旧phase1-tech-001/002は変更しない。新版の試験はphase1-tech-003の01から新規実行し、02も同じID・SHAで実行。研究条件は変更しない。無料テストと実API試験で同期・復元・消費量を確認する。

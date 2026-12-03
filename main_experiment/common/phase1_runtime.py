@@ -11,6 +11,8 @@ from .batch_api_client import ManagedAPI, make_request, COLLECTED
 from .batch_scheduler import BatchScheduler
 from .checkpoint import Checkpoint
 from .github_storage import GitHubStorage
+from .local_storage import LocalStorage
+from .execution_env import is_colab
 from .rate_limit import RateLimiter, RateLimitError
 from .standard_limit import StandardLimiter, StandardLimitError
 
@@ -211,7 +213,10 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     limiter=RateLimiter(root/"github.json",confirmed_idle=confirmed_idle)
     std=StandardLimiter(root/"openai-standard.json",confirmed_idle=confirmed_idle)
     s=config("experiment")["storage"]
-    storage=GitHubStorage(s["repository"],github_token,limiter,branch=s["branch"])
+    if is_colab():
+        raise RuntimeError("新版Phase 1のSQLiteは永続ディスクが必要。VS Code/ローカルで実行。旧runは旧SHAを使用")
+    print("ローカル保存を復元・GitHub同期状態を確認中",flush=True)
+    storage=LocalStorage(root/"storage"/safe_id(run_id),s["repository"],github_token,limiter,run_id,branch=s["branch"])
     cp=Checkpoint(storage,run_id,code_commit=code_commit,config_sha256=config_digest(),mode=run_mode)
     if mode=="standard":
         if not exclusive_standard:
@@ -222,6 +227,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     existing=cp.manifest["chunks"].get("phase1-run-settings")
     if resume is not None and bool(existing)!=bool(resume):
         raise RuntimeError("RESUMEと保存済みrunの有無が不一致")
+    storage.claim()
     api=ManagedAPI(OpenAI(api_key=api_key,max_retries=0),cp,budget_usd=api_budget,standard_limiter=std)
     scheduler=BatchScheduler(api,queued_input_token_limit=queue_limit,max_active_batches=max_active_batches,
                              external_queued_tokens=external_tokens)
@@ -229,7 +235,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     p.cache_dir=root/"cache"/safe_id(run_id)
     p.cache_dir.mkdir(parents=True,exist_ok=True)
     frozen={"scope":scope,"model_size":model_size,"models":config("models"),"code_commit":code_commit,
-            "api_budget_usd":api_budget,"queue_limit":queue_limit,"config_sha256":config_digest(),"api_mode":mode}
+            "api_budget_usd":api_budget,"queue_limit":queue_limit,"config_sha256":config_digest(),"api_mode":mode,"storage_mode":"sqlite-git-v1"}
     if existing:
         if p.get("phase1-run-settings")!=frozen:
             raise RuntimeError("run設定の変更は禁止")
@@ -239,4 +245,5 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             try: env["packages"][name]=importlib.metadata.version(name)
             except importlib.metadata.PackageNotFoundError: pass
         cp.save("phase1-run-settings","01_concept_candidates",{"data.json":json_bytes(frozen),"environment.json":json_bytes(env)})
+    print("保存先:",storage.directory,flush=True)
     return p

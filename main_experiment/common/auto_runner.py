@@ -4,6 +4,7 @@ from .rate_limit import RateLimitError,format_jst
 from .standard_limit import StandardLimitError
 from .batch_api_client import BudgetExceeded
 from .github_storage import HeadConflict,GitHubError
+from .local_storage import SyncError
 
 def report(phase,result,emit=print):
     progress=result["progress"]
@@ -39,15 +40,25 @@ def stop_reason(phase,result):
         return "外部Batchの使用枠を確認してから再実行"
     return None
 
-def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit=print,max_cycles=None):
+def sync_phase(phase,*,force=False,emit=print):
+    storage=phase.cp.storage
+    if getattr(storage,"buffered",False):
+        if storage.sync(force=force):
+            emit("GitHub同期完了（native Git）")
+        elif storage.pending_count():
+            emit(f"ローカル保存済み・未同期ファイル {storage.pending_count()}")
+
+def _run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit=print,max_cycles=None):
     if interval<300:
         raise ValueError("Batch照会間隔は300秒以上")
     last=None; cycles=0
     while True:
         try:
+            emit("処理中：API応答・ローカル保存・候補処理")
             last=tick()
             cycles+=1
             report(phase,last,emit)
+            sync_phase(phase,emit=emit)
             reason=stop_reason(phase,last)
             if reason:
                 emit(reason)
@@ -66,6 +77,8 @@ def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit
             else:
                 delay=max(interval,phase.cp.storage.limiter.wait_seconds(60))
             emit(f"次回確認: {format_jst(time.time()+delay)}")
+            if delay>=300:
+                sync_phase(phase,force=True,emit=emit)
             sleep(delay)
         except RateLimitError as exc:
             emit(str(exc))
@@ -77,14 +90,15 @@ def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit
             emit(str(exc))
             if not automatic or "枠不足" not in str(exc):
                 raise
+            sync_phase(phase,force=True,emit=emit)
             sleep(interval)
         except KeyboardInterrupt:
-            emit("停止しました。GitHub保存済みの状態から再開できます。")
+            emit("停止しました。ローカルSQLiteの状態から再開できます。")
             return last
         except BudgetExceeded:
             emit("予算枠に達しました。未送信の処理を停止。既存runの予算は勝手に変更しないでください。")
             raise
-        except (HeadConflict,GitHubError):
+        except (HeadConflict,GitHubError,SyncError):
             emit("GitHubへの保存を確認できません。再送せず、manifestとAPI管理画面を確認して再開してください。")
             raise
         except (ValueError,KeyError,TypeError):
@@ -93,3 +107,15 @@ def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit
         except RuntimeError:
             emit("安全停止。保存済みmanifestとエラー内容を確認してください。結果不明の送信は自動再送しません。")
             raise
+
+def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit=print,max_cycles=None):
+    try:
+        result=_run_automatic(phase,tick,automatic=automatic,interval=interval,sleep=sleep,emit=emit,max_cycles=max_cycles)
+    except BaseException:
+        try:
+            sync_phase(phase,force=True,emit=emit)
+        except Exception:
+            emit("GitHub未同期。SQLiteを削除せず同じrunで再開してください。")
+        raise
+    sync_phase(phase,force=True,emit=emit)
+    return result

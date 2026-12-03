@@ -25,6 +25,10 @@ class Checkpoint:
             self.manifest=previous
 
     def _commit_with_rebase(self, files, updated, message):
+        if getattr(self.storage,"buffered",False):
+            # SQLiteに原データとmanifestを同じtransactionで永続化。
+            # 公開用README等はremote同期時に最新HEADから作る。
+            return self.storage.commit_batch(files,expected_head=self.head,message=message)
         # 同一runのファイルが一切変わっていない場合だけHEADに追従。
         # API intent保存の途中でも同じイベントを保持し、OpenAIへ再送しない。
         for attempt in range(4):

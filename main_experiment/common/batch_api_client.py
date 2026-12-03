@@ -277,6 +277,7 @@ class ManagedAPI:
         job["standard_intent_epoch"]=self.standard_limiter.acquire(job["standard_reserved_tokens"])
         job["status"]="submitting"
         job=self._event(job)
+        print("通常API送信:",job["job_id"],flush=True)
         try:
             obj=_dump(self.client.responses.create(**row["body"]))
         except Exception as exc:
