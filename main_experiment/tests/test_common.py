@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from main_experiment.common.validation import sha256, safe_path, validate_notebook, config, config_digest
-from main_experiment.common.rate_limit import RateLimiter, RateLimitError
+from main_experiment.common.rate_limit import RateLimiter, RateLimitError, prepare_github_session
 from main_experiment.common.checkpoint import Checkpoint
 from main_experiment.common.dashboard import make_dashboard, START, END, REGISTRY, replace_section, chart_files, CHART_DIR
 
@@ -54,6 +54,55 @@ class CommonTests(unittest.TestCase):
             with self.assertRaises(RateLimitError): limit.acquire(reserve=True)
             now[0]+=3601
             limit.acquire()
+    def test_initial_confirmation_reopens_legacy_empty_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"github.json"
+            path.write_text(json.dumps({"timestamps":[],"block_until":13600}))
+            now=lambda:10000.
+            prompts=[]
+            state=prepare_github_session(path,clock=now,ask=lambda q: prompts.append(q) or "y")
+            self.assertEqual(len(prompts),1)
+            self.assertEqual(state["blocked_until_epoch"],0)
+            other=RateLimiter(path,clock=now)
+            other.acquire()
+            self.assertEqual(other.snapshot()["used_last_hour"],1)
+
+    def test_initial_confirmation_decline_and_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"github.json"
+            now=lambda:10000.
+            with self.assertRaisesRegex(RateLimitError,"初回の利用履歴未確認.*JST"):
+                prepare_github_session(path,clock=now,ask=lambda _: "n")
+            state=prepare_github_session(path,clock=now,ask=lambda _: "yes")
+            self.assertEqual(state["normal_remaining"],450)
+            self.assertEqual(state["bootstrap_until_epoch"],0)
+
+    def test_confirmation_preserves_server_limit_and_usage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"github.json"
+            now=[10000.]
+            limit=RateLimiter(path,confirmed_idle=True,clock=lambda:now[0])
+            limit.acquire()
+            limit.observe({"Retry-After":"7200"})
+            with self.assertRaisesRegex(RateLimitError,"GitHubからの制限通知"):
+                prepare_github_session(path,confirmed_idle=True,clock=lambda:now[0],
+                                       ask=lambda _: self.fail("server block must not prompt"))
+            other=RateLimiter(path,clock=lambda:now[0],confirmed_idle=True)
+            self.assertEqual(other.snapshot()["used_last_hour"],1)
+            self.assertEqual(other.snapshot()["server_blocked_until_epoch"],17200)
+            now[0]+=3601
+            with self.assertRaises(RateLimitError):
+                RateLimiter(path,clock=lambda:now[0],confirmed_idle=True).acquire()
+
+    def test_warm_restart_does_not_ask_or_reset_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"github.json"
+            now=lambda:10000.
+            RateLimiter(path,confirmed_idle=True,clock=now).acquire()
+            state=prepare_github_session(path,clock=now,ask=lambda _: self.fail("unexpected prompt"))
+            self.assertEqual(state["used_last_hour"],1)
+            self.assertEqual(state["normal_remaining"],449)
+
     def test_checkpoint_resume_and_corruption(self):
         with tempfile.TemporaryDirectory() as tmp:
             limit=RateLimiter(Path(tmp)/"ledger.json",confirmed_idle=True)

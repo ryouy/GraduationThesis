@@ -11,7 +11,7 @@ v0.99の研究条件を継承する実装。**実API通信・人手監査・全�
 
 1. 01をDRY_RUN=Trueで実行。テスト・2概念計画・コードSHAを確認する。
 2. 実行者がColab Secretsに OPENAI_API_KEY / GITHUB_RESULTS_TOKEN を登録。両ノートブックは同じ固定SHA・RUN_ID・予算・MAX_ITEMSを使用。技術試験用のrunは test とする。
-3. 01でCODE_COMMITを入力、DRY_RUN=False、ALLOW_PAID_TEST=True、MAX_ITEMS=2、API_BUDGET_USDを明示。API_MODEの既定はbatch。GitHub API ledgerが消失した場合、過去60分に利用がなければCONFIRMED_IDLE=Trueを指定。それ以外は60分安全停止。通常APIは外部利用のないことを確認しCONFIRM_ACCOUNT_EXCLUSIVE=True。
+3. 01でCODE_COMMITを入力、DRY_RUN=False、ALLOW_PAID_TEST=True、MAX_ITEMS=2、API_BUDGET_USDを明示。API_MODEの既定はbatch。無料確認済みならDRY_RUN=Falseだけで既定1 USDの技術試験を許可する。初回または利用履歴消失時はモデル読み込み前に確認が表示される。過去60分未使用かつ他セッション停止済みなら y と入力。確認できない場合は表示の再開時刻まで安全停止する。既存利用履歴とGitHubからの制限通知は保持し、通常枠450・保存枠50は変更しない。通常APIは外部利用のないことを確認しCONFIRM_ACCOUNT_EXCLUSIVE=True。
 4. 01の処理セルを5分以上の間隔で繰り返す。送信済みBatchはColab切断中にもOpenAI側で処理。切断後はRESUME=True。未送信キューは再開が必要。Batch待機中のGPU占有は不要。
 5. 02を同じrun、RESUME=True、TEXT_MODE=exploreで開始。固定順位の第1 Yから探索し、既存の探索判定が不合格になるまで次順位Yを生成しない。PAIR_WINDOW=2が技術試験初期値。
 6. 人手監査CSVはチェックポイントが原本。Colab一時領域に復元されるCSVのdecision、reason、reviewer（仮名ID）を編集して同名ファイルを置く。未確認のまま合格にしない。処理セルを再実行し保存する。抽出監査不合格は該当生成グループの追加監査。系統的問題、長さ偏りは人手判断で停止する。
