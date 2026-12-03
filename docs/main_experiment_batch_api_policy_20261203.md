@@ -61,3 +61,7 @@
 - 通常APIのスレッド並列化とGPU/CPUの自動スケジューリングは今回未実装。ノートブックごとの独立処理のキュー登録、品質判定、依存チャンク指定、GPUミニバッチ化は後続実装。初期値の妥当性・実際の待ち時間・GitHubリクエスト数を2概念技術試験で測定する。
 
 公式仕様：[Batch API](https://developers.openai.com/api/docs/guides/batch) ／ [Rate limits](https://developers.openai.com/api/docs/guides/rate-limits)（2026-12-03確認）。費用・token上限・24h枠は公式仕様に従い、アカウントの実際の利用枠を優先する。
+
+### アカウントの確認値（2026-12-03）
+
+GPT-6 Luna：通常API 60,000 TPM / 10 RPM / 50 RPD、Batch/Background queue limit 200,000（画面表記TPD）。公式のBatchキュー定義では処理待ち入力tokenの上限で、完了により枠が解放される。実アカウントの確認値を config/api.json に記録。通常APIの日次50件は記録のみで自動制御は未実装。Batchは160,000入力tokenを同時投入の保守的上限、1 Batchの目標を20,000入力tokenとする。単独リクエストが目標を超える場合は全体枠内で単独分割。500件・8MB上限も維持。入力上限は保守的見積りであり、実際のtoken数・利用枠変更は技術試験時に再確認する。分割は外部キューの変動によらず、投入可否のみ外部利用分を差し引く。01は既定standardを維持するが大量生成時はbatchに切替推奨。公式：[Rate limits](https://developers.openai.com/api/docs/guides/rate-limits) ／ [Batch FAQ](https://help.openai.com/en/articles/9197833-batch-api-faq)。

@@ -23,11 +23,13 @@
     "max_attempts_per_request": 6,
     "parallel": {
       "max_active_batches": 10,
-      "queued_input_token_limit": null,
+      "queued_input_token_limit": 200000,
       "headroom_fraction": 0.8,
       "min_normal_github_requests_for_submit": 60,
       "min_normal_github_requests_for_poll": 15,
-      "min_reserved_github_requests_for_collect": 15
+      "min_reserved_github_requests_for_collect": 15,
+      "target_input_tokens_per_batch": 20000,
+      "limit_verified_on": "2026-12-03"
     }
   },
   "default_modes": {
@@ -37,5 +39,12 @@
     "07_cue_selection": "batch",
     "11_response_evaluation": "batch"
   },
-  "notes": "実装上の初期値。少量・追加生成・技術試験はstandardを選択。本番のモデル固定版、予算、分割、精度同等性を技術試験後に確定。単価は通常の短いテキストを想定した推定値。"
+  "notes": "実装上の初期値。少量・追加生成・技術試験はstandardを選択。本番のモデル固定版、予算、分割、精度同等性を技術試験後に確定。単価は通常の短いテキストを想定した推定値。",
+  "standard_limits_observed": {
+    "rpm": 10,
+    "rpd": 50,
+    "tpm": 60000,
+    "verified_on": "2026-12-03",
+    "note": "実アカウントの表示値。通常APIの自動日次制御は未実装。"
+  }
 }

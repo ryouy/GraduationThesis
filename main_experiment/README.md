@@ -45,7 +45,7 @@ manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）�
 
 ## Batch並列処理
 
-`BatchScheduler` にOpenAIの管理画面で確認したqueued input token上限を明示し、独立リクエスト群を `enqueue`、`tick` で回収・確認・複数投入する。既定最大10 Batch、確認した上限の80%から外部待機tokenを差し引く。`tick` は待たずに戻り、Colab再開時にもmanifestから既存Batchを復元する。依存チャンクを指定し品質検査・正式候補固定などの順序を守る。GitHub保存は単一writer・毎時500回制限を維持。通常APIスレッド並列化・GPU/CPUの自動工程スケジューリングは未実装。詳細は[併用方針](../docs/main_experiment_batch_api_policy_20261203.md#並列batch投入2026-12-03追記)。
+`BatchScheduler` にOpenAIの管理画面で確認したqueued input token上限を明示し、独立リクエスト群を `enqueue`、`tick` で回収・確認・複数投入する。既定最大10 Batch、確認した上限の80%から外部待機tokenを差し引く。2026-12-03確認値は200,000（通常枠とは別）、ローカル枠160,000、1 Batchの目標20,000入力token。実行前に現在の管理画面と照合し明示指定する。`tick` は待たずに戻り、Colab再開時にもmanifestから既存Batchを復元する。依存チャンクを指定し品質検査・正式候補固定などの順序を守る。GitHub保存は単一writer・毎時500回制限を維持。通常APIスレッド並列化・GPU/CPUの自動工程スケジューリングは未実装。詳細は[併用方針](../docs/main_experiment_batch_api_policy_20261203.md#並列batch投入2026-12-03追記)。
 
 ## テスト
 

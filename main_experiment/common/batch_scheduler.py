@@ -29,7 +29,9 @@ class BatchScheduler:
             raise ValueError("外部の待機token数が不正")
         self.limit=queued_input_token_limit
         self.external=external_queued_tokens
-        self.cap=max(0,math.floor(self.limit*p["headroom_fraction"])-self.external)
+        self.base_cap=math.floor(self.limit*p["headroom_fraction"])
+        self.cap=max(0,self.base_cap-self.external)
+        self.shard_target=min(self.base_cap,p["target_input_tokens_per_batch"])
         self.clock=clock
         self.last_poll={}
         self.p=p
@@ -51,6 +53,7 @@ class BatchScheduler:
                 "ambiguous_ids":[j["job_id"] for j in unknown],
                 "active_input_upper":used,"available_input_upper":max(0,self.cap-used),
                 "configured_token_limit":self.limit,"local_token_cap":self.cap,
+                "target_input_tokens_per_batch":self.shard_target,
                 "external_queued_tokens":self.external}
 
     def _capacity(self, key, *, reserve=False):
@@ -85,10 +88,10 @@ class BatchScheduler:
             row={"custom_id":r["custom_id"],"method":"POST","url":self.manager.settings["endpoint"],
                  "body":self.manager._body(r)}
             n=len(_jsonl([row]));t=r["input_upper"]
-            if n>self.settings["max_input_bytes"] or t>self.cap:
+            if n>self.settings["max_input_bytes"] or t>self.base_cap:
                 raise ValueError("単一リクエストがバッチ入力上限を超える")
             if current and (len(current)>=self.settings["max_requests"] or
-                            size+n>self.settings["max_input_bytes"] or tokens+t>self.cap):
+                            size+n>self.settings["max_input_bytes"] or tokens+t>self.shard_target):
                 shards.append(current);current=[];tokens=0;size=0
             current.append(r);tokens+=t;size+=n
         if current:

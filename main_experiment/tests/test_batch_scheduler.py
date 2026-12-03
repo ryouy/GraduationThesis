@@ -83,3 +83,18 @@ class SchedulerTests(unittest.TestCase):
     def test_explicit_limit(self):
         with self.assertRaises(ValueError): self.scheduler(limit=None)
         with self.assertRaises(ValueError): self.scheduler(max_active=11)
+
+    def test_shard_target_and_external_tokens(self):
+        self.settings["batch"]["max_requests"]=500
+        self.settings["batch"]["parallel"]["target_input_tokens_per_batch"]=20000
+        q=self.scheduler(limit=200000,max_active=10)
+        req=[make_request(f"long{i}","Test",max_output_tokens=100,input_token_upper_bound=5000) for i in range(20)]
+        ids=q.enqueue("balanced","06_cue_generation",req)["job_ids"]
+        self.assertEqual(len(ids),5)
+        self.assertEqual(q.snapshot()["target_input_tokens_per_batch"],20000)
+        self.assertEqual(q.tick()["submitted"],ids)
+        self.assertEqual(q.snapshot()["active_input_upper"],100000)
+        # 外部キュー量の変動は分割IDを変えない。
+        q=BatchScheduler(self.manager,queued_input_token_limit=200000,max_active_batches=10,external_queued_tokens=50000)
+        self.assertEqual(q.enqueue("balanced","06_cue_generation",req)["job_ids"],ids)
+        self.assertEqual(q.snapshot()["local_token_cap"],110000)
