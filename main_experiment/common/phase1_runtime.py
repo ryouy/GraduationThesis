@@ -55,8 +55,9 @@ class Phase1:
         self.wanted={}
         self.staged={}
         self.blocked=[]
+        actions=self.scheduler.tick(submit=False)
         self.refresh_index()
-        return self.scheduler.tick(submit=False)
+        return actions
 
     def refresh_index(self):
         self.index={}
@@ -146,20 +147,28 @@ class Phase1:
                 tmp=dest.with_suffix(".tmp");tmp.write_bytes(raw);tmp.replace(dest)
         self.staged={}
 
-    def dispatch(self):
+    def dispatch(self, *, submit=True):
         # 入力は保存済み依存成果物からのみ作成される。全件を一括投入せず空き枠を補充。
         reqs=[r for _,r in sorted(self.wanted.items()) if r["custom_id"] not in self.index]
-        if self.blocked and any(x.startswith(("manual reconciliation","unknown:")) for x in self.blocked):
-            return {"blocked":self.blocked}
+        if not submit or self.blocked:
+            return {"blocked":list(self.blocked),"queue":self.scheduler.snapshot()}
         if self.scheduler.snapshot()["ambiguous_ids"]:
             return {"blocked":["API結果不明。管理画面との照合が必要"]}
         if reqs:
             if self.mode=="batch":
                 # 同一入力集合から安定したprefix。部分prepare後の残件は別prefix。
-                # enqueueは巨大な未送信キューを作らず最大40件/巡回。
-                reqs=reqs[:40]
-                digest=sha256(json_bytes([r["custom_id"] for r in reqs]))[:20]
-                self.scheduler.enqueue("p1-"+digest,self.step,reqs)
+                # 既存待機分も含め最大10程度のshardを準備し、空き枠に補充。
+                state=self.scheduler.snapshot()
+                allowance=max(0,self.scheduler.max_active-state["queued"])
+                if allowance:
+                    chosen=[]; tokens=0
+                    budget=allowance*self.scheduler.shard_target
+                    for r in reqs:
+                        if chosen and tokens+r["input_upper"]>budget:
+                            break
+                        chosen.append(r);tokens+=r["input_upper"]
+                    digest=sha256(json_bytes([r["custom_id"] for r in chosen]))[:20]
+                    self.scheduler.enqueue("p1-"+digest,self.step,chosen)
             else:
                 for r in reqs[:10]:
                     try:
@@ -202,7 +211,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         raw=storage.read_bytes(REGISTRY,ref=cp.head,missing_ok=True)
         std.restore_registry(json.loads(raw) if raw else {"schema":1,"runs":{}},exclusive=True)
     existing=cp.manifest["chunks"].get("phase1-run-settings")
-    if bool(existing)!=bool(resume):
+    if resume is not None and bool(existing)!=bool(resume):
         raise RuntimeError("RESUMEと保存済みrunの有無が不一致")
     api=ManagedAPI(OpenAI(api_key=api_key,max_retries=0),cp,budget_usd=api_budget,standard_limiter=std)
     scheduler=BatchScheduler(api,queued_input_token_limit=queue_limit,max_active_batches=max_active_batches,

@@ -1,0 +1,70 @@
+"""Phase 1の同期自動巡回。中断時に送信済みジョブは再送しない。"""
+import time
+from .rate_limit import RateLimitError,format_jst
+from .standard_limit import StandardLimitError
+
+def report(phase,result,emit=print):
+    progress=result["progress"]
+    counts=progress.get("counts",{})
+    target=progress.get("target")
+    done=counts.get("x_ranked",counts.get("approved",0))
+    bar=""
+    if target:
+        n=min(20,int(20*done/target))
+        bar="["+"="*n+"."*(20-n)+f"] {done}/{target} "
+    q=phase.scheduler.snapshot()
+    m=phase.cp.manifest.get("metrics",{})
+    r=phase.cp.storage.limiter.snapshot()
+    emit(f"{bar}{progress['status']} | X生成 {counts.get('x_generated','-')} / Y順位 {counts.get('y_ranked','-')} / 承認文 {counts.get('approved','-')} | Batch稼働 {q['active']} 待機 {q['queued']} 回収 {q['collected']} | GitHub {r['used_last_hour']}/500 | 費用 ${m.get('api_usd',0):.5f} + 予約 ${m.get('api_reserved_usd',0):.5f} USD")
+    if counts.get("human_wait"):
+        emit(f"人手監査待ち: {counts['human_wait']} 件")
+
+def stop_reason(phase,result):
+    p=result["progress"]
+    q=phase.scheduler.snapshot()
+    if q["ambiguous_ids"]:
+        return "API結果不明。管理画面との照合が必要。自動再送しません。"
+    if p.get("errors") or phase.blocked:
+        return "API失敗・未確定結果。保存済みIDとエラーを確認してください: "+str(p.get("errors") or phase.blocked)
+    if p["status"] in {"completed","paused","audit_wait","error","rejected"}:
+        return {"completed":"工程完了","paused":"品質上の停止。監査結果を確認","audit_wait":"人手監査CSVを編集後、再実行","error":"エラーを確認","rejected":"不合格"}[p["status"]]
+    pairs=result.get("pairs")
+    if pairs is not None and not any(v["status"]=="running" for v in pairs.values()):
+        return "現時点の説明文処理完了。Phase 2の探索判定または候補の準備が必要。"
+    if q["queued"] and not q["active"] and q["available_input_upper"]==0:
+        return "外部Batchの使用枠を確認してから再実行"
+    return None
+
+def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit=print,max_cycles=None):
+    if interval<300:
+        raise ValueError("Batch照会間隔は300秒以上")
+    last=None; cycles=0
+    while True:
+        try:
+            last=tick()
+            cycles+=1
+            report(phase,last,emit)
+            reason=stop_reason(phase,last)
+            if reason:
+                emit(reason)
+                return last
+            if not automatic or (max_cycles is not None and cycles>=max_cycles):
+                return last
+            # schedulerによる枠不足は次巡回で再確認。予備枠は温存。
+            delay=max(interval,phase.cp.storage.limiter.wait_seconds(60))
+            emit(f"次回確認: {format_jst(time.time()+delay)}")
+            sleep(delay)
+        except RateLimitError as exc:
+            emit(str(exc))
+            if not automatic:
+                return last
+            delay=max(interval,phase.cp.storage.limiter.wait_seconds(60))
+            sleep(delay)
+        except StandardLimitError as exc:
+            emit(str(exc))
+            if not automatic or "枠不足" not in str(exc):
+                raise
+            sleep(interval)
+        except KeyboardInterrupt:
+            emit("停止しました。GitHub保存済みの状態から再開できます。")
+            return last

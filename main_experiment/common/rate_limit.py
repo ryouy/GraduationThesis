@@ -73,6 +73,19 @@ class RateLimiter:
                     "blocked_until_epoch": max(self.block_until,self.bootstrap_until),
                     "bootstrap_until_epoch": self.bootstrap_until, "server_blocked_until_epoch": self.block_until}
 
+    def wait_seconds(self, count=1, *, reserve=False):
+        with self.lock:
+            self._prune()
+            ceiling=self.limit if reserve else self.normal
+            if not isinstance(count,int) or not 1<=count<=ceiling:
+                raise ValueError("要求件数が制限を超過")
+            now=self.clock()
+            n=len(self.timestamps)+count-ceiling
+            deadline=max(self.block_until,self.bootstrap_until)
+            if n>0:
+                deadline=max(deadline,self.timestamps[n-1]+self.window)
+            return max(0,deadline-now)
+
     def require_capacity(self, count=1, *, reserve=False):
         with self.lock:
             self._prune()

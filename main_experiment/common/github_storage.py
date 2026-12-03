@@ -9,6 +9,9 @@ import requests
 from .validation import safe_path, sha256
 from .rate_limit import RateLimitError
 
+class HeadConflict(RuntimeError):
+    """保存前または明示的な非fast-forward競合。結果不明とは区別。"""
+
 class GitHubError(RuntimeError):
     def __init__(self, status, operation):
         self.status = status
@@ -124,7 +127,7 @@ class GitHubStorage:
         self.limiter.require_capacity(len(binary)+7,reserve=reserve)
         actual=self.head(reserve=reserve)
         if actual!=expected_head:
-            raise RuntimeError("HEAD変更。最新manifestを読み直してください")
+            raise HeadConflict("HEAD変更。保存前の競合")
         parent=self.get_json("/git/commits/"+actual,reserve=reserve)
         for entry,data in binary:
             result=self._request("POST","/git/blobs",reserve=reserve,expected=(201,),retry_safe=True,
@@ -146,9 +149,12 @@ class GitHubStorage:
         try:
             self._request("PATCH","/git/refs/heads/"+quote(self.branch,safe=""),reserve=reserve,
                           json={"sha":commit,"force":False})
-        except GitHubError:
-            # 応答喪失時に成功済みか確認。競合時は上書きしない。
-            if self.head(reserve=reserve) != commit:
+        except GitHubError as exc:
+            # 応答喪失と明示的な非fast-forward拒否を区別する。
+            latest=self.head(reserve=reserve)
+            if latest != commit:
+                if exc.status in {409,422} and latest != actual:
+                    raise HeadConflict("HEAD変更。非fast-forward拒否") from exc
                 raise
         if self.head(reserve=reserve) != commit:
             raise RuntimeError("保存HEADの確認失敗。再開時に照合してください")

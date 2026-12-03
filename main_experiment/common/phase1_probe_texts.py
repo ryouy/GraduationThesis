@@ -248,7 +248,15 @@ def exploration_pairs(p,window):
                         raise RuntimeError("Cue不通過根拠未保存")
                 else:
                     raise RuntimeError("探索不通過判定の根拠が不明")
-    return out[:window]
+    # 説明文が完成済みのXはPhase 2の判定を待つが、別Xの生成枠を占有しない。
+    ready=[];pending=[]
+    for pair in out:
+        pid=pair["pair_id"]
+        if p.exists("probe-approved-explore-"+pid) or p.exists("probe-rejected-explore-"+pid):
+            ready.append(pair)
+        else:
+            pending.append(pair)
+    return ready+pending[:window]
 
 def confirm_pairs(p):
     """正式確認候補集合全体の凍結が必須。個別ペアの先行確認は禁止。"""
@@ -455,11 +463,14 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
     result={}
     for pair,prior in pairs:
         result[pair["pair_id"]]=process_pair(p,pair,mode,embedding,tokenizer,folder,prior)
+        if result[pair["pair_id"]]["status"] in {"systemic_stop","length_review_stop"}:
+            break
     previous=p.cp.manifest.get("steps",{}).get(STEP,{}).get("counts",{}).get("pair_counts",{})
     pair_counts=dict(previous)
     for pair,_ in pairs:
         pid=pair["pair_id"]
-        pair_counts[mode+":"+pid]={**result[pid],"category":pair["x"]["category"]}
+        if pid in result:
+            pair_counts[mode+":"+pid]={**result[pid],"category":pair["x"]["category"]}
     totals=Counter();per_category={}
     for v in pair_counts.values():
         cat=per_category.setdefault(v["category"],Counter())
@@ -474,4 +485,4 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
               "resume_from":"human review / next tick / Phase 2 decision","errors":p.blocked,
               "message":"全保存済みペアの説明文進捗。正式採択ではない。"}
     p.flush(progress)
-    return {"progress":progress,"api":p.dispatch(),"pairs":result}
+    return {"progress":progress,"api":p.dispatch(submit=status not in {"paused","audit_wait","completed"}),"pairs":result}

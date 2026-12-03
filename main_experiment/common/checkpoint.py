@@ -4,6 +4,7 @@ import hashlib
 from .validation import safe_id, safe_path, sha256, json_bytes
 from .logging_utils import utc_now
 from .dashboard import progress_files
+from .github_storage import HeadConflict
 
 class Checkpoint:
     def __init__(self, storage, run_id, *, code_commit, config_sha256, mode="test"):
@@ -22,6 +23,31 @@ class Checkpoint:
                 if previous.get(k)!=self.manifest[k]:
                     raise RuntimeError("run identity mismatch: "+k)
             self.manifest=previous
+
+    def _commit_with_rebase(self, files, updated, message):
+        # 同一runのファイルが一切変わっていない場合だけHEADに追従。
+        # API intent保存の途中でも同じイベントを保持し、OpenAIへ再送しない。
+        for attempt in range(4):
+            combined={**files,**progress_files(self.storage,self.head,updated)}
+            try:
+                return self.storage.commit_batch(combined,expected_head=self.head,message=message)
+            except HeadConflict:
+                if attempt==3:
+                    raise
+                latest=self.storage.head()
+                if latest==self.head:
+                    raise
+                if not hasattr(self.storage,"tree_blobs"):
+                    raise RuntimeError("競合の安全性を確認できない。停止")
+                old=self.storage.tree_blobs(self.head)
+                new=self.storage.tree_blobs(latest)
+                if old is None or new is None:
+                    raise RuntimeError("競合時のGit tree照合が不完全。停止")
+                prefix=self.root+"/"
+                if {k:v for k,v in old.items() if k.startswith(prefix)} != {k:v for k,v in new.items() if k.startswith(prefix)}:
+                    raise RuntimeError("同一runの成果物が外部更新されたため停止。別writerを終了しmanifestを照合してください")
+                self.head=latest
+        raise AssertionError("unreachable")
 
     def verify(self, chunk_id):
         record=self.manifest["chunks"].get(chunk_id)
@@ -102,8 +128,7 @@ class Checkpoint:
         updated["updated_at"]=utc_now()
         updated["metrics"]["github_api"]=self.storage.limiter.snapshot()
         files[self.path]=json_bytes(updated)
-        files.update(progress_files(self.storage,self.head,updated))
-        commit=self.storage.commit_batch(files,expected_head=self.head,message=f"Checkpoint {self.manifest['run_id']} ({len(seen)} chunks)")
+        commit=self._commit_with_rebase(files,updated,f"Checkpoint {self.manifest['run_id']} ({len(seen)} chunks)")
         self.head,self.manifest=commit,updated
         return commit
 
@@ -140,9 +165,7 @@ class Checkpoint:
         updated["metrics"]["github_api"]=self.storage.limiter.snapshot()
         updated["updated_at"]=utc_now()
         files={self.path:json_bytes(updated)}
-        files.update(progress_files(self.storage,self.head,updated))
-        commit=self.storage.commit_batch(files,expected_head=self.head,
-                                        message=f"Progress {updated['run_id']} {step_id}")
+        commit=self._commit_with_rebase(files,updated,f"Progress {updated['run_id']} {step_id}")
         self.head,self.manifest=commit,updated
         return commit
 
