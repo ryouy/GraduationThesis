@@ -171,6 +171,13 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。利用�
 
 </details>
 
+<details>
+<summary>OpenAI API・Batch処理状況</summary>
+
+未送信・未計測。通常APIとBatch APIの使用量・予約費用・処理状態は送信後に記録します。
+
+</details>
+
 技術テストrun：未開始。
 
 保存済みmanifestから自動更新します。Web版も同じREADMEを表示するため、閲覧時のGitHub API呼出しは不要です。

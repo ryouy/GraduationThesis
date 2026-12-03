@@ -88,7 +88,9 @@ class ManagedAPI:
         previous=self.cp.manifest.get("api_budget_usd")
         if previous is not None and previous!=self.budget:
             raise RuntimeError("既存runのAPI予算が不一致。変更は別途監査・承認")
-        self.jobs=self.cp.manifest.get("api_jobs",{})
+    @property
+    def jobs(self):
+        return self.cp.manifest.get("api_jobs",{})
 
     def _job(self, job_id):
         return deepcopy(self.cp.manifest["api_jobs"][safe_id(job_id)])
@@ -103,7 +105,6 @@ class ManagedAPI:
         job["event"]=job.get("event",0)+1
         job["updated_at"]=utc_now()
         self.cp.record_api_job(job,artifacts or {},budget_usd=self.budget)
-        self.jobs=self.cp.manifest["api_jobs"]
         return self._job(job["job_id"])
 
     def _read_artifact(self, path, digest):
@@ -151,6 +152,8 @@ class ManagedAPI:
         reserve=sum(_cost(v["input"],v["output"],prices) for v in bounds.values())
         summary=usage_summary(self.jobs)
         committed=sum(v["estimated_usd"]+v["reserved_usd"] for v in summary.values())
+        if self.cp.manifest.get("api_budget_usd",self.budget)!=self.budget:
+            raise RuntimeError("API予算が不一致")
         if committed+reserve>self.budget+1e-12:
             raise BudgetExceeded("通常／Batch合算のAPI予算不足")
         path=self.cp.root+"/checkpoints/api-"+job_id+"-0001/input.jsonl"
@@ -269,7 +272,11 @@ class ManagedAPI:
         job=self._event(job)
         try:
             obj=_dump(self.client.responses.create(**row["body"]))
-        except Exception:
+        except Exception as exc:
+            # 429は明示的拒否として記録。通信切断・5xxなど処理済みの可能性がある場合は保留。
+            if getattr(exc,"status_code",None)==429:
+                raw=_jsonl([{"custom_id":row["custom_id"],"response":None,"error":{"code":"rate_limit_rejected"}}])
+                return self._finish(job,b"",raw)
             raise RuntimeError("通常APIの結果・課金を確認するまで停止。自動再送しない") from None
         raw=_jsonl([{"custom_id":row["custom_id"],"response":{"status_code":200,"body":obj},"error":None}])
         return self._finish(job,raw,b"")
@@ -323,6 +330,21 @@ class ManagedAPI:
             for i in range(0,max(1,len(data)),4_000_000):
                 artifacts[f"{name}-{i//4_000_000:04d}.jsonl.part"]=data[i:i+4_000_000]
         return self._event(job,artifacts)
+
+    def results(self,job_id):
+        """保存済み正規化結果をSHA-256照合して取得。OpenAIへ再問い合わせしない。"""
+        job=self._job(job_id)
+        if job["status"]!=COLLECTED:
+            raise RuntimeError("先にcollectして保存")
+        chunk=self.cp.manifest["chunks"][f"api-{job_id}-{job['event']:04d}"]
+        parts=sorted((a for a in chunk["artifacts"] if a.get("path","").split("/")[-1].startswith("normalized-")),key=lambda a:a["path"])
+        if not parts:
+            raise RuntimeError("正規化結果なし")
+        raw=b"".join(self._read_artifact(a["path"],a["sha256"]) for a in parts)
+        rows=_rows(raw)
+        if [r["custom_id"] for r in rows]!=job["request_ids"]:
+            raise RuntimeError("結果ID不一致")
+        return rows
 
     def retry_failed(self,parent_job,new_job_id,*,ids=None,mode=None):
         parent=self._job(parent_job)

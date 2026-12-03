@@ -91,8 +91,10 @@ class BatchTests(unittest.TestCase):
         self.assertAlmostEqual(done["estimated_usd"],(10*.05+20*.25)/1e6)
         self.assertGreater(done["reserved_usd"],0)
         self.assertEqual(m.collect("job"),done)
+        self.assertEqual([r["custom_id"] for r in m.results("job")],["a","b"])
+        self.assertEqual(m.results("job")[1]["text"],"result")
         self.assertEqual(sum(c["units"] for c in self.cp.manifest["chunks"].values()),0)
-        with self.assertRaises(RuntimeError): m.retry_failed("job","bad",ids=["b"])
+        with self.assertRaises(ValueError): m.retry_failed("job","bad",ids=["b"])
         retry=m.retry_failed("job","retry",mode="standard")
         self.assertEqual(retry["request_ids"],["a"])
         self.assertEqual(m.submit("retry")["successful_ids"],["a"])
@@ -132,3 +134,43 @@ class BatchTests(unittest.TestCase):
         with self.assertRaises(RuntimeError): self.manager(2)
         self.assertEqual(self.api.creates,0)
 
+
+    def test_standard_ambiguous_stops(self):
+        m=self.manager()
+        m.prepare("std","01_concept_candidates",[self.req("a")])
+        def lost(**kwargs):
+            self.api.standard_calls+=1
+            raise TimeoutError()
+        self.api.responses.create=lost
+        with self.assertRaises(RuntimeError): m.submit("std")
+        m=self.reload()
+        with self.assertRaises(RuntimeError): m.submit("std")
+        self.assertEqual(self.api.standard_calls,1)
+        self.assertGreater(self.cp.manifest["metrics"]["api_reserved_usd"],0)
+
+    def test_upload_lost_recovery(self):
+        m=self.manager()
+        m.prepare("job","06_cue_generation",[self.req("a")])
+        original=self.api.files.create
+        def lost(**kwargs):
+            original(**kwargs)
+            raise TimeoutError()
+        self.api.files.create=lost
+        with self.assertRaises(RuntimeError): m.submit("job")
+        m=self.reload()
+        with self.assertRaises(RuntimeError): m.submit("job")
+        m.attach_file("job","file-1")
+        m.submit("job")
+        self.assertEqual(self.api.uploads,1)
+        self.assertEqual(self.api.creates,1)
+
+    def test_explicit_standard_429_retry(self):
+        class Rejected(Exception):
+            status_code=429
+        m=self.manager()
+        m.prepare("std","01_concept_candidates",[self.req("a")])
+        self.api.responses.create=lambda **kwargs: (_ for _ in ()).throw(Rejected())
+        self.assertEqual(m.submit("std")["retryable_ids"],["a"])
+        m.retry_failed("std","std-retry",mode="standard")
+        self.api.responses.create=self.api.response
+        self.assertEqual(m.submit("std-retry")["successful_ids"],["a"])

@@ -175,6 +175,8 @@ def render_run(run=None, *, prefix="", test=False, chart_base=CHART_DIR):
             ("GPU時間（秒）",m.get("gpu_seconds")),("保存容量（bytes）",m.get("saved_bytes"))]
     lines+=["","| 指標 | 記録値 |","|---|---:|",*[f"| {k} | {text(v)} |" for k,v in values],"",
             "GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。","","</details>",""]
+    if not run:
+        lines+=["<details>","<summary>OpenAI API・Batch処理状況</summary>","","未送信・未計測。通常APIとBatch APIの使用量・予約費用・処理状態は送信後に記録します。","","</details>",""]
     if run and run.get("api_jobs"):
         usage=m.get("api_usage_by_mode",{})
         jobs=run["api_jobs"]

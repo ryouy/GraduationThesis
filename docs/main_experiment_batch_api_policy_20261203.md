@@ -22,10 +22,10 @@
 1. 一意のjob_id、工程ID、一意custom_id、プロンプト、出力上限、保守的な入力token上限を指定。prepareでJSONLとSHA-256、モデル、方式、費用予約、IDをGitHubへ先に保存する。
 2. submit。入力ファイルIDを保存し、Batch作成前にcreating状態を保存。Batch IDを取得したら即保存。通常APIは1リクエストのintentを先に保存して結果を保存する。SDK内部の自動再試行は無効。
 3. Batch送信後はColabを閉じられる。再開時は同じrun_id、code_commit、config hash、job_idを使い、manifestから状態を復元。pollで状態・件数を取得。状態変化時のみGitHubへ記録する（確認間隔は初期案5分以上）。待機中にGPUを占有しない。
-4. 終端状態（completed/failed/expired/cancelled）を確認したらcollectで出力・エラーファイルを取得。順序ではなくcustom_idで入力に対応付け、未知・重複IDは停止。原結果と正規化済み結果（分割ファイル）をGitHubへ保存。API成功件数は品質合格・研究データ件数に加算しない。
+4. 終端状態（completed/failed/expired/cancelled）を確認したらcollectで出力・エラーファイルを取得。順序ではなくcustom_idで入力に対応付け、未知・重複IDは停止。原結果と正規化済み結果（分割ファイル）をGitHubへ保存。resultsで保存済み正規化結果をハッシュ確認して再取得できる。API成功件数は品質合格・研究データ件数に加算しない。
 5. 明示的な失敗IDのみretry_failedで別job IDに再処理。既に成功したID、結果不明IDは自動再送しない。元プロンプト・モデル・パラメータを変更しない。最大初回＋5回。通常APIへの切替は1件単位。生成品質に起因する再生成は新規刺激ID・別ジョブでプロトコルの上限に従う。
 
-入力アップロードの応答喪失時はuploading状態で停止し、OpenAI Filesで確認したfile IDをattach_fileで入力hash照合後に復旧。Batch作成の応答喪失時はcreating状態で停止し、recover_submissionでメタデータ（run ID/job ID/input SHA）を照合。見つからない場合も自動再作成しない。通常API応答喪失は課金確認まで停止する。曖昧状態の解消には人手確認が必要。原本保存・GitHub API枠・同一runの競合規則はv0.99を維持する。
+入力アップロードの応答喪失時はuploading状態で停止し、OpenAI Filesで確認したfile IDをattach_fileで入力hash照合後に復旧。Batch作成の応答喪失時はcreating状態で停止し、recover_submissionでメタデータ（run ID/job ID/input SHA）を照合。見つからない場合も自動再作成しない。通常API応答喪失は課金確認まで停止する。明示的429拒否は失敗として保存し、Retry-After等を確認後に再処理する。曖昧状態の解消には人手確認が必要。原本保存・GitHub API枠・同一runの競合規則はv0.99を維持する。
 
 分割初期値は最大500リクエスト・8MB入力/バッチ（OpenAIの最大値を使い切らない）。24h completion_window。出力ファイルの期限に注意し早めに回収。APIステータスは保存済み時点の情報でありリアルタイムではない。
 
