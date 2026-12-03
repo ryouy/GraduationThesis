@@ -203,17 +203,17 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 </details>
 
 <details>
-<summary>技術テスト（最新：phase1-tech-001）</summary>
+<summary>技術テスト（最新：phase1-tech-002）</summary>
 
-**技術テスト：phase1-tech-001**　｜　**完了工程：0 / 20**
+**技術テスト：phase1-tech-002**　｜　**完了工程：0 / 20**
 
-最終保存：2026-12-03T05:45:59.444464+00:00　｜　[manifest](main_experiment/runs/phase1-tech-001/manifest.json)
+最終保存：2026-12-03T06:12:22.672676+00:00　｜　[manifest](main_experiment/runs/phase1-tech-002/manifest.json)
 
-![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-001/phase_progress.svg)
+![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-002/phase_progress.svg)
 
 | フェーズ | 完了工程 | 状態 |
 |---|---:|---|
-| 1. 候補・説明文の準備 | 0 / 2 | 実行中 |
+| 1. 候補・説明文の準備 | 0 / 2 | 未開始 |
 | 2. Probe学習・概念採択・Cue準備 | 0 / 5 | 未開始 |
 | 3. 本実験 | 0 / 3 | 未開始 |
 | 4. 評価・統計・可視化 | 0 / 10 | 未開始 |
@@ -223,10 +223,9 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 | 工程 | 環境 | 保存済み / 対象数 | 状態 |
 |---|---|---:|---|
-| 01 X/Y候補・距離・順位 | CPU/API | 0 / 2 X候補 | 実行中 |
+| 01 X/Y候補・距離・順位 | CPU/API | 0 / 200 X候補（計画値） | 未開始 |
 | 02 Probe説明文生成・監査 | CPU/API | 0 / 未確定 説明文 | 未開始 |
 
-- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 1, "x&#95;ranked": 0, "y&#95;ranked": 0}, "陸上哺乳類": {"x&#95;generated": 1, "x&#95;ranked": 0, "y&#95;ranked": 0}}, "x&#95;generated": 2, "x&#95;ranked": 0, "y&#95;eligible": 0, "y&#95;ranked": 0} ／ 再開位置 candidate generation/audit/ranking ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
 
 [工程予定・Colab](main_experiment/notebooks/phase_01_preparation/README.md)
 
@@ -305,35 +304,13 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 351 / 500 |
-| API使用トークン | 602 |
-| API費用 USD | 0.00011109999999999999 |
+| GitHub API残り枠（保存前の記録） | 497 / 500 |
+| API使用トークン | — |
+| API費用 USD | — |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 34689 |
+| 保存容量（bytes） | 1458 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
-
-</details>
-
-<details>
-<summary>OpenAI API・Batch処理状況（2ジョブ）</summary>
-
-| API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
-|---|---:|---:|---:|---:|
-| standard | 0 | 0 | 0.000000 | 0.000000 |
-| batch | 197 | 405 | 0.000111 | 0.003132 |
-
-**Batch：実行・送信確認中 1 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 1**
-
-
-run予算：1.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
-
-| 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |
-|---|---|---|---:|---|---|
-| 01&#95;concept&#95;candidates / p1-0021bf04585f744f3b6c-0001 | batch | in&#95;progress (0 完了・0 失敗) | 2 | 0 / 0 / 0 | batch&#95;6b1100b303f88190b8d5c855cc28b783 |
-| 01&#95;concept&#95;candidates / p1-22090d4e51841f35a1ea-0001 | batch | collected (2 完了・0 失敗) | 2 | 2 / 0 / 0 | batch&#95;6b10fef3efcc81908ce8bdd2f09c28e2 |
-
-直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
 </details>
 
@@ -344,6 +321,7 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | Run | 種別 | 最終保存 |
 |---|---|---|
+| [phase1-tech-002](main_experiment/runs/phase1-tech-002/progress.md) | 技術テスト | 2026-12-03T06:12:22.672676+00:00 |
 | [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:45:59.444464+00:00 |
 
 </details>
