@@ -9,14 +9,16 @@
           "label": "X/Y候補・距離・順位",
           "unit": "X候補",
           "target": 200,
-          "environment": "CPU/API"
+          "environment": "CPU/API",
+          "api_mode_default": "standard"
         },
         {
           "id": "02_probe_text_generation",
           "label": "Probe説明文生成・監査",
           "unit": "説明文",
           "target": null,
-          "environment": "CPU/API"
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
         }
       ]
     },
@@ -50,14 +52,16 @@
           "label": "Cue候補・追加生成",
           "unit": "候補文",
           "target": null,
-          "environment": "CPU/API"
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
         },
         {
           "id": "07_cue_selection",
           "label": "距離・品質・joint選定",
           "unit": "採択Cue",
           "target": 2400,
-          "environment": "CPU/API"
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
         }
       ]
     },
@@ -97,7 +101,8 @@
           "label": "最終出力評価",
           "unit": "回答",
           "target": 25000,
-          "environment": "CPU/API"
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
         },
         {
           "id": "12a_concept_analysis",

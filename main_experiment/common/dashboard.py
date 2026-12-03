@@ -27,10 +27,11 @@ def summarize(m):
             state=m.get("steps",{}).get(s["id"],{})
             steps[s["id"]]={**{k:state[k] for k in ("status","target","message","counts","links","resume_from","missing","errors") if k in state},
                             "saved":totals.get(s["id"],0)}
-    metrics={k:v for k,v in m.get("metrics",{}).items() if k in {"github_api","api_tokens","api_usd","gpu_seconds","adopted_concepts","formal_confirmed","probe_passed","cue_complete","audited"}}
+    metrics={k:v for k,v in m.get("metrics",{}).items() if k in {"github_api","api_tokens","api_usd","gpu_seconds","adopted_concepts","formal_confirmed","probe_passed","cue_complete","audited","api_usage_by_mode","api_reserved_usd","api_budget_usd"}}
     metrics["saved_bytes"]=sizes
+    jobs=[{k:j.get(k) for k in ("job_id","step_id","mode","status","batch_id","provider_counts","updated_at","estimated_usd","reserved_usd")} | {"requests":len(j["request_ids"]),"success":len(j.get("successful_ids",[])),"failed":len(j.get("retryable_ids",[])),"unknown":len(j.get("unknown_ids",[]))} for j in m.get("api_jobs",{}).values()]
     return {"run_id":m["run_id"],"mode":m["mode"],"updated_at":m.get("updated_at"),"steps":steps,
-            "categories":m.get("categories",{}),"metrics":metrics,
+            "categories":m.get("categories",{}),"metrics":metrics,"api_jobs":jobs,
             "manifest_path":"main_experiment/runs/"+m["run_id"]+"/manifest.json"}
 
 def make_dashboard(root):
@@ -174,6 +175,24 @@ def render_run(run=None, *, prefix="", test=False, chart_base=CHART_DIR):
             ("GPU時間（秒）",m.get("gpu_seconds")),("保存容量（bytes）",m.get("saved_bytes"))]
     lines+=["","| 指標 | 記録値 |","|---|---:|",*[f"| {k} | {text(v)} |" for k,v in values],"",
             "GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。","","</details>",""]
+    if run and run.get("api_jobs"):
+        usage=m.get("api_usage_by_mode",{})
+        jobs=run["api_jobs"]
+        lines+=["<details>","<summary>OpenAI API・Batch処理状況（"+str(len(jobs))+"ジョブ）</summary>","",
+                "| API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |","|---|---:|---:|---:|---:|"]
+        for mode in ("standard","batch"):
+            v=usage.get(mode,{})
+            lines.append(f"| {mode} | {num(v.get('input_tokens'))} | {num(v.get('output_tokens'))} | {v.get('estimated_usd',0):.6f} | {v.get('reserved_usd',0):.6f} |")
+        lines+=["",f"run予算：{text(m.get('api_budget_usd'))} USD。費用はトークン単価からの推定（未確定分を別表示）。","",
+                "| 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |","|---|---|---|---:|---|---|"]
+        # READMEの肥大化を防ぐ。全件はmanifestで確認可能。
+        for j in sorted(jobs,key=lambda x:x.get("updated_at") or "",reverse=True)[:20]:
+            counts=j.get("provider_counts") or {}
+            status=text(j["status"])
+            if counts:
+                status+=" ("+text(counts.get("completed"))+" 完了・"+text(counts.get("failed"))+" 失敗)"
+            lines.append(f"| {text(j['step_id'])} / {text(j['job_id'])} | {text(j['mode'])} | {status} | {j['requests']} | {j['success']} / {j['failed']} / {j['unknown']} | {text(j.get('batch_id'))} |")
+        lines+=["","直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。","","</details>",""]
     return "\n".join(lines)
 
 def render_root(registry):

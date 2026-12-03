@@ -50,7 +50,7 @@ class Checkpoint:
         return self.save_batch([{"chunk_id":chunk_id,"step_id":step_id,"artifacts":artifacts,
                                  "units":units,"releases":releases or {},"progress":progress}])
 
-    def save_batch(self, chunks):
+    def save_batch(self, chunks, *, api_job=None, api_budget_usd=None):
         """複数の論理チャンクを一つのGit commitにまとめる。全て保存済みになるか、全て未確定のまま。"""
         updated=deepcopy(self.manifest)
         files={}
@@ -84,6 +84,19 @@ class Checkpoint:
             updated["chunks"][chunk_id]={"step_id":step_id,"units":units,"artifacts":refs,"saved_at":utc_now()}
             if chunk.get("progress"):
                 self._apply_progress(updated,step_id,chunk["progress"])
+        if api_job is not None:
+            from .batch_api_client import usage_summary
+            previous=updated.get("api_budget_usd")
+            if previous is not None and previous!=api_budget_usd:
+                raise RuntimeError("API予算が不一致")
+            updated["api_budget_usd"]=api_budget_usd
+            updated.setdefault("api_jobs",{})[api_job["job_id"]]=api_job
+            usage=usage_summary(updated["api_jobs"])
+            updated["metrics"]["api_usage_by_mode"]=usage
+            updated["metrics"]["api_tokens"]=sum(v["input_tokens"]+v["output_tokens"] for v in usage.values())
+            updated["metrics"]["api_usd"]=sum(v["estimated_usd"] for v in usage.values())
+            updated["metrics"]["api_reserved_usd"]=sum(v["reserved_usd"] for v in usage.values())
+            updated["metrics"]["api_budget_usd"]=api_budget_usd
         if updated==self.manifest:
             return self.head
         updated["updated_at"]=utc_now()
@@ -93,6 +106,18 @@ class Checkpoint:
         commit=self.storage.commit_batch(files,expected_head=self.head,message=f"Checkpoint {self.manifest['run_id']} ({len(seen)} chunks)")
         self.head,self.manifest=commit,updated
         return commit
+
+    def record_api_job(self,job,artifacts,*,budget_usd):
+        """送信前のintent、Batch ID、状態、usage、原結果を一括保存（研究件数は0）。"""
+        jid=safe_id(job["job_id"])
+        event=job["event"]
+        old=self.manifest.get("api_jobs",{}).get(jid,{})
+        if event!=old.get("event",0)+1:
+            raise RuntimeError("APIイベント順序の不一致")
+        chunk_id=f"api-{jid}-{event:04d}"
+        data={**artifacts,"job.json":json_bytes(job)}
+        return self.save_batch([{"chunk_id":chunk_id,"step_id":job["step_id"],"units":0,
+                                 "artifacts":data}],api_job=job,api_budget_usd=budget_usd)
 
     @staticmethod
     def _apply_progress(manifest,step_id,progress):

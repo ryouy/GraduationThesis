@@ -12,3 +12,7 @@
 - 12i_visualization — 図表・レポート（CPU）
 
 ここに後日、バージョン付き.ipynbを追加します。
+
+## OpenAI APIの方式
+
+11の意味的同定・妥当性評価はBatch優先。明示的言及・形式判定はPython。12a–iはOpenAI API不要。 [併用運用方針](../../../docs/main_experiment_batch_api_policy_20261203.md)

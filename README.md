@@ -27,11 +27,12 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 **次に取り組む作業：Phase 1のColabノートブック作成。** 共通基盤を使用し、まず候補生成・順位付けとProbe説明文生成の2本を準備する。
 
 <details>
-<summary>完了した作業（3項目）</summary>
+<summary>完了した作業（4項目）</summary>
 
 - [x] 研究手法・運用方針の合意、統合プロトコルv0.99作成
 - [x] 共通基盤・設定・チェックポイント・API制限の初期実装
 - [x] README内の進捗管理機能の実装
+- [x] 通常API／Batch API併用方針・共通ジョブ管理の初期実装
 
 </details>
 
@@ -42,7 +43,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 - [ ] Phase 2：Probe学習・概念採択・Cue準備のColab 5本を作成
 - [ ] Phase 3・4：本実験・出力評価・統計分析のColab 13本を作成
 - [ ] 品質監査用データ・人手確認の仕組みを実装
-- [ ] 2概念で全工程を技術テスト（API制限、Release保存/復元、中断再開、数値整合性、統計コードを含む）
+- [ ] 2概念で全工程を技術テスト（通常／Batch APIの実通信・復元・予算、GitHub API制限、Release保存/復元、中断再開、数値整合性、統計コードを含む）
 - [ ] API費用・GPU時間・保存容量を測定し、実行上限・実装定数を確定
 
 </details>
@@ -176,7 +177,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。利用�
 
 <!-- main-experiment-progress:end -->
 
-[共通基盤・使い方](main_experiment/README.md) ｜ [ノートブック予定](main_experiment/notebooks/README.md) ｜ [実行データ](main_experiment/runs/README.md)
+[共通基盤・使い方](main_experiment/README.md) ｜ [通常／Batch API運用](docs/main_experiment_batch_api_policy_20261203.md) ｜ [ノートブック予定](main_experiment/notebooks/README.md) ｜ [実行データ](main_experiment/runs/README.md)
 
 ## はじめに読む
 
@@ -274,7 +275,8 @@ GraduationThesis/
 │   │   ├── rate_limit.py      # 毎時500回制限
 │   │   ├── github_storage.py  # Git・Release保存
 │   │   ├── checkpoint.py      # 中断再開・manifest
-│   │   ├── api_client.py      # 文章API・費用管理
+│   │   ├── api_client.py      # 旧通常API入口
+│   │   ├── batch_api_client.py # 通常／Batch統合管理・費用・復元
 │   │   ├── model_loader.py    # モデルの固定revision
 │   │   ├── validation.py      # データ・日本語解説検査
 │   │   ├── logging_utils.py   # 構造化ログ

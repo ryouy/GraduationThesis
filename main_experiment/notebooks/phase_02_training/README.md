@@ -7,3 +7,7 @@
 - 07_cue_selection — 距離・品質・joint選定（CPU/API）
 
 ここに後日、バージョン付き.ipynbを追加します。
+
+## OpenAI APIの方式
+
+06の大量Cue生成、07の品質・意味重複監査はBatch優先。追加生成・逐次判断は通常API優先。03–05のGPU/CPU処理はOpenAI API不要。 [併用運用方針](../../../docs/main_experiment_batch_api_policy_20261203.md)
