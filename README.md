@@ -207,13 +207,13 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 **技術テスト：phase1-tech-001**　｜　**完了工程：0 / 20**
 
-最終保存：2026-12-03T05:32:10.531327+00:00　｜　[manifest](main_experiment/runs/phase1-tech-001/manifest.json)
+最終保存：2026-12-03T05:32:14.645759+00:00　｜　[manifest](main_experiment/runs/phase1-tech-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-001/phase_progress.svg)
 
 | フェーズ | 完了工程 | 状態 |
 |---|---:|---|
-| 1. 候補・説明文の準備 | 0 / 2 | 未開始 |
+| 1. 候補・説明文の準備 | 0 / 2 | 実行中 |
 | 2. Probe学習・概念採択・Cue準備 | 0 / 5 | 未開始 |
 | 3. 本実験 | 0 / 3 | 未開始 |
 | 4. 評価・統計・可視化 | 0 / 10 | 未開始 |
@@ -223,9 +223,10 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 | 工程 | 環境 | 保存済み / 対象数 | 状態 |
 |---|---|---:|---|
-| 01 X/Y候補・距離・順位 | CPU/API | 0 / 200 X候補（計画値） | 未開始 |
+| 01 X/Y候補・距離・順位 | CPU/API | 0 / 2 X候補 | 実行中 |
 | 02 Probe説明文生成・監査 | CPU/API | 0 / 未確定 説明文 | 未開始 |
 
+- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;ranked": 0}, "陸上哺乳類": {"x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;ranked": 0}}, "x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;eligible": 0, "y&#95;ranked": 0} ／ 再開位置 candidate generation/audit/ranking ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
 
 [工程予定・Colab](main_experiment/notebooks/phase_01_preparation/README.md)
 
@@ -304,7 +305,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 498 / 500 |
+| GitHub API残り枠（保存前の記録） | 489 / 500 |
 | API使用トークン | — |
 | API費用 USD | — |
 | GPU時間（秒） | — |
@@ -321,7 +322,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 | Run | 種別 | 最終保存 |
 |---|---|---|
-| [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:32:10.531327+00:00 |
+| [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:32:14.645759+00:00 |
 
 </details>
 
