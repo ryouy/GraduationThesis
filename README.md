@@ -207,7 +207,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 **技術テスト：phase1-tech-002**　｜　**完了工程：0 / 20**
 
-最終保存：2026-12-03T06:15:17.156279+00:00　｜　[manifest](main_experiment/runs/phase1-tech-002/manifest.json)
+最終保存：2026-12-03T06:15:43.467163+00:00　｜　[manifest](main_experiment/runs/phase1-tech-002/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-002/phase_progress.svg)
 
@@ -305,11 +305,11 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 268 / 500 |
-| API使用トークン | 6927 |
-| API費用 USD | 0.0029147 |
+| GitHub API残り枠（保存前の記録） | 259 / 500 |
+| API使用トークン | 12939 |
+| API費用 USD | 0.0047467 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 147923 |
+| 保存容量（bytes） | 194438 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -320,7 +320,7 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 
 | API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
 |---|---:|---:|---:|---:|
-| standard | 1,372 | 5,555 | 0.002915 | 0.004116 |
+| standard | 4,307 | 8,632 | 0.004747 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
 
 **Batch：実行・送信確認中 0 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 0**
@@ -330,7 +330,7 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |
 |---|---|---|---:|---|---|
-| 01&#95;concept&#95;candidates / std-1eb036b938e7d4460d5fdfa3 | standard | submitting | 1 | 0 / 0 / 0 | — |
+| 01&#95;concept&#95;candidates / std-1eb036b938e7d4460d5fdfa3 | standard | collected | 1 | 1 / 0 / 0 | — |
 | 01&#95;concept&#95;candidates / std-bc5afd431db24f533d042369 | standard | collected | 1 | 1 / 0 / 0 | — |
 | 01&#95;concept&#95;candidates / std-ba38244bc511bc38f793d85f | standard | collected | 1 | 1 / 0 / 0 | — |
 | 01&#95;concept&#95;candidates / std-a87c6d5fd9bc66c1822d6c10 | standard | collected | 1 | 1 / 0 / 0 | — |
@@ -349,7 +349,7 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | Run | 種別 | 最終保存 |
 |---|---|---|
-| [phase1-tech-002](main_experiment/runs/phase1-tech-002/progress.md) | 技術テスト | 2026-12-03T06:15:17.156279+00:00 |
+| [phase1-tech-002](main_experiment/runs/phase1-tech-002/progress.md) | 技術テスト | 2026-12-03T06:15:43.467163+00:00 |
 | [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:45:59.444464+00:00 |
 
 </details>
