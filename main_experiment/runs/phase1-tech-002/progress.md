@@ -2,7 +2,7 @@
 
 **技術テスト：phase1-tech-002**　｜　**完了工程：0 / 20**
 
-最終保存：2026-12-03T06:21:42.805494+00:00　｜　[manifest](../../../main_experiment/runs/phase1-tech-002/manifest.json)
+最終保存：2026-12-03T06:21:49.134474+00:00　｜　[manifest](../../../main_experiment/runs/phase1-tech-002/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -100,11 +100,11 @@
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 236 / 500 |
+| GitHub API残り枠（保存前の記録） | 226 / 500 |
 | API使用トークン | 12939 |
 | API費用 USD | 0.0047467 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 253093 |
+| 保存容量（bytes） | 254076 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -125,7 +125,7 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |
 |---|---|---|---:|---|---|
-| 01&#95;concept&#95;candidates / std-eea836b4bd22f7cfc382fd1d | standard | prepared | 1 | 0 / 0 / 0 | — |
+| 01&#95;concept&#95;candidates / std-eea836b4bd22f7cfc382fd1d | standard | submitting | 1 | 0 / 0 / 0 | — |
 | 01&#95;concept&#95;candidates / std-1eb036b938e7d4460d5fdfa3 | standard | collected | 1 | 1 / 0 / 0 | — |
 | 01&#95;concept&#95;candidates / std-bc5afd431db24f533d042369 | standard | collected | 1 | 1 / 0 / 0 | — |
 | 01&#95;concept&#95;candidates / std-ba38244bc511bc38f793d85f | standard | collected | 1 | 1 / 0 / 0 | — |
