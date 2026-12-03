@@ -2,7 +2,7 @@
 
 **技術テスト：phase1-tech-003**　｜　**完了工程：1 / 20**
 
-最終保存：2026-12-03T07:10:59.739339+00:00　｜　[manifest](../../../main_experiment/runs/phase1-tech-003/manifest.json)
+最終保存：2026-12-03T07:16:10.563488+00:00　｜　[manifest](../../../main_experiment/runs/phase1-tech-003/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -101,11 +101,11 @@
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 198 / 500 |
+| GitHub API残り枠（保存前の記録） | 457 / 500 |
 | API使用トークン | 89629 |
 | API費用 USD | 0.033910899999999994 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 2092368 |
+| 保存容量（bytes） | 2105942 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -126,14 +126,14 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |
 |---|---|---|---:|---|---|
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0008 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160385c88190934372bd50719938 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0007 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160290f08190b8f1345e65352067 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0006 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b111601718c81909221f6a3a174c857 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0005 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160063dc8190ab72687cd9ed3a97 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0004 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115ff2ddc8190862a0d86bb4fadca |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0003 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fe2994819087d628f9b4216157 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0002 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fcf30481909b207b9dd20746be |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0001 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fb15a081908e35180ab22130e6 |
+| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0008 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160385c88190934372bd50719938 |
+| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0007 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160290f08190b8f1345e65352067 |
+| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0006 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b111601718c81909221f6a3a174c857 |
+| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0005 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160063dc8190ab72687cd9ed3a97 |
+| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0004 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115ff2ddc8190862a0d86bb4fadca |
+| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0003 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fe2994819087d628f9b4216157 |
+| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0002 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fcf30481909b207b9dd20746be |
+| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0001 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fb15a081908e35180ab22130e6 |
 | 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0011 | batch | prepared | 2 | 0 / 0 / 0 | — |
 | 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0010 | batch | prepared | 5 | 0 / 0 / 0 | — |
 | 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0009 | batch | prepared | 5 | 0 / 0 / 0 | — |
