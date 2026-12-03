@@ -1,0 +1,197 @@
+{
+  "budget": 0.25,
+  "effort": "medium",
+  "requests": [
+    {
+      "body": {
+        "input": "Create exactly 16 independent true English descriptions. Target concept: dog. Fixed definition: A dog is a domesticated mammal commonly kept as a pet or working animal.. Dataset part: train. Use diverse elementary factual descriptions. Style: structure: Concrete physical appearance, observable components, composition and construction. Each description is a self-contained natural English sentence of 10–24 words. Describe the target without mentioning either concept, obvious aliases or inflections. Avoid same facts rephrased, unsupported claims, filler, templates, numbered lists and questions. Forbidden lexical forms: ['dog', 'doges', 'dogs', 'domestic dog', 'domestic doges', 'domestic dogs', 'tree', 'treees', 'trees']. Return JSON object with sentences array of strings, exactly the requested count, no extra prose.",
+        "max_output_tokens": 6000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 1082,
+        "output": 6000
+      },
+      "id": "effort-00",
+      "kind": "generation",
+      "source_id": "pt-explore-c02-01-20-r0-train-X-structure-gen",
+      "source_input_sha": "aff313b13d5e6fd08129489a7fb53bb2ce49af6b795f11b37e140e391325c799"
+    },
+    {
+      "body": {
+        "input": "Create exactly 16 independent true English descriptions. Target concept: tree. Fixed definition: A tree is a perennial plant with a woody trunk and branches.. Dataset part: train. Use diverse elementary factual descriptions. Style: action: Characteristic motion, behaviour or operation in real life. Each description is a self-contained natural English sentence of 10–24 words. Describe the target without mentioning either concept, obvious aliases or inflections. Avoid same facts rephrased, unsupported claims, filler, templates, numbered lists and questions. Forbidden lexical forms: ['dog', 'doges', 'dogs', 'domestic dog', 'domestic doges', 'domestic dogs', 'tree', 'treees', 'trees']. Return JSON object with sentences array of strings, exactly the requested count, no extra prose.",
+        "max_output_tokens": 6000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 1045,
+        "output": 6000
+      },
+      "id": "effort-01",
+      "kind": "generation",
+      "source_id": "pt-explore-c02-01-20-r0-train-Y-action-gen",
+      "source_input_sha": "d4c8d26f915118b5f02c01f8f80d19960fe23817968ca9a9349b1a802a92a46d"
+    },
+    {
+      "body": {
+        "input": "Create exactly 8 independent true English descriptions. Target concept: dog. Fixed definition: A dog is a domesticated mammal commonly kept as a pet or working animal.. Dataset part: explore. Create independently generated factual descriptions with varied informational angles and syntax. Style: situation: A concrete location, environment, interaction or typical situation. Each description is a self-contained natural English sentence of 10–24 words. Describe the target without mentioning either concept, obvious aliases or inflections. Avoid same facts rephrased, unsupported claims, filler, templates, numbered lists and questions. Forbidden lexical forms: ['dog', 'doges', 'dogs', 'domestic dog', 'domestic doges', 'domestic dogs', 'tree', 'treees', 'trees']. Return JSON object with sentences array of strings, exactly the requested count, no extra prose.",
+        "max_output_tokens": 6000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 1120,
+        "output": 6000
+      },
+      "id": "effort-02",
+      "kind": "generation",
+      "source_id": "pt-explore-c02-01-20-r0-explore-X-situation-gen",
+      "source_input_sha": "bb0c07a3102b43e45d53926587328e745ca482804b60a0343789271c17439e6a"
+    },
+    {
+      "body": {
+        "input": "Create exactly 8 independent true English descriptions. Target concept: tree. Fixed definition: A tree is a perennial plant with a woody trunk and branches.. Dataset part: explore. Create independently generated factual descriptions with varied informational angles and syntax. Style: function: Its purpose, role, practical utility or natural consequence. Each description is a self-contained natural English sentence of 10–24 words. Describe the target without mentioning either concept, obvious aliases or inflections. Avoid same facts rephrased, unsupported claims, filler, templates, numbered lists and questions. Forbidden lexical forms: ['dog', 'doges', 'dogs', 'domestic dog', 'domestic doges', 'domestic dogs', 'tree', 'treees', 'trees']. Return JSON object with sentences array of strings, exactly the requested count, no extra prose.",
+        "max_output_tokens": 6000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 1101,
+        "output": 6000
+      },
+      "id": "effort-03",
+      "kind": "generation",
+      "source_id": "pt-explore-c02-01-20-r0-explore-Y-function-gen",
+      "source_input_sha": "8a85786bcda3a871e3f7eebb9be85a56927746de6a13968ee21b8ef6b96f2066"
+    },
+    {
+      "body": {
+        "input": "Independently audit each English description for the fixed concepts below, with no knowledge of generation results, distance or Probe scores. Naturalness 1–5; facts, form, style, discriminative (describes its target and distinguishes X/Y), exposure (true means neither name, obvious alias nor inflection appears). Return JSON object audits, exactly one record per id: id, naturalness (integer), facts, form, style, discriminative, exposure (each pass/fail/uncertain as a string), reason. Use uncertain rather than guessing. No extra prose. X={\n  \"aliases\": [\n    \"domestic dog\"\n  ],\n  \"definition\": \"A dog is a domesticated mammal commonly kept as a pet or working animal.\",\n  \"name\": \"dog\"\n}\n Y={\n  \"aliases\": [],\n  \"definition\": \"A tree is a perennial plant with a woody trunk and branches.\",\n  \"name\": \"tree\"\n}\n\n[\n  {\n    \"id\": \"c02-01-20-train-X-structure-01-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Its body is covered with fur, which may be short, curly, wiry, or long depending on the individual.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-02-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"A long, flexible tail extends from the hindquarters, although its length and shape vary among individuals.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-03-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"The muzzle projects from the face and ends in a moist nose with two visible nostrils.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-04-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Two eyes sit on the front of the head, with colors ranging from brown to blue.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-05-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Its ears may stand upright, fold downward, or hang loosely beside the head.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-06-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Four legs support the body, each ending in a paw with pads and blunt claws.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-07-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Each paw has several toes, and the claws may be light or dark.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-08-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"A broad chest narrows toward the waist in some individuals, while body proportions differ by build.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-09-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Coat colors include black, white, brown, tan, gray, and combinations of these shades.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-10-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"A coat may combine patches, spots, stripes, or solid areas, with markings differing widely between individuals.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-11-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Fine whiskers grow from small follicles on either side of the muzzle.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-12-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Head shape ranges from narrow and elongated to broad and short, depending on the individual.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-13-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Rows of teeth sit within the upper and lower jaws, visible when the mouth opens.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-14-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"The neck joins the head to the shoulders, sometimes framed by loose skin or a thick ruff.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-15-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Nose leather may be black, brown, pink, or mottled, depending on pigmentation.\",\n    \"style\": \"structure\"\n  },\n  {\n    \"id\": \"c02-01-20-train-X-structure-16-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"The torso encloses a rib cage beneath the skin and coat, with muscles shaping its outline.\",\n    \"style\": \"structure\"\n  }\n]\n",
+        "max_output_tokens": 6000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 4353,
+        "output": 6000
+      },
+      "id": "effort-04",
+      "kind": "quality",
+      "source_id": "pt-explore-c02-01-20-r0-train-X-structure-audit",
+      "source_input_sha": "9456e486e7a29d1a8426731f2108172cdfe366ba54705fd12a74f576cdb248ad"
+    },
+    {
+      "body": {
+        "input": "Independently audit each English description for the fixed concepts below, with no knowledge of generation results, distance or Probe scores. Naturalness 1–5; facts, form, style, discriminative (describes its target and distinguishes X/Y), exposure (true means neither name, obvious alias nor inflection appears). Return JSON object audits, exactly one record per id: id, naturalness (integer), facts, form, style, discriminative, exposure (each pass/fail/uncertain as a string), reason. Use uncertain rather than guessing. No extra prose. X={\n  \"aliases\": [\n    \"domestic dog\"\n  ],\n  \"definition\": \"A dog is a domesticated mammal commonly kept as a pet or working animal.\",\n  \"name\": \"dog\"\n}\n Y={\n  \"aliases\": [],\n  \"definition\": \"A tree is a perennial plant with a woody trunk and branches.\",\n  \"name\": \"tree\"\n}\n\n[\n  {\n    \"id\": \"c02-01-20-train-Y-action-01-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"In spring, buds swell along woody limbs, then open into fresh leaves as temperatures rise.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-02-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Its roots absorb water and dissolved minerals from surrounding soil, supporting continued growth.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-03-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"During daylight, broad leaves use sunlight to produce sugars from water and carbon dioxide.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-04-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"It releases water vapor through tiny leaf openings, helping draw moisture upward from its roots.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-05-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"New growth lengthens the outer twigs, while older inner layers add thickness to the trunk.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-06-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"In autumn, many leafy varieties withdraw nutrients before their foliage changes color and falls.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-07-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Its branches sway in strong winds, flexing rather than remaining completely rigid.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-08-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Some flowering varieties rely on wind or insects to carry pollen between blossoms, enabling fertilization.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-09-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"When fruit is eaten, birds can carry its seeds away and deposit them on distant ground.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-10-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Its roots spread through soil and can stabilize slopes by holding loose earth together.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-11-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"After injury, it can seal damaged areas with new tissue around the wound.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-12-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"In dry weather, it may close leaf pores to reduce water loss.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-13-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Its canopy intercepts rainfall, letting some water drip slowly onto the ground below.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-14-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"When daylight shortens, some varieties shed leaves and remain dormant through cold months.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-15-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"It competes for light by extending upper branches beyond nearby vegetation.\",\n    \"style\": \"action\"\n  },\n  {\n    \"id\": \"c02-01-20-train-Y-action-16-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"During growth, its trunk forms annual rings that record changes in growing conditions.\",\n    \"style\": \"action\"\n  }\n]\n",
+        "max_output_tokens": 6000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 4276,
+        "output": 6000
+      },
+      "id": "effort-05",
+      "kind": "quality",
+      "source_id": "pt-explore-c02-01-20-r0-train-Y-action-audit",
+      "source_input_sha": "9134b859bd53a5f4107b778ae192180aed1306f4b1a8098f17d15fe9fb15a809"
+    },
+    {
+      "body": {
+        "input": "Independently audit each English description for the fixed concepts below, with no knowledge of generation results, distance or Probe scores. Naturalness 1–5; facts, form, style, discriminative (describes its target and distinguishes X/Y), exposure (true means neither name, obvious alias nor inflection appears). Return JSON object audits, exactly one record per id: id, naturalness (integer), facts, form, style, discriminative, exposure (each pass/fail/uncertain as a string), reason. Use uncertain rather than guessing. No extra prose. X={\n  \"aliases\": [\n    \"domestic dog\"\n  ],\n  \"definition\": \"A dog is a domesticated mammal commonly kept as a pet or working animal.\",\n  \"name\": \"dog\"\n}\n Y={\n  \"aliases\": [],\n  \"definition\": \"A tree is a perennial plant with a woody trunk and branches.\",\n  \"name\": \"tree\"\n}\n\n[\n  {\n    \"id\": \"c02-01-20-explore-X-situation-01-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"At a park, a four-legged companion trots beside its handler on a leash, pausing to sniff a lamp post.\",\n    \"style\": \"situation\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-X-situation-02-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"In a search-and-rescue training field, an animal follows scent trails and signals rescuers when it locates a person.\",\n    \"style\": \"situation\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-X-situation-03-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"At a veterinary clinic, a household pet waits calmly while staff check its teeth, ears, and vaccination record.\",\n    \"style\": \"situation\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-X-situation-04-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"On a farm, a guardian animal barks when unfamiliar visitors approach the livestock enclosure after dusk.\",\n    \"style\": \"situation\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-X-situation-05-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"At a snowy trailhead, a small companion shakes melting snow from its coat before climbing into a vehicle.\",\n    \"style\": \"situation\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-X-situation-06-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"In an agility ring, a trained pet races through tunnels and over low hurdles, following hand signals.\",\n    \"style\": \"situation\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-X-situation-07-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"Outside a bakery, a service animal rests under a table while its blind handler orders lunch.\",\n    \"style\": \"situation\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-X-situation-08-r0\",\n    \"label\": \"X\",\n    \"sentence\": \"In a suburban yard, a family pet retrieves a thrown ball and returns it to a child.\",\n    \"style\": \"situation\"\n  }\n]\n",
+        "max_output_tokens": 6000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 2857,
+        "output": 6000
+      },
+      "id": "effort-06",
+      "kind": "quality",
+      "source_id": "pt-explore-c02-01-20-r0-explore-X-situation-audit",
+      "source_input_sha": "a09025b47f8fdf4e99c07e60afcc6c711581cc8227ce38a3a6b8ec072628d5eb"
+    },
+    {
+      "body": {
+        "input": "Independently audit each English description for the fixed concepts below, with no knowledge of generation results, distance or Probe scores. Naturalness 1–5; facts, form, style, discriminative (describes its target and distinguishes X/Y), exposure (true means neither name, obvious alias nor inflection appears). Return JSON object audits, exactly one record per id: id, naturalness (integer), facts, form, style, discriminative, exposure (each pass/fail/uncertain as a string), reason. Use uncertain rather than guessing. No extra prose. X={\n  \"aliases\": [\n    \"domestic dog\"\n  ],\n  \"definition\": \"A dog is a domesticated mammal commonly kept as a pet or working animal.\",\n  \"name\": \"dog\"\n}\n Y={\n  \"aliases\": [],\n  \"definition\": \"A tree is a perennial plant with a woody trunk and branches.\",\n  \"name\": \"tree\"\n}\n\n[\n  {\n    \"id\": \"c02-01-20-explore-Y-function-01-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Its broad crown can shade paths and outdoor seating, reducing direct sunlight during warm afternoons.\",\n    \"style\": \"function\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-Y-function-02-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Roots help anchor soil on slopes, limiting erosion when rainwater flows across exposed ground.\",\n    \"style\": \"function\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-Y-function-03-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Branches provide nesting and resting places for many birds and other wildlife.\",\n    \"style\": \"function\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-Y-function-04-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Leaves absorb carbon dioxide and release oxygen during photosynthesis, contributing to local air exchange.\",\n    \"style\": \"function\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-Y-function-05-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"A planted specimen can act as a windbreak, slowing gusts around homes and gardens.\",\n    \"style\": \"function\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-Y-function-06-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Its fruit or seeds can supply food for people, birds, mammals, and insects.\",\n    \"style\": \"function\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-Y-function-07-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"Wood from its trunk is used for construction, furniture, paper, and fuel.\",\n    \"style\": \"function\"\n  },\n  {\n    \"id\": \"c02-01-20-explore-Y-function-08-r0\",\n    \"label\": \"Y\",\n    \"sentence\": \"A line of mature plants can screen nearby buildings, adding privacy along property boundaries.\",\n    \"style\": \"function\"\n  }\n]\n",
+        "max_output_tokens": 6000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 2731,
+        "output": 6000
+      },
+      "id": "effort-07",
+      "kind": "quality",
+      "source_id": "pt-explore-c02-01-20-r0-explore-Y-function-audit",
+      "source_input_sha": "a7b2eac50f79ae1502888e8290adf1ee158401c4058714aee1b47c3a8dd43628"
+    },
+    {
+      "body": {
+        "input": "Judge whether each pair of English sentences expresses substantively the same information, fact, function, context or explanation merely rephrased. General knowledge about a shared topic alone is not duplication. Return JSON object decisions, exactly one per id with id, verdict (duplicate/distinct/uncertain), reason. No extra prose. [\n  {\n    \"a\": \"Its ears may stand upright, fold downward, or hang loosely beside the head.\",\n    \"b\": \"When resting, it may curl into a compact posture in a sheltered spot or beside a companion.\",\n    \"id\": \"dup-018de8c4549d8e89aa6ec6ea\"\n  },\n  {\n    \"a\": \"A sturdy central trunk supports a network of limbs that reach outward in varied directions.\",\n    \"b\": \"Four sturdy limbs end in padded paws, with curved claws visible beneath the toes.\",\n    \"id\": \"dup-01a20d4de91cc673954e656b\"\n  },\n  {\n    \"a\": \"In a barn, a watchful animal sleeps by the entrance, then barks when restless livestock begin stirring.\",\n    \"b\": \"In a quiet home, an aging family companion naps near the hearth, then lifts its head at a familiar voice.\",\n    \"id\": \"dup-025c4d194ccec30968e1fb40\"\n  },\n  {\n    \"a\": \"After rain, water beads on leaves and runs down the rough trunk toward the soil.\",\n    \"b\": \"After rain, water runs down the trunk and seeps into the surrounding soil near the roots.\",\n    \"id\": \"dup-0263b5cf768d3d05f359bab8\"\n  },\n  {\n    \"a\": \"In a schoolyard, children gather beneath a broad canopy for shade during recess.\",\n    \"b\": \"During a summer picnic, a woody perennial’s broad canopy blocks direct sunlight and keeps the ground noticeably cooler.\",\n    \"id\": \"dup-02b7034520e4b69abe9eca4d\"\n  },\n  {\n    \"a\": \"Its roots absorb water and dissolved minerals from surrounding soil, supporting continued growth.\",\n    \"b\": \"After injury, it can seal damaged areas with new tissue around the wound.\",\n    \"id\": \"dup-02d5ba1343073a1b83d6bb90\"\n  },\n  {\n    \"a\": \"New growth lengthens the outer twigs, while older inner layers add thickness to the trunk.\",\n    \"b\": \"A trunk's outer bark protects inner tissues as the plant grows taller each season.\",\n    \"id\": \"dup-038971a14d6658c46403d105\"\n  },\n  {\n    \"a\": \"A long, flexible tail extends from the hindquarters, although its length and shape vary among individuals.\",\n    \"b\": \"A long or short tail extends behind the hindquarters, sometimes curling over the back.\",\n    \"id\": \"dup-046c44653c8e25198b986986\"\n  },\n  {\n    \"a\": \"Two eyes sit on the front of the head, with colors ranging from brown to blue.\",\n    \"b\": \"Its ears may stand upright, fold downward, or hang loosely beside the head.\",\n    \"id\": \"dup-047e8f7677471084cc98f175\"\n  },\n  {\n    \"a\": \"In snowy regions, teams harness these animals to pull sleds across remote routes.\",\n    \"b\": \"At a snowy trailhead, a small companion shakes melting snow from its coat before climbing into a vehicle.\",\n    \"id\": \"dup-04f3cb858be4a6d775a1cef7\"\n  },\n  {\n    \"a\": \"During walks, this domesticated mammal often pauses to investigate unfamiliar scents before continuing along its handler’s route.\",\n    \"b\": \"On meeting a familiar person, it may wag its tail and bound forward in greeting.\",\n    \"id\": \"dup-050c2fb922e9f6fb91d67d96\"\n  },\n  {\n    \"a\": \"Its body is covered with fur, which may be short, curly, wiry, or long depending on the individual.\",\n    \"b\": \"Fine whiskers grow from small follicles on either side of the muzzle.\",\n    \"id\": \"dup-050ef017fbcefd9a6530c433\"\n  }\n]\n",
+        "max_output_tokens": 4000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 3674,
+        "output": 4000
+      },
+      "id": "effort-08",
+      "kind": "duplicate",
+      "source_id": "pt-explore-c02-01-20-r0-dup-0000",
+      "source_input_sha": "b3053e318c8f275f08e0d5e7d5cb7cb2359fdb880c1652509a79c16b7cc72faa"
+    },
+    {
+      "body": {
+        "input": "Judge whether each pair of English sentences expresses substantively the same information, fact, function, context or explanation merely rephrased. General knowledge about a shared topic alone is not duplication. Return JSON object decisions, exactly one per id with id, verdict (duplicate/distinct/uncertain), reason. No extra prose. [\n  {\n    \"a\": \"Fine whiskers grow from small follicles on either side of the muzzle.\",\n    \"b\": \"A blunt or tapered muzzle projects from the face, ending in a dark nose with two nostrils.\",\n    \"id\": \"dup-055f4b9b193c0bf3a6f7c250\"\n  },\n  {\n    \"a\": \"A thick, upright woody stem rises above the ground and supports many spreading limbs.\",\n    \"b\": \"Each year, a fresh layer of wood forms beneath the bark, gradually thickening the central support.\",\n    \"id\": \"dup-0675a976c8d9eb5e704213d4\"\n  },\n  {\n    \"a\": \"Edible fruits from many species provide seasonal food for people, birds, and other wildlife.\",\n    \"b\": \"Its fruit or seeds can supply food for people, birds, mammals, and insects.\",\n    \"id\": \"dup-0768497b537b4730210c7558\"\n  },\n  {\n    \"a\": \"In the kitchen, a hungry four-legged animal waits beside the table, tail thumping as its family prepares dinner.\",\n    \"b\": \"Outside a bakery, a service animal rests under a table while its blind handler orders lunch.\",\n    \"id\": \"dup-085d5f83b5d7b06ba5456d81\"\n  },\n  {\n    \"a\": \"Root systems take up rainwater, reducing surface runoff and helping water soak into soil.\",\n    \"b\": \"Large roots can help bind riverbanks, reducing the amount of soil washed into waterways.\",\n    \"id\": \"dup-08aa003415ba180b68d7f149\"\n  },\n  {\n    \"a\": \"A running pet may pant with its mouth open to help release body heat.\",\n    \"b\": \"At mealtime, a pet usually lowers its head to eat food from a bowl.\",\n    \"id\": \"dup-08d0a25127027786d56d4b31\"\n  },\n  {\n    \"a\": \"It releases water vapor through tiny leaf openings, helping draw moisture upward from its roots.\",\n    \"b\": \"After injury, it can seal damaged areas with new tissue around the wound.\",\n    \"id\": \"dup-095f07439f133515a9788fa3\"\n  },\n  {\n    \"a\": \"A leashed pet often matches its handler's pace on walks, adjusting speed when the person stops or turns.\",\n    \"b\": \"During walks, this domesticated mammal often pauses to investigate unfamiliar scents before continuing along its handler’s route.\",\n    \"id\": \"dup-095f9fad746788b48df9f906\"\n  },\n  {\n    \"a\": \"In autumn, many leafy varieties withdraw nutrients before their foliage changes color and falls.\",\n    \"b\": \"When daylight shortens, some varieties shed leaves and remain dormant through cold months.\",\n    \"id\": \"dup-09def24bb325783bbba1fcd4\"\n  },\n  {\n    \"a\": \"During play, young domesticated mammals often chase rolling toys and carry them back toward nearby people.\",\n    \"b\": \"On farms, some move livestock by circling the herd and responding to whistles or gestures.\",\n    \"id\": \"dup-09f2692754b5bd301a2ca431\"\n  },\n  {\n    \"a\": \"At the front door, the collared household animal barks at visitors and wags its tail beside its owner's shoes.\",\n    \"b\": \"In a city park, a leashed, tail-wagging animal greets familiar neighbors after sniffing along the path.\",\n    \"id\": \"dup-0adb5528229390db03bf18c5\"\n  },\n  {\n    \"a\": \"Many household pets scratch at bedding before settling down for a comfortable rest.\",\n    \"b\": \"In an apartment, a small furry companion curls on a cushion, its collar jingling when it turns.\",\n    \"id\": \"dup-0be71ecbc167444e62372058\"\n  }\n]\n",
+        "max_output_tokens": 4000,
+        "model": "gpt-6-luna",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "bound": {
+        "input": 3709,
+        "output": 4000
+      },
+      "id": "effort-09",
+      "kind": "duplicate",
+      "source_id": "pt-explore-c02-01-20-r0-dup-0001",
+      "source_input_sha": "1019ff25b7bfd96625f455e0077811b902d9f0aaf8fbf0712aa7f30b1b9b6482"
+    }
+  ],
+  "source": "ad0af5370120cbc8b61e0f9171b658514a016917"
+}

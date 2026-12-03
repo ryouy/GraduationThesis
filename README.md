@@ -203,31 +203,29 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 </details>
 
 <details>
-<summary>技術テスト（最新：phase1-tech-003）</summary>
+<summary>技術テスト（最新：effort-tech-001-medium）</summary>
 
-**技術テスト：phase1-tech-003**　｜　**完了工程：1 / 20**
+**技術テスト：effort-tech-001-medium**　｜　**完了工程：0 / 20**
 
-最終保存：2026-12-03T07:16:10.563488+00:00　｜　[manifest](main_experiment/runs/phase1-tech-003/manifest.json)
+最終保存：2026-12-03T08:10:03.729398+00:00　｜　[manifest](main_experiment/runs/effort-tech-001-medium/manifest.json)
 
-![フェーズ別の完了工程数](main_experiment/runs/phase1-tech-003/phase_progress.svg)
+![フェーズ別の完了工程数](main_experiment/runs/effort-tech-001-medium/phase_progress.svg)
 
 | フェーズ | 完了工程 | 状態 |
 |---|---:|---|
-| 1. 候補・説明文の準備 | 1 / 2 | 実行中 |
+| 1. 候補・説明文の準備 | 0 / 2 | 未開始 |
 | 2. Probe学習・概念採択・Cue準備 | 0 / 5 | 未開始 |
 | 3. 本実験 | 0 / 3 | 未開始 |
 | 4. 評価・統計・可視化 | 0 / 10 | 未開始 |
 
 <details>
-<summary>Phase 1：候補・説明文の準備（1 / 2）</summary>
+<summary>Phase 1：候補・説明文の準備（0 / 2）</summary>
 
 | 工程 | 環境 | 保存済み / 対象数 | 状態 |
 |---|---|---:|---|
-| 01 X/Y候補・距離・順位 | CPU/API | 2 / 2 X候補 | 完了 |
-| 02 Probe説明文生成・監査 | CPU/API | 0 / 未確定 説明文 | 実行中 |
+| 01 X/Y候補・距離・順位 | CPU/API | 0 / 200 X候補（計画値） | 未開始 |
+| 02 Probe説明文生成・監査 | CPU/API | 0 / 未確定 説明文 | 未開始 |
 
-- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}, "陸上哺乳類": {"x&#95;generated": 1, "x&#95;ranked": 1, "y&#95;ranked": 20}}, "x&#95;generated": 2, "x&#95;ranked": 2, "y&#95;eligible": 16, "y&#95;ranked": 40} ／ 再開位置 all ranked ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
-- **Probe説明文生成・監査**：内訳 {"approved": 0, "audited": 192, "generated": 192, "human&#95;wait": 0, "mode": "explore", "pair&#95;counts": {"explore:c02-01-20": {"approved": 0, "audited": 192, "category": "陸上哺乳類", "generated": 192, "human&#95;wait": 0, "regenerated": 0, "rejected": 5, "status": "running"}}, "per&#95;category": {"陸上哺乳類": {"approved": 0, "audited": 192, "generated": 192, "human&#95;wait": 0, "regenerated": 0, "rejected": 5}}, "regenerated": 0, "rejected": 5} ／ 再開位置 human review / next tick / Phase 2 decision ／ エラー &#91;&#93; ／ メモ 全保存済みペアの説明文進捗。正式採択ではない。
 
 [工程予定・Colab](main_experiment/notebooks/phase_01_preparation/README.md)
 
@@ -306,53 +304,13 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 457 / 500 |
-| API使用トークン | 89629 |
-| API費用 USD | 0.033910899999999994 |
+| GitHub API残り枠（保存前の記録） | 500 / 500 |
+| API使用トークン | — |
+| API費用 USD | — |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 2105942 |
+| 保存容量（bytes） | 30061 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
-
-</details>
-
-<details>
-<summary>OpenAI API・Batch処理状況（53ジョブ）</summary>
-
-| API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
-|---|---:|---:|---:|---:|
-| standard | 27,259 | 62,370 | 0.033911 | 0.000000 |
-| batch | 0 | 0 | 0.000000 | 0.061820 |
-
-**Batch：実行・送信確認中 8 ／ 待機 3 ／ 回収待ち 0 ／ 回収済み 0**
-
-
-run予算：1.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
-
-| 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |
-|---|---|---|---:|---|---|
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0008 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160385c88190934372bd50719938 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0007 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160290f08190b8f1345e65352067 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0006 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b111601718c81909221f6a3a174c857 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0005 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b11160063dc8190ab72687cd9ed3a97 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0004 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115ff2ddc8190862a0d86bb4fadca |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0003 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fe2994819087d628f9b4216157 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0002 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fcf30481909b207b9dd20746be |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0001 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1115fb15a081908e35180ab22130e6 |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0011 | batch | prepared | 2 | 0 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0010 | batch | prepared | 5 | 0 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / p1-288065b087dad927ced3-0009 | batch | prepared | 5 | 0 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-00b3d095694d28679e800691 | standard | collected | 1 | 1 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-1cdbe363c787b9f430a7885b | standard | collected | 1 | 1 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-3ad97eacc678d2ad08fd5974 | standard | collected | 1 | 1 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-cd8b309c2e1d9c111c78ee11 | standard | collected | 1 | 1 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-44bc48e2b1ee073c799fb5ed | standard | collected | 1 | 1 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-33263e3caffaede2b8cef4c7 | standard | collected | 1 | 1 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-777d51d11e59c61efa8198b2 | standard | collected | 1 | 1 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-ef3b2d629daeb74ea035d213 | standard | collected | 1 | 1 / 0 / 0 | — |
-| 02&#95;probe&#95;text&#95;generation / std-24d62ab4792179d3ff5c077c | standard | collected | 1 | 1 / 0 / 0 | — |
-
-直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
 </details>
 
@@ -363,6 +321,7 @@ run予算：1.0 USD。費用はトークン単価からの推定（未確定分�
 
 | Run | 種別 | 最終保存 |
 |---|---|---|
+| [effort-tech-001-medium](main_experiment/runs/effort-tech-001-medium/progress.md) | 技術テスト | 2026-12-03T08:10:03.729398+00:00 |
 | [phase1-tech-003](main_experiment/runs/phase1-tech-003/progress.md) | 技術テスト | 2026-12-03T07:16:10.563488+00:00 |
 | [phase1-tech-002](main_experiment/runs/phase1-tech-002/progress.md) | 技術テスト | 2026-12-03T06:22:19.006273+00:00 |
 | [phase1-tech-001](main_experiment/runs/phase1-tech-001/progress.md) | 技術テスト | 2026-12-03T05:45:59.444464+00:00 |
