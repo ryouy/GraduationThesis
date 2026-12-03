@@ -49,6 +49,7 @@ class Phase1:
         self.staged={}
         self.blocked=[]
         self.index={}
+        self.cache_dir=None
 
     def start(self):
         self.wanted={}
@@ -101,7 +102,13 @@ class Phase1:
             if len(matches)!=1:
                 raise RuntimeError("成果物のパスが一意でない: "+cid+"/"+name)
             a=matches[0]
-            raw=self.cp.storage.read_bytes(a["path"],ref=self.cp.head)
+            cached=self.cache_dir/a["sha256"] if self.cache_dir is not None else None
+            raw=cached.read_bytes() if cached is not None and cached.exists() else None
+            if raw is None or sha256(raw)!=a["sha256"]:
+                raw=self.cp.storage.read_bytes(a["path"],ref=self.cp.head)
+                if cached is not None and sha256(raw)==a["sha256"]:
+                    tmp=cached.with_suffix(".tmp")
+                    tmp.write_bytes(raw);tmp.replace(cached)
             if len(raw)!=a["bytes"] or sha256(raw)!=a["sha256"]:
                 raise RuntimeError("成果物SHA不一致: "+cid)
             self.cache[key]=json.loads(raw)
@@ -132,7 +139,11 @@ class Phase1:
             chunks[-1]["progress"]=progress
         self.cp.save_batch(chunks)
         for cid,c in self.staged.items():
-            self.cache[(cid,"data.json")]=json.loads(c["artifacts"]["data.json"])
+            raw=c["artifacts"]["data.json"]
+            self.cache[(cid,"data.json")]=json.loads(raw)
+            if self.cache_dir is not None:
+                dest=self.cache_dir/sha256(raw)
+                tmp=dest.with_suffix(".tmp");tmp.write_bytes(raw);tmp.replace(dest)
         self.staged={}
 
     def dispatch(self):
@@ -191,6 +202,8 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     scheduler=BatchScheduler(api,queued_input_token_limit=queue_limit,max_active_batches=max_active_batches,
                              external_queued_tokens=external_tokens)
     p=Phase1(cp,api,scheduler,step,mode)
+    p.cache_dir=root/"cache"/safe_id(run_id)
+    p.cache_dir.mkdir(parents=True,exist_ok=True)
     frozen={"scope":scope,"model_size":model_size,"models":config("models"),"code_commit":code_commit,
             "api_budget_usd":api_budget,"queue_limit":queue_limit,"config_sha256":config_digest()}
     if existing:

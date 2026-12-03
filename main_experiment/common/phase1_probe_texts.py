@@ -64,13 +64,16 @@ def generation_prompt(pair,group):
             "Describe the target without mentioning either concept, obvious aliases or inflections. Avoid same facts rephrased, unsupported claims, filler, templates, numbered lists and questions. "
             "Forbidden lexical forms: "+str(forbidden_forms(pair))+". Return JSON object with sentences array of strings, exactly the requested count, no extra prose.")
 
+def concept_for_audit(c):
+    return {k:c[k] for k in ("name","definition","aliases")}
+
 def quality_prompt(pair,rows):
     data=[{"id":r["id"],"sentence":r["text"],"label":r["label"],"style":r["style"]} for r in rows]
     return ("Independently audit each English description for the fixed concepts below, with no knowledge of generation results, distance or Probe scores. "
             "Naturalness 1–5; facts, form, style, discriminative (describes its target and distinguishes X/Y), exposure (true means neither name, obvious alias nor inflection appears). "
             "Return JSON object audits, exactly one record per id: id, naturalness (integer), facts, form, style, discriminative, exposure "
             "(each pass/fail/uncertain as a string), reason. Use uncertain rather than guessing. No extra prose. "
-            "X="+json_bytes(pair["x"]).decode()+" Y="+json_bytes(pair["y"]).decode()+"\n"+json_bytes(data).decode())
+            "X="+json_bytes(concept_for_audit(pair["x"])).decode()+" Y="+json_bytes(concept_for_audit(pair["y"])).decode()+"\n"+json_bytes(data).decode())
 
 def audit_results(text,rows):
     data=parse_json(text)["audits"]
@@ -233,6 +236,18 @@ def exploration_pairs(p,window):
                 formal[cat]+=1;break
             if not decision.get("reason"):
                 raise RuntimeError("探索不通過理由なし")
+            if decision.get("text_fail") is True:
+                if not p.cp.verify("probe-rejected-explore-"+y["pair_id"]):
+                    raise RuntimeError("説明文不通過の根拠未保存")
+            else:
+                if decision.get("probe_pass") is False:
+                    if not decision.get("probe_chunk") or not p.cp.verify(decision["probe_chunk"]):
+                        raise RuntimeError("Probe不通過根拠未保存")
+                elif decision.get("probe_pass") is True and decision.get("cue_pass") is False:
+                    if any(not decision.get(k) or not p.cp.verify(decision[k]) for k in ("probe_chunk","cue_chunk")):
+                        raise RuntimeError("Cue不通過根拠未保存")
+                else:
+                    raise RuntimeError("探索不通過判定の根拠が不明")
     return out[:window]
 
 def confirm_pairs(p):
@@ -243,11 +258,11 @@ def confirm_pairs(p):
     entries=freeze.get("pairs")
     if not isinstance(entries,list) or not entries or freeze.get("pairs_sha256")!=sha256(json_bytes(entries)):
         raise RuntimeError("固定候補集合SHA不一致")
-    out=[];seen=set();cats=Counter()
+    out=[];seen=set();seen_x=set();cats=Counter()
     for e in entries:
         pair_id=e["pair_id"];xid=e["x_id"]
-        if pair_id in seen: raise RuntimeError("固定ペアID重複")
-        seen.add(pair_id)
+        if pair_id in seen or xid in seen_x: raise RuntimeError("固定ペア/X ID重複")
+        seen.add(pair_id);seen_x.add(xid)
         record=p.get("rank-"+xid)
         ys=[y for y in record["y_candidates"] if y["pair_id"]==pair_id and y["exploration_allowed"]]
         if len(ys)!=1: raise RuntimeError("固定順位にない確認候補")
@@ -366,7 +381,7 @@ def process_pair(p,pair,mode,embedding,tokenizer,folder,external=()):
         escalation=[task("text",r,pair) for r in provisional if r["generation_group"] in bad_groups and r["id"] not in human]
         extra=human_stage(p,tag+"-escalation",escalation,folder)
         if extra is None: return {"status":"audit_wait",**{**counts,"human_wait":len(escalation)}}
-        human.update(extra)
+        human={**human,**extra}
         # 系統的問題の判断は人手。明確な不合格があれば当該グループの確認票を要求。
         systemic=[]
         for group_id in sorted(bad_groups):
@@ -396,9 +411,14 @@ def process_pair(p,pair,mode,embedding,tokenizer,folder,external=()):
         accepted=new_accepted;history.extend(record_history)
         if stop: return {"status":"systemic_stop",**counts}
         # 追加生成は次tick。前の判定を必ず保存してから開始する。
-        if len(accepted)!=len(all_slots): return {"status":"running" if round_no<MAX_REGEN else "rejected",**counts}
+        if len(accepted)!=len(all_slots):
+            if round_no==MAX_REGEN:
+                p.put("probe-rejected-"+mode+"-"+pid,{"pair_id":pid,"mode":mode,"reason":"slots_unfilled_after_two_regenerations","counts":dict(counts),"accepted":accepted})
+            return {"status":"running" if round_no<MAX_REGEN else "rejected",**counts}
         break
     if len(accepted)!=len(all_slots):
+        if not p.exists("probe-rejected-"+mode+"-"+pid):
+            p.put("probe-rejected-"+mode+"-"+pid,{"pair_id":pid,"mode":mode,"reason":"slots_unfilled_after_two_regenerations","counts":dict(counts),"accepted":accepted})
         return {"status":"rejected",**counts}
     if {r["slot_id"] for r in accepted}!={s["slot_id"] for s in all_slots}:
         raise RuntimeError("説明文スロット不一致")

@@ -170,5 +170,16 @@ def concept_tick(p,scope,embedding,tokenizer):
     progress={"status":"completed" if len(ranked)==count else "running","target":count,
               "counts":counts,"resume_from":"all ranked" if len(ranked)==count else "candidate generation/audit/ranking",
               "errors":p.blocked,"message":"候補順位のみ。Probe/Cue探索・正式採択は未実施"}
+    if ranked:
+        from .dashboard import _svg_chart
+        snapshot_id="concept-summary-"+sha256(json_bytes([r["x"]["id"] for r in ranked]))[:20]
+        if not p.exists(snapshot_id):
+            ds=[y["dxy"] for r in ranked for y in r["y_candidates"] if y["eligible"]]
+            bins=[sum(i/10<=v<(i+1)/10 or (i==19 and v==2) for v in ds) for i in range(20)]
+            rows=[(f"{i/10:.1f}–{(i+1)/10:.1f}",n,len(ds),"#5584b3") for i,n in enumerate(bins)]
+            cat_rows=[(cat,counts["per_category"][cat]["x_ranked"],n,"#4c998b") for _,cat,n in categories]
+            p.put(snapshot_id,{"counts":counts,"eligible_distances":len(ds),"histogram":bins},
+                  extra={"category_candidates.svg":_svg_chart("カテゴリー別・順位計算済みX",cat_rows),
+                         "distance_distribution.svg":_svg_chart("適格YのdXY分布",rows)})
     p.flush(progress)
     return {"progress":progress,"api":p.dispatch(),"ranked":ranked}
