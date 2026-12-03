@@ -154,38 +154,47 @@ class Phase1:
             return {"blocked":list(self.blocked),"queue":self.scheduler.snapshot()}
         if self.scheduler.snapshot()["ambiguous_ids"]:
             return {"blocked":["API結果不明。管理画面との照合が必要"]}
-        if reqs:
-            if self.mode=="batch":
-                # 同一入力集合から安定したprefix。部分prepare後の残件は別prefix。
-                # 既存待機分も含め最大10程度のshardを準備し、空き枠に補充。
-                state=self.scheduler.snapshot()
-                allowance=max(0,self.scheduler.max_active-state["queued"])
-                if allowance:
-                    chosen=[]; tokens=0
-                    budget=allowance*self.scheduler.shard_target
-                    for r in reqs:
-                        if chosen and tokens+r["input_upper"]>budget:
-                            break
-                        chosen.append(r);tokens+=r["input_upper"]
-                    digest=sha256(json_bytes([r["custom_id"] for r in chosen]))[:20]
-                    self.scheduler.enqueue("p1-"+digest,self.step,chosen)
-            else:
-                for r in reqs[:10]:
-                    try:
-                        self.cp.storage.limiter.require_capacity(60)
-                        self.api.standard_limiter.require_capacity(r["input_upper"]+r["max_output_tokens"])
-                        jid="std-"+sha256(r["custom_id"].encode())[:24]
-                        self.api.prepare(jid,self.step,[r],mode="standard")
-                        self.api.submit(jid)
-                    except (RateLimitError,StandardLimitError):
-                        break
         if self.mode=="standard":
-            for jid,j in list(self.api.jobs.items()):
-                if j["step_id"]==self.step and j["mode"]=="standard" and j["status"]=="prepared":
-                    try:
-                        self.api.submit(jid)
-                    except (RateLimitError,StandardLimitError):
+            # まず既存preparedを処理。日次枠/分枠を超えて送信しない。
+            actions={"standard_completed":[],"standard_wait_seconds":0}
+            prepared=[(jid,j) for jid,j in self.api.jobs.items()
+                      if j["step_id"]==self.step and j["mode"]=="standard" and j["status"]=="prepared"]
+            items=[(jid,sum(v["input"]+v["output"] for v in j["bounds"].values()),None)
+                   for jid,j in prepared]
+            items.extend(("std-"+sha256(r["custom_id"].encode())[:24],
+                          r["input_upper"]+r["max_output_tokens"],r) for r in reqs)
+            for jid,tokens,r in items[:10]:
+                delay=max(self.cp.storage.limiter.wait_seconds(60),self.api.standard_limiter.wait_seconds(tokens))
+                if delay:
+                    actions["standard_wait_seconds"]=delay
+                    break
+                try:
+                    self.cp.storage.limiter.require_capacity(60)
+                    self.api.standard_limiter.require_capacity(tokens)
+                    if r is not None:
+                        self.api.prepare(jid,self.step,[r],mode="standard")
+                    job=self.api.submit(jid)
+                except (RateLimitError,StandardLimitError):
+                    actions["standard_wait_seconds"]=max(1,self.cp.storage.limiter.wait_seconds(60),
+                                                           self.api.standard_limiter.wait_seconds(tokens))
+                    break
+                if job["status"]!=COLLECTED or not job.get("successful_ids"):
+                    self.blocked.append("通常APIの明示的失敗または未確定: "+jid)
+                    break
+                actions["standard_completed"].append(jid)
+            return {**self.scheduler.tick(submit=False),**actions}
+        if reqs:
+            state=self.scheduler.snapshot()
+            allowance=max(0,self.scheduler.max_active-state["queued"])
+            if allowance:
+                chosen=[];tokens=0
+                budget=allowance*self.scheduler.shard_target
+                for r in reqs:
+                    if chosen and tokens+r["input_upper"]>budget:
                         break
+                    chosen.append(r);tokens+=r["input_upper"]
+                digest=sha256(json_bytes([r["custom_id"] for r in chosen]))[:20]
+                self.scheduler.enqueue("p1-"+digest,self.step,chosen)
         return self.scheduler.tick(submit=True)
 
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
@@ -220,7 +229,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     p.cache_dir=root/"cache"/safe_id(run_id)
     p.cache_dir.mkdir(parents=True,exist_ok=True)
     frozen={"scope":scope,"model_size":model_size,"models":config("models"),"code_commit":code_commit,
-            "api_budget_usd":api_budget,"queue_limit":queue_limit,"config_sha256":config_digest()}
+            "api_budget_usd":api_budget,"queue_limit":queue_limit,"config_sha256":config_digest(),"api_mode":mode}
     if existing:
         if p.get("phase1-run-settings")!=frozen:
             raise RuntimeError("run設定の変更は禁止")

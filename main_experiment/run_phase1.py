@@ -16,7 +16,7 @@ def parser():
     p.add_argument("--run-id",default="phase1-tech-002")
     p.add_argument("--paid",action="store_true",help="明示的なAPI使用許可")
     p.add_argument("--budget",type=float,default=None)
-    p.add_argument("--mode",choices=["batch","standard"],default="batch")
+    p.add_argument("--mode",choices=["batch","standard"],default=None,help="既定は技術試験standard、本番batch")
     p.add_argument("--main",action="store_true")
     p.add_argument("--reviewed",action="store_true",help="技術試験のレビューと全候補準備を許可")
     p.add_argument("--max-items",type=int,default=2)
@@ -32,6 +32,7 @@ def parser():
 
 def main(argv=None):
     a=parser().parse_args(argv)
+    a.mode=a.mode or ("batch" if a.main else "standard")
     scope={"categories":[list(v) for v in scope_plan(a.max_items,100)],"target_concepts":100}
     repo=ROOT.parent
     sha=subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()

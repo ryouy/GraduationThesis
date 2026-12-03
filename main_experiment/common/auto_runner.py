@@ -55,7 +55,16 @@ def run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit
             if not automatic or (max_cycles is not None and cycles>=max_cycles):
                 return last
             # schedulerによる枠不足は次巡回で再確認。予備枠は温存。
-            delay=max(interval,phase.cp.storage.limiter.wait_seconds(60))
+            if getattr(phase,"mode","batch")=="standard":
+                api=last.get("api",{})
+                # 通常APIは結果回収済みなら次の依存処理へ直ちに進む。
+                if api.get("standard_completed"):
+                    continue
+                delay=max(1,api.get("standard_wait_seconds",0),phase.cp.storage.limiter.wait_seconds(60))
+                if not api.get("standard_wait_seconds") and delay==1:
+                    delay=5
+            else:
+                delay=max(interval,phase.cp.storage.limiter.wait_seconds(60))
             emit(f"次回確認: {format_jst(time.time()+delay)}")
             sleep(delay)
         except RateLimitError as exc:

@@ -101,3 +101,22 @@ class AutoTests(unittest.TestCase):
         s=prepare_github_session(path,clock=lambda:self.now,ask=lambda _:"n",wait=True,sleep=sleep)
         self.assertEqual(delays,[3601])
         self.assertEqual(s["used_last_hour"],0)
+
+    def test_standard_continues_without_batch_sleep(self):
+        p=self.fake_phase();p.mode="standard"
+        calls=[];sleeps=[]
+        def tick():
+            calls.append(1)
+            return {"progress":{"status":"completed" if len(calls)==3 else "running","counts":{}},
+                    "api":{"standard_completed":["a"],"standard_wait_seconds":0}}
+        run_automatic(p,tick,sleep=sleeps.append,emit=lambda _:None)
+        self.assertEqual(len(calls),3)
+        self.assertEqual(sleeps,[])
+    def test_standard_waits_only_for_required_capacity(self):
+        p=self.fake_phase();p.mode="standard";calls=[];sleeps=[]
+        def tick():
+            calls.append(1)
+            return {"progress":{"status":"completed" if len(calls)==2 else "running","counts":{}},
+                    "api":{"standard_completed":[],"standard_wait_seconds":45}}
+        run_automatic(p,tick,sleep=sleeps.append,emit=lambda _:None)
+        self.assertEqual(sleeps,[45])

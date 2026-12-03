@@ -26,7 +26,7 @@ GITHUB_RESULTS_TOKEN=自分のトークン
 jupyter lab
 ```
 
-main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb を開く。既定は無料確認。DRY_RUN=False にすると2概念の技術試験（既定1 USD）を許可する。8のセルは自動巡回し、完了または監査待ちで停止する。PCをスリープさせない。02は同じrun ID・固定SHA・予算で開始。
+main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb を開く。既定は無料確認。DRY_RUN=False にすると2概念の技術試験（通常API、既定1 USD）を許可する。通常APIの外部利用が過去24時間なく他writerが停止済みの場合のみ確認に y と答える。8のセルは自動巡回し、完了または監査待ちで停止する。PCをスリープさせない。02は同じrun ID・固定SHA・予算で開始。
 
 ## CLI（長時間実行）
 
@@ -37,12 +37,12 @@ Notebook設定のCODE_COMMITへ別のcloneを固定して使用する。既存ru
 git checkout --detach <固定SHA>
 python -m main_experiment.run_phase1 --step 01
 # 有料試験（明示許可）
-python -m main_experiment.run_phase1 --step 01 --paid --budget 1
+python -m main_experiment.run_phase1 --step 01 --paid --budget 1 --exclusive-standard
 # 01完了後
-python -m main_experiment.run_phase1 --step 02 --paid --budget 1
+python -m main_experiment.run_phase1 --step 02 --paid --budget 1 --exclusive-standard
 ```
 
-既定run phase1-tech-002。--onceで一巡、--mode standard --exclusive-standardで少量通常API。--main --reviewed --max-items 200 --run-id 別ID --paid --budget 明示額 は技術試験確認後のみ。研究本番v1.0の開始許可とは別。予算はrun全体、途中変更禁止。Phase 2の探索判定・最終独立評価の凍結を迂回しない。
+既定run phase1-tech-002。技術試験の既定はstandard（--exclusive-standard必須）、本番準備はbatch。--onceで一巡。明示切替は --mode batch / standard。同一runでは方式を固定する。02は50件/日の枠を超えうるため、自動待機または別途Batch技術試験を検討する。--main --reviewed --max-items 200 --run-id 別ID --paid --budget 明示額 は技術試験確認後のみ。研究本番v1.0の開始許可とは別。予算はrun全体、途中変更禁止。Phase 2の探索判定・最終独立評価の凍結を迂回しない。
 
 ## 安全停止と引き継ぎ
 

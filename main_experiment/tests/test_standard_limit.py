@@ -23,3 +23,16 @@ class StandardLimitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             lim=StandardLimiter(Path(d)/"daily.json",clock=lambda:100000.)
             with self.assertRaises(StandardLimitError): lim.acquire(100)
+
+    def test_wait_seconds_for_tokens_and_daily_limit(self):
+        with tempfile.TemporaryDirectory() as d:
+            now=[100000.]
+            lim=StandardLimiter(Path(d)/"daily.json",confirmed_idle=True,clock=lambda:now[0])
+            lim.acquire(60000)
+            self.assertEqual(lim.wait_seconds(1),60)
+            now[0]+=61
+            self.assertEqual(lim.wait_seconds(1),0)
+            for i in range(49):
+                lim.acquire(100)
+                now[0]+=61
+            self.assertGreater(lim.wait_seconds(1),80000)

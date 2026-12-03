@@ -44,6 +44,27 @@ class StandardLimiter:
                     "rpm_remaining":max(0,self.rpm-m),"rpd_remaining":max(0,self.rpd-d),
                     "tpm_remaining":max(0,self.tpm-t),"blocked_until":self.block_until}
 
+    def wait_seconds(self,tokens):
+        with self.lock:
+            if not isinstance(tokens,int) or tokens<=0 or tokens>self.tpm:
+                raise StandardLimitError("通常APIの単独token予約上限超過。Batchを使用")
+            self._counts()
+            now=self.clock()
+            events=sorted(self.events)
+            minute=[e for e in events if e[0]>now-60]
+            deadline=self.block_until
+            if len(events)>=self.rpd:
+                deadline=max(deadline,events[len(events)-self.rpd][0]+86400)
+            if len(minute)>=self.rpm:
+                deadline=max(deadline,minute[len(minute)-self.rpm][0]+60)
+            total=sum(e[1] for e in minute)
+            for t,n in minute:
+                if total+tokens<=self.tpm:
+                    break
+                total-=n
+                deadline=max(deadline,t+60)
+            return max(0,deadline-now)
+
     def require_capacity(self,tokens):
         with self.lock:
             m,d,t=self._counts()
