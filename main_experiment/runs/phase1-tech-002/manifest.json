@@ -1,6 +1,65 @@
 {
+  "api_budget_usd": 1.0,
+  "api_jobs": {
+    "std-6213c2ecc1e839e0da4a6f5d": {
+      "bounds": {
+        "xgen-c01": {
+          "input": 750,
+          "output": 9000
+        }
+      },
+      "endpoint": "/v1/responses",
+      "estimated_usd": 0.0,
+      "event": 1,
+      "input_path": "main_experiment/runs/phase1-tech-002/checkpoints/api-std-6213c2ecc1e839e0da4a6f5d-0001/input.jsonl",
+      "input_sha256": "5f9ca39f8ba6557946d499a6a4f5fffb9dd719c8b99bec95e55765ada1b72f1d",
+      "input_tokens": 0,
+      "job_id": "std-6213c2ecc1e839e0da4a6f5d",
+      "mode": "standard",
+      "model": "gpt-6-luna",
+      "output_tokens": 0,
+      "parent_job": null,
+      "prices": {
+        "input": 0.1,
+        "output": 0.5
+      },
+      "pricing_as_of": "2026-12-03",
+      "reasoning_effort": "medium",
+      "request_ids": [
+        "xgen-c01"
+      ],
+      "reserved_usd": 0.004575,
+      "retryable_ids": [],
+      "status": "prepared",
+      "step_id": "01_concept_candidates",
+      "successful_ids": [],
+      "unknown_ids": [],
+      "updated_at": "2026-12-03T06:12:33.039596+00:00"
+    }
+  },
   "categories": {},
   "chunks": {
+    "api-std-6213c2ecc1e839e0da4a6f5d-0001": {
+      "artifacts": [
+        {
+          "bytes": 669,
+          "git_blob_sha": "2d4d9be57c73b6a9919c4bf1eca872e3d75505ae",
+          "kind": "git",
+          "path": "main_experiment/runs/phase1-tech-002/checkpoints/api-std-6213c2ecc1e839e0da4a6f5d-0001/input.jsonl",
+          "sha256": "5f9ca39f8ba6557946d499a6a4f5fffb9dd719c8b99bec95e55765ada1b72f1d"
+        },
+        {
+          "bytes": 885,
+          "git_blob_sha": "5b7bc3c3d2a953f611bc0a334ca3eaa37a4f5731",
+          "kind": "git",
+          "path": "main_experiment/runs/phase1-tech-002/checkpoints/api-std-6213c2ecc1e839e0da4a6f5d-0001/job.json",
+          "sha256": "05aea5d815109f63f771d1690e5acd4c77e1c101aed4a7cb57f4dbda9d07c715"
+        }
+      ],
+      "saved_at": "2026-12-03T06:12:33.039732+00:00",
+      "step_id": "01_concept_candidates",
+      "units": 0
+    },
     "phase1-run-settings": {
       "artifacts": [
         {
@@ -27,15 +86,37 @@
   "config_sha256": "4d083102f2a23530a63d2a9007d8742da01c15004ca73ead3ad080fa4f3c554d",
   "created_at": "2026-12-03T06:12:22.182638+00:00",
   "metrics": {
+    "api_budget_usd": 1.0,
+    "api_reserved_usd": 0.004575,
+    "api_tokens": 0,
+    "api_usage_by_mode": {
+      "batch": {
+        "estimated_usd": 0.0,
+        "input_tokens": 0,
+        "jobs": 0,
+        "output_tokens": 0,
+        "requests": 0,
+        "reserved_usd": 0.0
+      },
+      "standard": {
+        "estimated_usd": 0.0,
+        "input_tokens": 0,
+        "jobs": 1,
+        "output_tokens": 0,
+        "requests": 1,
+        "reserved_usd": 0.004575
+      }
+    },
+    "api_usd": 0.0,
     "github_api": {
       "blocked_until_epoch": 0.0,
       "bootstrap_until_epoch": 0.0,
       "limit": 500,
       "normal_limit": 450,
-      "normal_remaining": 438,
-      "remaining": 488,
+      "normal_remaining": 429,
+      "remaining": 479,
       "server_blocked_until_epoch": 0.0,
-      "used_last_hour": 12
+      "used_last_hour": 21
     }
   },
   "mode": "test",
@@ -69,5 +150,5 @@
       "target": 2
     }
   },
-  "updated_at": "2026-12-03T06:12:28.230071+00:00"
+  "updated_at": "2026-12-03T06:12:33.039746+00:00"
 }
