@@ -81,6 +81,41 @@
       "unknown_ids": [],
       "updated_at": "2026-12-03T06:13:13.204039+00:00"
     },
+    "std-a87c6d5fd9bc66c1822d6c10": {
+      "bounds": {
+        "xaudit-c02": {
+          "input": 1259,
+          "output": 6000
+        }
+      },
+      "endpoint": "/v1/responses",
+      "estimated_usd": 0.0,
+      "event": 1,
+      "input_path": "main_experiment/runs/phase1-tech-002/checkpoints/api-std-a87c6d5fd9bc66c1822d6c10-0001/input.jsonl",
+      "input_sha256": "683f5f44c9a50af80ed245936902c1416ce5c1a7d2ba4ec148c83a59397867d8",
+      "input_tokens": 0,
+      "job_id": "std-a87c6d5fd9bc66c1822d6c10",
+      "mode": "standard",
+      "model": "gpt-6-luna",
+      "output_tokens": 0,
+      "parent_job": null,
+      "prices": {
+        "input": 0.1,
+        "output": 0.5
+      },
+      "pricing_as_of": "2026-12-03",
+      "reasoning_effort": "medium",
+      "request_ids": [
+        "xaudit-c02"
+      ],
+      "reserved_usd": 0.0031259,
+      "retryable_ids": [],
+      "status": "prepared",
+      "step_id": "01_concept_candidates",
+      "successful_ids": [],
+      "unknown_ids": [],
+      "updated_at": "2026-12-03T06:13:43.084471+00:00"
+    },
     "std-f39bf6465b03817b72b84415": {
       "bounds": {
         "xaudit-c01": {
@@ -264,6 +299,27 @@
       "step_id": "01_concept_candidates",
       "units": 0
     },
+    "api-std-a87c6d5fd9bc66c1822d6c10-0001": {
+      "artifacts": [
+        {
+          "bytes": 1237,
+          "git_blob_sha": "4e4aa560582e7e9d443c6ffe9ba9ef4b0895c1da",
+          "kind": "git",
+          "path": "main_experiment/runs/phase1-tech-002/checkpoints/api-std-a87c6d5fd9bc66c1822d6c10-0001/input.jsonl",
+          "sha256": "683f5f44c9a50af80ed245936902c1416ce5c1a7d2ba4ec148c83a59397867d8"
+        },
+        {
+          "bytes": 891,
+          "git_blob_sha": "f352bfcf04c6f7d67e525b48496bda3ba423c6e9",
+          "kind": "git",
+          "path": "main_experiment/runs/phase1-tech-002/checkpoints/api-std-a87c6d5fd9bc66c1822d6c10-0001/job.json",
+          "sha256": "7595822eef0c5d13676093845afb18c22120863ca0503ed448b14a8b74ed1b26"
+        }
+      ],
+      "saved_at": "2026-12-03T06:13:43.085508+00:00",
+      "step_id": "01_concept_candidates",
+      "units": 0
+    },
     "api-std-f39bf6465b03817b72b84415-0001": {
       "artifacts": [
         {
@@ -389,7 +445,7 @@
   "created_at": "2026-12-03T06:12:22.182638+00:00",
   "metrics": {
     "api_budget_usd": 1.0,
-    "api_reserved_usd": 0.0,
+    "api_reserved_usd": 0.0031259,
     "api_tokens": 1201,
     "api_usage_by_mode": {
       "batch": {
@@ -403,10 +459,10 @@
       "standard": {
         "estimated_usd": 0.0004205,
         "input_tokens": 450,
-        "jobs": 3,
+        "jobs": 4,
         "output_tokens": 751,
-        "requests": 3,
-        "reserved_usd": 0.0
+        "requests": 4,
+        "reserved_usd": 0.0031259
       }
     },
     "api_usd": 0.0004205,
@@ -415,10 +471,10 @@
       "bootstrap_until_epoch": 0.0,
       "limit": 500,
       "normal_limit": 450,
-      "normal_remaining": 343,
-      "remaining": 393,
+      "normal_remaining": 334,
+      "remaining": 384,
       "server_blocked_until_epoch": 0.0,
-      "used_last_hour": 107
+      "used_last_hour": 116
     }
   },
   "mode": "test",
@@ -452,5 +508,5 @@
       "target": 2
     }
   },
-  "updated_at": "2026-12-03T06:13:38.365478+00:00"
+  "updated_at": "2026-12-03T06:13:43.085545+00:00"
 }
