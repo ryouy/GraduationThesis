@@ -27,12 +27,13 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 **次に取り組む作業：Phase 1のColabノートブック作成。** 共通基盤を使用し、まず候補生成・順位付けとProbe説明文生成の2本を準備する。
 
 <details>
-<summary>完了した作業（4項目）</summary>
+<summary>完了した作業（5項目）</summary>
 
 - [x] 研究手法・運用方針の合意、統合プロトコルv0.99作成
 - [x] 共通基盤・設定・チェックポイント・API制限の初期実装
 - [x] README内の進捗管理機能の実装
 - [x] 通常API／Batch API併用方針・共通ジョブ管理の初期実装
+- [x] 複数Batch並列投入・待機token制御の共通基盤初期実装
 
 </details>
 
@@ -43,7 +44,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 - [ ] Phase 2：Probe学習・概念採択・Cue準備のColab 5本を作成
 - [ ] Phase 3・4：本実験・出力評価・統計分析のColab 13本を作成
 - [ ] 品質監査用データ・人手確認の仕組みを実装
-- [ ] 2概念で全工程を技術テスト（通常／Batch APIの実通信・復元・予算、GitHub API制限、Release保存/復元、中断再開、数値整合性、統計コードを含む）
+- [ ] 2概念で全工程を技術テスト（通常／Batch APIの実通信・複数同時投入・復元・予算、GitHub API制限、Release保存/復元、中断再開、数値整合性、統計コードを含む）
 - [ ] API費用・GPU時間・保存容量を測定し、実行上限・実装定数を確定
 
 </details>
@@ -284,6 +285,7 @@ GraduationThesis/
 │   │   ├── checkpoint.py      # 中断再開・manifest
 │   │   ├── api_client.py      # 旧通常API入口
 │   │   ├── batch_api_client.py # 通常／Batch統合管理・費用・復元
+│   │   ├── batch_scheduler.py # 複数Batchの並列投入・待機管理
 │   │   ├── model_loader.py    # モデルの固定revision
 │   │   ├── validation.py      # データ・日本語解説検査
 │   │   ├── logging_utils.py   # 構造化ログ

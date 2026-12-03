@@ -14,6 +14,7 @@
 | common/checkpoint.py | run identity・不変チャンク・復元・進捗 |
 | common/api_client.py | 旧通常API入口（互換用） |
 | common/batch_api_client.py | 通常/Batchの統合ジョブ管理、予算、復元、失敗分再処理 |
+| common/batch_scheduler.py | 複数Batch投入、待機token制御、依存チャンク検証、回収優先 |
 | common/model_loader.py | 固定revision、実際の層数・次元、GPU |
 | common/validation.py | ID・設定ハッシュ・日本語Markdown・本番ゲート |
 | common/logging_utils.py | 秘密を含まない構造化ログ |
@@ -41,6 +42,10 @@ manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）�
 ## 通常API・Batch API
 
 [併用運用・復元手順](../docs/main_experiment_batch_api_policy_20261203.md) を参照。`config/api.json`で各工程の既定方式を管理し、Colabの`API_MODE`で切り替える。`ManagedAPI.prepare` → `submit` → `poll` → `collect`（通常は`submit`まで）を用いる。状態と費用はmanifest・READMEへ保存。API呼出しの成功は研究工程の完了とは別であり、結果の品質検査後に研究用チャンクへ保存する。少量の技術試験では明示的な小額予算と通常APIを使用する。
+
+## Batch並列処理
+
+`BatchScheduler` にOpenAIの管理画面で確認したqueued input token上限を明示し、独立リクエスト群を `enqueue`、`tick` で回収・確認・複数投入する。既定最大10 Batch、確認した上限の80%から外部待機tokenを差し引く。`tick` は待たずに戻り、Colab再開時にもmanifestから既存Batchを復元する。依存チャンクを指定し品質検査・正式候補固定などの順序を守る。GitHub保存は単一writer・毎時500回制限を維持。通常APIスレッド並列化・GPU/CPUの自動工程スケジューリングは未実装。詳細は[併用方針](../docs/main_experiment_batch_api_policy_20261203.md#並列batch投入2026-12-03追記)。
 
 ## テスト
 

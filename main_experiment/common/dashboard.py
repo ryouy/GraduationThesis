@@ -185,6 +185,12 @@ def render_run(run=None, *, prefix="", test=False, chart_base=CHART_DIR):
         for mode in ("standard","batch"):
             v=usage.get(mode,{})
             lines.append(f"| {mode} | {num(v.get('input_tokens'))} | {num(v.get('output_tokens'))} | {v.get('estimated_usd',0):.6f} | {v.get('reserved_usd',0):.6f} |")
+        batch_jobs=[j for j in jobs if j["mode"]=="batch"]
+        active=sum(j["status"] in {"validating","in_progress","finalizing","cancelling","creating"} for j in batch_jobs)
+        queued=sum(j["status"] in {"prepared","uploaded"} for j in batch_jobs)
+        collected=sum(j["status"]=="collected" for j in batch_jobs)
+        terminal=sum(j["status"] in {"completed","failed","expired","cancelled"} for j in batch_jobs)
+        lines+=["",f"**Batch：実行・送信確認中 {active} ／ 待機 {queued} ／ 回収待ち {terminal} ／ 回収済み {collected}**",""]
         lines+=["",f"run予算：{text(m.get('api_budget_usd'))} USD。費用はトークン単価からの推定（未確定分を別表示）。","",
                 "| 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |","|---|---|---|---:|---|---|"]
         # READMEの肥大化を防ぐ。全件はmanifestで確認可能。

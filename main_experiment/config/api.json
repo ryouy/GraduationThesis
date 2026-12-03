@@ -20,7 +20,15 @@
     "max_requests": 500,
     "max_input_bytes": 8000000,
     "poll_interval_seconds": 300,
-    "max_attempts_per_request": 6
+    "max_attempts_per_request": 6,
+    "parallel": {
+      "max_active_batches": 10,
+      "queued_input_token_limit": null,
+      "headroom_fraction": 0.8,
+      "min_normal_github_requests_for_submit": 60,
+      "min_normal_github_requests_for_poll": 15,
+      "min_reserved_github_requests_for_collect": 15
+    }
   },
   "default_modes": {
     "01_concept_candidates": "standard",
