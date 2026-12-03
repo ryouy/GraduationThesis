@@ -2,6 +2,8 @@
 
 [統合プロトコル v0.99](../docs/main_experiment_protocol_v0_99.md) ｜ [本実験の進捗](../README.md#本実験の進捗) ｜ [リポジトリTOP](../README.md)
 
+**2026-12-03：50 Xを新しい本実験目標とする。** [規模変更方針](../docs/main_experiment_scope_revision_20261203.md) と [最新の変更・高速化一覧](../README.md#2026-12-03本実験の変更方針高速化) を参照。現行config・固定runは旧v0.99のまま保存し、次期runで32/16/32文等を一括移行する。Cue初期140は暫定維持。
+
 **Phase 1技術試験・Phase 2実装段階。** 01/02の通常API・Batch移行を実行確認済み。03/04の探索部分を実装。GPU・Release実機確認、正式採択・本実験は未実施。設定の未確定箇所（費用、追加モデルrevision、実装定数など）は埋めずに残しています。v1.0凍結前の本実験開始は禁止です。
 
 ## 構成
@@ -68,3 +70,15 @@ manifestの chunks（保存済みID、step_id、units、成果物SHA/参照）�
 ## Batch容量の改善試験
 
 [実測・読取専用診断・公式token計数の少数試験](BATCH_CAPACITY.md)。現行runの条件や固定コードは変更しない。
+
+## 12/3の高速化・規模縮小検証
+
+| 検証 | 資料・実行入口 |
+|---|---|
+| Probe文数32/16/32 | [再分析結果](../experiments/2026-12/1203_probe_size_reanalysis/README.md) |
+| Cue 80/100/120/140 | [再分析結果](../experiments/2026-12/1203_cue_size_reanalysis/README.md) |
+| Batch容量・公式token計数 | [BATCH_CAPACITY.md](BATCH_CAPACITY.md) |
+| 意味的重複監査の共通化 | [DUPLICATE_EFFICIENCY.md](DUPLICATE_EFFICIENCY.md) |
+| medium / low | [EFFORT_TRIAL.md](EFFORT_TRIAL.md) ・ [VS Code Notebook](../experiments/2026-12/1203_reasoning_effort_comparison/reasoning_effort_comparison.ipynb) |
+
+現行技術試験とは独立して検証する。通常API・Batchの上限は維持し、品質確認を経ず本番適用しない。

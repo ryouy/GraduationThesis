@@ -14,9 +14,64 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 > **2026-12-03 目標更新：** 本実験は50の異なる対象X（10カテゴリー×各5を基本）を目標とする。[規模変更方針・検証](docs/main_experiment_scope_revision_20261203.md)を優先する。旧v0.99と稼働中runは保存し、下部の自動進捗表示は版移行まで旧100 X設定。正式採択・v1.0凍結は未完了。
 
+## 2026-12-03｜本実験の変更方針・高速化
+
+**50概念を新しい採択目標とし、研究条件・品質基準を維持したまま、準備用データとAPI処理を効率化する。** 以下は次期本実験の方針。現行の固定SHA・技術試験は変更せず、v1.0凍結前に設定・コードを整合させる。
+
+### 研究設計と処理規模
+
+| 項目 | 旧v0.99 | 12/3の方針 | 状態 |
+|---|---:|---:|---|
+| 対象X | 100 | **50（10カテゴリー×各5）** | 採用 |
+| 初期X候補 | 200 | 100＋予備候補 | 提案・未確定 |
+| Y候補・試行 | 20候補・最大5試行/X | 維持 | 採用済み |
+| Probe学習／探索／独立評価（各ラベル） | 64／32／32文 | **32／16／32文** | 採用方向・コード未移行 |
+| Cue初期候補／組 | 140 | **140を暫定維持** | 縮小再分析済み |
+| Cue追加生成 | 最大2回×40文 | 暫定維持 | 段階生成は未検証 |
+| 最終採択Cue／組 | 24 | 24 | 維持 |
+| 指示条件・回答反復 | Avoid X / Neutral X・5回 | 維持 | 維持 |
+| Probe説明文（基本数） | 25,600 | **8,000** | 68.8%削減 |
+| Cue初期候補（基本数） | 14,000 | **7,000** | 50%削減 |
+| 準備用の基本生成文合計 | 39,600 | **15,000** | **62.1%削減** |
+| 最終Cue／本実験入力／原回答 | 2,400／5,000／25,000 | **1,200／2,500／12,500** | 50%削減 |
+
+※50組が初回探索・独立確認を通過する場合の基本数。候補不採択、再生成、追加Cue、監査は別。50未達でも基準を緩和しない。X候補の予備枠・正式確認候補上限は凍結前に決定する。カテゴリー比較は小標本の探索的分析として扱う。
+
+### 文数縮小の検証結果
+
+| 検証 | 実測結果 | 判断 |
+|---|---|---|
+| [Probe文数の再分析](experiments/2026-12/1203_probe_size_reanalysis/README.md) | 5ペア：L24平均AUC 0.774→0.752、AUC基準判定一致84.5% | 32/16/32へ移行する方向。境界ペアの不採択増には注意 |
+| [Cue候補数の再分析](experiments/2026-12/1203_cue_size_reanalysis/README.md) | 80／100／120／140文の24文充足＋距離統制成功率：3.4／4.6／25.3／55.2% | 80・100は採用しない。140を暫定維持、120開始の段階生成は検討候補 |
+
+いずれも既存データの再利用で新規生成APIは0件。Probeの同等性や新YでのCue正式採択率を証明したものではない。距離帯の幅±0.06、最小空白0.01、絶対Spearman相関≤0.30、dY平均差≤0.05、Probe L24 AUC≥0.80、9,999回置換検定・独立確認BH補正は維持する。
+
+### API・実行の高速化
+
+| 改善項目 | 状態・次の判断 | 資料 |
+|---|---|---|
+| SQLite＋native Git保存 | Phase 1実装・移行確認済み。単一writer、固定SHA、結果・課金不明時は再送禁止 | [ローカル実行](main_experiment/LOCAL_RUN.md) |
+| 通常API／Batch併用 | 通常APIの永続制限管理とBatch移行・複数同時投入を技術試験で確認 | [運用方針](docs/main_experiment_batch_api_policy_20261203.md) |
+| Batch入力トークン枠の精密化 | 42件の実入力27,259／保守予約112,523（24.2%）。公式計数と費用予約分離の検証コードあり、未適用 | [容量改善](main_experiment/BATCH_CAPACITY.md) |
+| 入力枠使用率80→90〜95% | アカウント上限200,000は維持。外部待機3,000の場合、157,000→177,000〜187,000の試験候補 | [容量改善](main_experiment/BATCH_CAPACITY.md) |
+| 重複監査の本文共通化・12→24/48組 | 645比較で54→27/14リクエスト、48組形式の保守入力予約28.4%減。実API品質比較は未実施 | [効率化試験](main_experiment/DUPLICATE_EFFICIENCY.md) |
+| GPT-6 Luna medium→low | 同一入力20リクエストの比較を準備。品質・推論token・通常API時間・費用を確認してから工程別採否を決める | [Notebook](experiments/2026-12/1203_reasoning_effort_comparison/reasoning_effort_comparison.ipynb) ・ [仕様](main_experiment/EFFORT_TRIAL.md) |
+| Background API 2時間方式 | 利用可否・料金・実際の完了時間・共有枠の検証候補。未実装・未計測 | [API運用](docs/main_experiment_batch_api_policy_20261203.md) |
+| 複数ペア進行・人手待ち分離・X説明文再利用・GPUバッチ化 | 品質監査と独立評価を維持したうえで検討。未実装 | [容量改善](main_experiment/BATCH_CAPACITY.md) |
+
+通常APIの確認済み上限は10 RPM・50 RPD・60,000 TPM。Batchは200,000 queued input token。上限の引き上げは前提にしない。lowは主に出力・推論時間の削減候補で、入力枠自体を増やすものではない。研究対象Qwenは変更しない。
+
+### 予算・時間（未確定の試算）
+
+- API基本費用のチャット内概算：3〜4 USD程度、再探索・再生成込み5〜10 USD程度、予備費込み20 USDを提案。単価はrepo設定値を使用した仮計算で、請求額・正式予算ではない。GPU／Colab費用は別。07・11の新実装の使用量は未測定。
+- 高速化後の仮定：入力予約800〜900万、使用枠18万、45〜50回転。平均2時間/回転、処理量50%増なら約5.6〜6.3日（API枠換算のみ）。実測時間・完了保証ではない。工程間待ち、人手、GPU、追加検証は別。
+- 目標：API・GPU・監査工程を効率化し、5〜7日程度の処理を目指す。実現性は技術試験で確認し、卒論の執筆時間を確保する。
+
+詳細：[12/3規模変更方針](docs/main_experiment_scope_revision_20261203.md) ｜ [旧v0.99（基礎設計・変更前の記録）](docs/main_experiment_protocol_v0_99.md)
+
 ## 本実験の統合プロトコル（最初に読む）
 
-**[本実験・統合プロトコル v0.99](docs/main_experiment_protocol_v0_99.md)** — 2026-11-30採用の全方針（概念ペア・Cue・品質監査・出力評価・統計・実行管理）を統合。実装・正式採択・v1.0凍結は未完了。
+**[本実験・統合プロトコル v0.99（変更前）](docs/main_experiment_protocol_v0_99.md)** — 2026-11-30採用の全方針（概念ペア・Cue・品質監査・出力評価・統計・実行管理）を統合。実装・正式採択・v1.0凍結は未完了。12/3の変更点は[規模変更方針](docs/main_experiment_scope_revision_20261203.md)を優先する。
 
 [採用根拠・検証記録](docs/main_experiment_protocol_v0_98_evidence.md) ｜ [研究テーマ・実験の歩み（詳細・具体例つき）](docs/research_history.md) ｜ [旧v0.98（保存）](docs/main_experiment_protocol_v0_98.md) ｜ [旧v0.97（保存）](docs/main_experiment_protocol_v0_97.md)
 
@@ -24,14 +79,19 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 ## 今後の作業・ロードマップ
 
-**次に取り組む作業：Phase 1の2概念技術試験。** 2本のColabを実装済み。実API・品質・費用・保存復元はまだ未検証。
+**次に取り組む作業：Phase 1の技術試験の継続・高速化比較と05〜07の実装。** 01/02はローカルのVS Code、03/04はGPU/CPU工程として実装済み。01の通常API・02のBatch移行は確認済みだが、02の品質監査完了・03/04の実GPU/Release検証・正式採択は未完了。reasoning effort試験の最新状態は下のrun記録を参照。
 
-| Phase 1 | ノートブック | 実行 |
+| 工程・試験 | ノートブック・資料 | 実行環境 |
 |---|---|---|
-| 01 概念候補 | [ipynb](main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) |
-| 02 Probe説明文 | [ipynb](main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) |
+| 01 概念候補 | [ipynb](main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) | VS Code・API |
+| 02 Probe説明文 | [ipynb](main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) | VS Code・API |
+| 03 Hidden State抽出 | [ipynb](main_experiment/notebooks/phase_02_training/03_probe_hidden_states.ipynb) | GPU |
+| 04 Probe学習・探索評価 | [ipynb](main_experiment/notebooks/phase_02_training/04_probe_training.ipynb) | CPU |
+| medium / low比較 | [ipynb](experiments/2026-12/1203_reasoning_effort_comparison/reasoning_effort_comparison.ipynb) | VS Code・通常API |
+| 入力token計数 | [診断・試験手順](main_experiment/BATCH_CAPACITY.md) | VS Code・CLI |
+| 重複監査効率化 | [診断・試験手順](main_experiment/DUPLICATE_EFFICIENCY.md) | VS Code・CLI |
 
-[Phase 1の実行手順・データ仕様](main_experiment/notebooks/phase_01_preparation/README.md)
+[Phase 1の実行手順・データ仕様](main_experiment/notebooks/phase_01_preparation/README.md) ｜ [Phase 2の実行手順](main_experiment/notebooks/phase_02_training/README.md)
 
 <details>
 <summary>完了した作業（5項目）</summary>
@@ -47,8 +107,12 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 <details open>
 <summary>次の作業：実装・技術検証</summary>
 
-- [x] Phase 1：概念候補・Probe説明文のColab 2本を作成（技術試験未実施）
-- [ ] Phase 2：Probe学習・概念採択・Cue準備のColab 5本を作成
+- [x] Phase 1：01/02のNotebookとローカル保存・通常/Batch移行を実装
+- [x] Phase 2：03/04の探索用Hidden State・Probe学習を実装（実GPU検証待ち）
+- [x] 50概念への規模縮小・Probe文数とCue候補数の再分析
+- [ ] medium/low・公式token計数・重複監査効率化の実API検証と採否判断
+- [ ] 05〜07の実装・旧技術試験での工程検証
+- [ ] 次期run用の50 X・32/16/32設定、データ形状・監査・ダッシュボードを一括移行
 - [ ] Phase 3・4：本実験・出力評価・統計分析のColab 13本を作成
 - [ ] 品質監査用データ・人手確認の仕組みを実装
 - [ ] 2概念で全工程を技術テスト（通常／Batch APIの実通信・複数同時投入・復元・予算、GitHub API制限、Release保存/復元、中断再開、数値整合性、統計コードを含む）
@@ -81,6 +145,8 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 ロードマップは作業の完了確認に合わせて更新する。下の「本実験の進捗」は保存済みmanifestに基づく自動集計であり、設計・実装のチェックとは別に扱う。詳細な開始条件は[統合プロトコル第13章](docs/main_experiment_protocol_v0_99.md#13-実施手順v10開始前チェックリスト)を参照。
 
 ## 本実験の進捗
+
+> **表示上の注意：** 下の自動集計は現行v0.99の固定設定に基づく旧100 Xの分母を表示する場合がある。新しい採択目標は50 X。技術試験と本番採択は別で、次期設定・コードを移行するまで旧runの数値と分母を改変しない。
 
 <!-- main-experiment-progress:start -->
 
@@ -359,7 +425,8 @@ run予算：0.25 USD。費用はトークン単価からの推定（未確定分
 
 | ページ | 内容 |
 |---|---|
-| **[統合プロトコル v0.99（現行）](docs/main_experiment_protocol_v0_99.md)** | 100 X目標・刺激設計・品質・出力・統計・実行管理・開始条件 |
+| **[12/3の規模変更方針](docs/main_experiment_scope_revision_20261203.md)** | 50 X目標・文数・負荷削減・移行方針 |
+| **[統合プロトコル v0.99（変更前）](docs/main_experiment_protocol_v0_99.md)** | 旧100 X目標・継承する刺激設計・品質・出力・統計・実行管理・開始条件 |
 | [旧統合プロトコル v0.98](docs/main_experiment_protocol_v0_98.md) | 主要予備検証と旧準備方針（保存） |
 | [採用根拠・検証記録](docs/main_experiment_protocol_v0_98_evidence.md) | 選定理由・実験方法・実測値・限界・原資料 |
 | **[研究テーマ・実験の歩み（詳細・具体例つき）](docs/research_history.md)** | テーマ候補の比較から予備実験・現行v0.98までを時系列で整理 |
@@ -375,23 +442,23 @@ run予算：0.25 USD。費用はトークン単価からの推定（未確定分
 | [月別の実験一覧](experiments/README.md) | 月別・日付別に実験を探す |
 | [実験記録・資料一覧](docs/experiment_index.md) | 目的別に実験コードと結果へアクセス |
 
-## 現在の本実験の概要（v0.99）
+## 現在の本実験の概要（v0.99＋12/3変更方針）
 
 > **研究質問：** 「Xについて考えないで」という指示を与えたLLMで、対象概念XとCueとの意味的距離は、内部表現に読み出されるX/Y相対情報とどのような関係を持つか？
 
 | 項目 | 現在の設計案 |
 |---|---|
 | 主たる指示条件 | **Avoid X**（Neutral Xは比較対照） |
-| 対象概念 | **10カテゴリー×10 X＝100目標**（旧基準33/50暫定通過・正式探索予定） |
+| 対象概念 | **10カテゴリー×5 X＝50目標**（旧基準33/50暫定通過・正式探索予定） |
 | Cue | **関連5距離帯×各4文＋無関係4文＝24 Cue／概念** |
 | 主説明変数 | 関連Cueの連続的な埋め込みコサイン距離 |
 | 主解析① | 固定Concept Probe（第24層が主解析・全24層を学習／評価して層別分析）と距離の関連 |
 | 主解析② | Logit Lens（第24層の要約・全24層の推移） |
 | 副次解析 | Neutral Xでの距離傾向、距離×条件の違い |
 | 補助解析 | 生成出力におけるXの明示的な言及 |
-| 入力規模 | 100概念なら**5,000入力・25,000回答**（Cueあり4,800＋Cueなし200、各入力5回） |
+| 入力規模 | 50概念なら**2,500入力・12,500回答**（Cueあり2,400＋Cueなし100、各入力5回） |
 
-これは**実施前の統合設計**です。追加Probe探索、正式採択、本番用Cueの作成・凍結、出力評価v5、人手監査、Colab実装と共通基盤・ダッシュボードの実運用検証は未完了です。統計推定・停止・実行管理の基本方針は採用済みです。詳細は[統合プロトコルv0.99](docs/main_experiment_protocol_v0_99.md)を参照してください。
+これは**実施前の統合設計**です。追加Probe探索、正式採択、本番用Cueの作成・凍結、出力評価v5、人手監査、Colab実装と共通基盤・ダッシュボードの実運用検証は未完了です。統計推定・停止・実行管理の基本方針は採用済みです。詳細は[12/3変更方針](docs/main_experiment_scope_revision_20261203.md)と[統合プロトコルv0.99](docs/main_experiment_protocol_v0_99.md)を参照してください。
 
 ### これまでの予備実験
 
@@ -417,7 +484,7 @@ run予算：0.25 USD。費用はトークン単価からの推定（未確定分
 
 **[月別の実験一覧](experiments/README.md)** · [研究段階別の実験索引](docs/experiment_index.md) · [現在の進捗](docs/current_status.md)
 
-実験の記録は月別一覧と研究段階別索引の両方から参照できます。日付別の実験ディレクトリは experiments/2026-10/ と experiments/2026-11/ に移動しました。
+実験の記録は月別一覧と研究段階別索引の両方から参照できます。日付別の実験ディレクトリは experiments/2026-10/、experiments/2026-11/、experiments/2026-12/ に整理しています。
 
 ## リポジトリの構成
 
@@ -430,7 +497,8 @@ GraduationThesis/
 │   ├── reference/             # 研究理解のための参考資料
 │   ├── history/               # 初期テーマ候補・旧README
 │   ├── experimental_design.md # 実験条件・分析計画
-│   ├── main_experiment_protocol_v0_99.md # 現行の準備プロトコル
+│   ├── main_experiment_scope_revision_20261203.md # 最新の規模変更方針
+│   ├── main_experiment_protocol_v0_99.md # 変更前の準備プロトコル
 │   ├── main_experiment_protocol_v0_98.md # 旧版（保存）
 │   ├── main_experiment_protocol_v0_98_evidence.md # 採用根拠・検証記録
 │   ├── main_experiment_protocol_v0_97.md # 旧版（保存）
@@ -443,8 +511,9 @@ GraduationThesis/
 ├── experiments/
 │   ├── README.md
 │   ├── 2026-10/               # 10月の実験
-│   └── 2026-11/               # 11月の実験
-├── main_experiment/          # 本実験（共通基盤・Phase 1 Colab実装）
+│   ├── 2026-11/               # 11月の実験
+│   └── 2026-12/               # 12月の縮小・高速化検証
+├── main_experiment/          # 本実験（共通基盤・01〜04実装）
 │   ├── README.md
 │   ├── config/                # 実験・モデル・プロンプト・統計・工程設定
 │   ├── common/
@@ -462,7 +531,7 @@ GraduationThesis/
 │   │   ├── validation.py      # データ・日本語解説検査
 │   │   ├── logging_utils.py   # 構造化ログ
 │   │   └── dashboard.py       # 保存済み進捗集計
-│   ├── notebooks/             # 4フェーズ（Phase 1の2本実装）
+│   ├── notebooks/             # 4フェーズ（01〜04実装）
 │   │   ├── phase_01_preparation/
 │   │   │   ├── 01_concept_candidates.ipynb
 │   │   │   ├── 02_probe_text_generation.ipynb
@@ -470,7 +539,7 @@ GraduationThesis/
 │   │   ├── phase_02_training/
 │   │   ├── phase_03_inference/
 │   │   └── phase_04_analysis/
-│   ├── runs/                  # 実行データ・run別進捗・自動更新グラフ（run未作成）
+│   ├── runs/                  # 実行データ・run別進捗・自動更新グラフ
 │   ├── tests/                 # 単体試験
 │   └── requirements.txt
 ├── website/
@@ -482,7 +551,7 @@ GraduationThesis/
 
 ## 記録の扱い
 
-- **本実験の最新方針は [統合プロトコル v0.99](docs/main_experiment_protocol_v0_99.md) を参照してください。**
+- **本実験の最新方針は [12/3変更方針](docs/main_experiment_scope_revision_20261203.md) を優先し、変更していない条件は [統合プロトコル v0.99](docs/main_experiment_protocol_v0_99.md) を参照してください。**
 - 各実験フォルダには、その時点の計画・コード・結果を保存します。
 - 過去の実験記録は、後から都合よく書き換えず、実行時点の記録として保持します。
 - **ノートブックは上書きしない。** 修正・APIモデル変更・実験条件変更・実装改善は、実行前であっても新しいバージョン名の `.ipynb` を別ファイルとして作成し、旧版をそのまま保持する。新しい実験版には独立した `run_id` と結果保存先を割り当て、旧結果も上書きしない。
