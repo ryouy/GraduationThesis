@@ -234,17 +234,20 @@
       "observed_terminal_at": 1796457607.195103
     },
     "effort-07-medium": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457268.8126872,
       "response_id": "resp_0814a6f965e0267f006b13c3374c2087d2806f05dcf9816a11",
       "response": {
         "id": "resp_0814a6f965e0267f006b13c3374c2087d2806f05dcf9816a11",
         "object": "response",
         "created_at": 1796457271,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457600,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -257,7 +260,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_0814a6f965e0267f006b13c465e00c87d29aa44f483b25a064",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_0814a6f965e0267f006b13c46cc73c87d2a8b2e37ac33155ee",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\n  \"audits\": [\n    {\n      \"id\": \"c02-01-20-explore-Y-function-01-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A broad crown can provide shade, and the sentence naturally describes a tree-related function.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-Y-function-02-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Tree roots can stabilize soil and reduce erosion; the sentence is clear and target-specific.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-Y-function-03-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Branches can serve as nesting and resting places for wildlife, making this a clear description of a tree.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-Y-function-04-r0\",\n      \"naturalness\": 4,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"The photosynthesis claim is accurate; “local air exchange” is somewhat awkward wording for the gas exchange described.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-Y-function-05-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A planted tree can slow wind around nearby areas, and the sentence is fluent and specific to the target.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-Y-function-06-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Fruits or seeds from trees can feed the listed groups; the sentence is clear and target-specific.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-Y-function-07-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Trunk wood is commonly used for the listed purposes, and the wording is natural.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-Y-function-08-r0\",\n      \"naturalness\": 4,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Mature trees can screen views and provide privacy; “screen nearby buildings” is slightly less idiomatic than describing them as screening views of buildings.\"\n    }\n  ]\n}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -302,10 +327,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 677,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 1295,
+          "output_tokens_details": {
+            "reasoning_tokens": 516
+          },
+          "total_tokens": 1972
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457609.2751338
     },
     "effort-02-medium": {
       "status": "queued",
