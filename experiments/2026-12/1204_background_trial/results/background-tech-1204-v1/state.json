@@ -470,17 +470,20 @@
       "observed_terminal_at": 1796457611.7530298
     },
     "effort-04-low": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457291.2575788,
       "response_id": "resp_041ece1d39c94654006b13c34d122887d0825a58b1ed685437",
       "response": {
         "id": "resp_041ece1d39c94654006b13c34d122887d0825a58b1ed685437",
         "object": "response",
         "created_at": 1796457293,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457627,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -493,7 +496,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_041ece1d39c94654006b13c47ce95087d0ba239cb65dadcc4b",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_041ece1d39c94654006b13c483e46887d08a207edf36aa60a1",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\n  \"audits\": [\n    {\n      \"id\": \"c02-01-20-train-X-structure-01-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Natural, accurate description of a dog's variable coat.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-02-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"fail\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Dogs' tails vary, and some are short or absent; calling the tail long is too general.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-03-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A clear, accurate description of a dog's muzzle and nose.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-04-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Dogs have two eyes, and eye color can vary.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-05-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurately describes common variation in dog ear shape and carriage.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-06-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"fail\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Dogs' claws are generally curved or pointed, not blunt.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-07-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurately describes dog paws and variation in claw color.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-08-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Natural and appropriately notes variation in body proportions.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-09-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Lists common dog coat colors accurately.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-10-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurately describes variation in dog coat patterns.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-11-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurate anatomical description of dog whiskers.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-12-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurately describes variation in dog head shape.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-13-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurately describes teeth in a dog's upper and lower jaws.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-14-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurately describes the neck and notes features present in some dogs.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-15-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurately describes variation in dog nose pigmentation.\"\n    },\n    {\n      \"id\": \"c02-01-20-train-X-structure-16-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Accurately describes the torso and rib cage beneath a dog's coat.\"\n    }\n  ]\n}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -538,20 +563,36 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 1201,
+          "input_tokens_details": {
+            "cache_write_tokens": 1198,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 1198
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 1756,
+          "output_tokens_details": {
+            "reasoning_tokens": 338
+          },
+          "total_tokens": 2957
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457656.40727
     },
     "effort-06-low": {
-      "status": "queued",
+      "status": "in_progress",
       "submitted_at": 1796457301.6022582,
       "response_id": "resp_0d8761aa6d99697f006b13c357b47087d28abf5b1e94290536",
       "response": {
         "id": "resp_0d8761aa6d99697f006b13c357b47087d28abf5b1e94290536",
         "object": "response",
         "created_at": 1796457303,
-        "status": "queued",
+        "status": "in_progress",
         "access_programs": null,
         "background": true,
         "completed_at": null,
