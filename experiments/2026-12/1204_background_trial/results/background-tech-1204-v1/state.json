@@ -119,17 +119,20 @@
       "observed_terminal_at": 1796457604.9730108
     },
     "effort-02-low": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457257.9803216,
       "response_id": "resp_096485f68befabd8006b13c32bf67887d09588e349c947d15e",
       "response": {
         "id": "resp_096485f68befabd8006b13c32bf67887d09588e349c947d15e",
         "object": "response",
         "created_at": 1796457260,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457568,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -142,7 +145,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_096485f68befabd8006b13c45a2cfc87d0924c799e3e5cee21",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_096485f68befabd8006b13c45f4a1c87d09e979d1a015e8175",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"sentences\":[\"At a neighborhood park, a leashed animal trots beside its owner, pausing to sniff grass and greet passersby.\",\"In a training class, a young household pet learns to sit when its handler raises one hand.\",\"At a farm gate, a herding animal guides sheep toward a pasture under its owner's direction.\",\"During a search operation, a trained animal follows a scent across rubble to locate a missing person.\",\"In a city apartment, a companion animal waits by the door when its family returns home.\",\"At a veterinary clinic, a household mammal receives vaccinations and has its ears examined by a veterinarian.\",\"On a snowy trail, a sturdy working animal pulls a small sled carrying supplies for travelers.\",\"Beside a child's bed, a gentle pet rests quietly while its young companion reads aloud.\"]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -187,10 +212,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 179,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 509,
+          "output_tokens_details": {
+            "reasoning_tokens": 341
+          },
+          "total_tokens": 688
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457607.195103
     },
     "effort-07-medium": {
       "status": "queued",
