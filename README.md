@@ -14,6 +14,21 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 > **2026-12-03 目標更新：** 本実験は50の異なる対象X（10カテゴリー×各5を基本）を目標とする。[規模変更方針・検証](docs/main_experiment_scope_revision_20261203.md)を優先する。旧v0.99と稼働中runは保存し、下部の自動進捗表示は版移行まで旧100 X設定。正式採択・v1.0凍結は未完了。
 
+## 2026-12-05｜12/4–5 技術試験の統合結果・次の実行計画
+
+**[07 統合報告・25概念の準備計画](experiments/2026-12/1204_integration/README.md)** — 01〜05の数値結果保存済み、06は予備計算のみ完了、07の統合文書を作成。正式採用・v1.0凍結・本実験開始は未完了。初回25正式採択Xを目標、50は拡張候補。24時間は準備目標。
+
+| 技術試験 | Colab | 結果・状態 |
+|---|---|---|
+| 01 Background 2h・effort | [開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-12/1204_background_trial/background_2h_effort_v1.ipynb) | [20/20完了・約9分43秒](experiments/2026-12/1204_background_trial/results/background-tech-1204-v1/) |
+| 02 容量推定 | [開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-12/1204_capacity/capacity_projection_v1.ipynb) | [42件・実入力27,259／予約112,523](experiments/2026-12/1204_capacity/results/capacity-v1-fb2b2cad0fdd/) |
+| 03 品質監査 | [開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-12/1204_quality_xy/quality_xy_v1.ipynb) | [192文・合格181→189・人手確認待ち](experiments/2026-12/1204_quality_xy/results/quality-xy-v1/) |
+| 04 候補削減 | [開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-12/1204_duplicate_filter/duplicate_filter_v1.ipynb) | [645→358・44.5%減・品質未確認](experiments/2026-12/1204_duplicate_filter/results/duplicate-filter-v1-a8d8b9a193c7/) |
+| 05 一括比較 | [開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-12/1204_packing/duplicate_packing_v1.ipynb) | [24組97.9%一致・事前基準未達](experiments/2026-12/1204_packing/results/packing-v1/) |
+| 06 Probe比較 | [開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-12/1204_probe_selection/probe_selection_v1.ipynb) | [5ペア候補29.6%減・実質AUC比較未実施](experiments/2026-12/1204_probe_selection/results/probe-selection-v1-preflight/) |
+
+次は盲検監査・旧結果回収・正確な入力計数・次期設定実装・1〜2ペアの統合試験。未採用の効率化を本番に混ぜない。詳細は07を優先して参照する。以下の12/3–4記述は当時の計画・履歴として保存。
+
 ## 2026-12-03｜本実験の変更方針・高速化
 
 **50概念を新しい採択目標とし、研究条件・品質基準を維持したまま、準備用データとAPI処理を効率化する。** 以下は次期本実験の方針。現行の固定SHA・技術試験は変更せず、v1.0凍結前に設定・コードを整合させる。
