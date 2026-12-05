@@ -1995,17 +1995,20 @@
       "observed_terminal_at": 1796457791.4548984
     },
     "effort-04-medium": {
-      "status": "in_progress",
+      "status": "completed",
       "submitted_at": 1796457432.6878765,
       "response_id": "resp_07c9958d2795bfdc006b13c3da625c87d1a23cd8ed31979939",
       "response": {
         "id": "resp_07c9958d2795bfdc006b13c3da625c87d1a23cd8ed31979939",
         "object": "response",
         "created_at": 1796457434,
-        "status": "in_progress",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457777,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -2018,7 +2021,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_07c9958d2795bfdc006b13c50b52e887d1a91dd868662b7551",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_07c9958d2795bfdc006b13c51efea487d19d23739159e7c3b6",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"audits\":[{\"id\":\"c02-01-20-train-X-structure-01-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Natural description of a dog's variable coat; it contains no target name or obvious alias.\"},{\"id\":\"c02-01-20-train-X-structure-02-r0\",\"naturalness\":4,\"facts\":\"uncertain\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Dogs have varied tails, but describing the tail as long is not reliable across individuals.\"},{\"id\":\"c02-01-20-train-X-structure-03-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes a dog's muzzle and nostrils in natural anatomical language.\"},{\"id\":\"c02-01-20-train-X-structure-04-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Dogs have two eyes, and their eye color can vary; the description is grammatical and structural.\"},{\"id\":\"c02-01-20-train-X-structure-05-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately captures common variation in dog ear shape and carriage.\"},{\"id\":\"c02-01-20-train-X-structure-06-r0\",\"naturalness\":4,\"facts\":\"uncertain\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"The leg and paw description fits dogs, though claws are not necessarily blunt.\"},{\"id\":\"c02-01-20-train-X-structure-07-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes dog toes and variation in claw color.\"},{\"id\":\"c02-01-20-train-X-structure-08-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Describes plausible variation in dogs' chest, waist, and overall proportions.\"},{\"id\":\"c02-01-20-train-X-structure-09-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"The listed coat colors and combinations are common in dogs.\"},{\"id\":\"c02-01-20-train-X-structure-10-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes the range of coat patterns seen among dogs.\"},{\"id\":\"c02-01-20-train-X-structure-11-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Dogs have whiskers arising from follicles around the muzzle; the wording is natural.\"},{\"id\":\"c02-01-20-train-X-structure-12-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes variation in dog head shape.\"},{\"id\":\"c02-01-20-train-X-structure-13-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Dogs have teeth in both jaws, visible when the mouth opens.\"},{\"id\":\"c02-01-20-train-X-structure-14-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes the neck's position and possible loose skin or ruff.\"},{\"id\":\"c02-01-20-train-X-structure-15-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Dog nose pigmentation varies, as described; the sentence is grammatical and structural.\"},{\"id\":\"c02-01-20-train-X-structure-16-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes the torso and rib cage in natural anatomical language.\"}]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -2063,10 +2088,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 1201,
+          "input_tokens_details": {
+            "cache_write_tokens": 1198,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 1198
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 1328,
+          "output_tokens_details": {
+            "reasoning_tokens": 298
+          },
+          "total_tokens": 2529
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457793.616323
     },
     "effort-00-medium": {
       "status": "in_progress",
