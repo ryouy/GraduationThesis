@@ -76,7 +76,16 @@ document.addEventListener('DOMContentLoaded',async()=>{
     // A flex item is blockified: inline-flex computes to flex in a flex parent.
     verify('folder action visible while collapsed',!branch.open&&['flex','inline-flex'].includes(getComputedStyle(action).display)&&getComputedStyle(action).visibility==='visible');
     if(!mobile){const ar=action.getBoundingClientRect(),fr=folder.getBoundingClientRect();verify('folder action fits row',ar.width>=15&&ar.height>=15&&ar.right<=fr.right+1&&ar.left>=fr.left);}
-    verify('folder action icon',!!action.querySelector('svg path')&&getComputedStyle(action.querySelector('svg')).display==='block'&&getComputedStyle(action).opacity==='1');
+    verify('folder action icon',!!action.querySelector('svg path')&&getComputedStyle(action.querySelector('svg')).display==='block');
+    if(!mobile){
+      const touch=matchMedia('(hover:none),(pointer:coarse)').matches;
+      if(!touch&&!folder.matches(':hover'))verify('folder action hidden at rest',getComputedStyle(action).opacity==='0');
+      action.focus();
+      verify('folder action revealed on focus',getComputedStyle(action).opacity==='1'&&getComputedStyle(action).pointerEvents==='auto');
+      const nameRect=folder.querySelector('.folder-name').getBoundingClientRect(), actionRect=action.getBoundingClientRect();
+      verify('folder action beside label',Math.abs(actionRect.left-nameRect.right)<=8);
+      action.blur();
+    }
     verify('no redundant folder action in children',!children.querySelector(':scope > .folder-view'));
     verify('collapsed folder hides child guides',!!children&&getComputedStyle(children).display==='none');
     folder.click();
@@ -85,6 +94,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
       const colabAction=notebook.parentElement.querySelector('.notebook-colab');
       notebook.focus();
       verify('notebook action revealed on focus',getComputedStyle(colabAction).visibility==='visible'&&colabAction.getBoundingClientRect().width>=36);
+      verify('notebook action beside filename',Math.abs(colabAction.getBoundingClientRect().left-notebook.getBoundingClientRect().right)<=6&&getComputedStyle(notebook).flexGrow==='0');
       notebook.blur();
     }
     const nested=children.querySelector('details'), nestedChildren=nested?.querySelector(':scope > .tree-children');
