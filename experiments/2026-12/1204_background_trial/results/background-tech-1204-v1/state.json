@@ -1166,17 +1166,20 @@
       "observed_terminal_at": 1796457667.203164
     },
     "effort-08-low": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457356.1380193,
       "response_id": "resp_0717e1a32425b9c0006b13c38db1a887d2aaeb0cd6a7ffa59a",
       "response": {
         "id": "resp_0717e1a32425b9c0006b13c38db1a887d2aaeb0cd6a7ffa59a",
         "object": "response",
         "created_at": 1796457357,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457682,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -1189,7 +1192,23 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "msg_0717e1a32425b9c0006b13c4bd05bc87d2b717fea2d926d630",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\n  \"decisions\": [\n    {\n      \"id\": \"dup-018de8c4549d8e89aa6ec6ea\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes ear positions; the other describes a resting posture.\"\n    },\n    {\n      \"id\": \"dup-01a20d4de91cc673954e656b\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes a tree’s trunk and limbs; the other describes an animal’s limbs and paws.\"\n    },\n    {\n      \"id\": \"dup-025c4d194ccec30968e1fb40\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"Both describe an animal waking in response to activity, but the settings, triggers, and responses differ.\"\n    },\n    {\n      \"id\": \"dup-0263b5cf768d3d05f359bab8\",\n      \"verdict\": \"duplicate\",\n      \"reason\": \"Both describe rainwater running down a tree trunk and entering the soil around it.\"\n    },\n    {\n      \"id\": \"dup-02b7034520e4b69abe9eca4d\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"Both involve canopy shade, but one describes children gathering beneath it while the other describes its cooling effect at a picnic.\"\n    },\n    {\n      \"id\": \"dup-02d5ba1343073a1b83d6bb90\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes roots absorbing water and minerals; the other describes healing after injury.\"\n    },\n    {\n      \"id\": \"dup-038971a14d6658c46403d105\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes twig and trunk growth; the other describes bark protecting inner tissues as the plant grows.\"\n    },\n    {\n      \"id\": \"dup-046c44653c8e25198b986986\",\n      \"verdict\": \"duplicate\",\n      \"reason\": \"Both describe a tail extending from the hindquarters and varying in length or shape.\"\n    },\n    {\n      \"id\": \"dup-047e8f7677471084cc98f175\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes eye placement and color; the other describes possible ear positions.\"\n    },\n    {\n      \"id\": \"dup-04f3cb858be4a6d775a1cef7\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes animals pulling sleds in snowy regions; the other describes a companion shaking off snow before entering a vehicle.\"\n    },\n    {\n      \"id\": \"dup-050c2fb922e9f6fb91d67d96\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes investigating scents during a walk; the other describes greeting a familiar person.\"\n    },\n    {\n      \"id\": \"dup-050ef017fbcefd9a6530c433\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes the coat’s fur and its textures; the other describes whiskers growing beside the muzzle.\"\n    }\n  ]\n}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -1234,10 +1253,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 933,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 689,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 1622
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457710.1822062
     },
     "effort-05-medium": {
       "status": "queued",
