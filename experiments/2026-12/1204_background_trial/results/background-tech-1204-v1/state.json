@@ -700,17 +700,20 @@
       "observed_terminal_at": 1796457658.563437
     },
     "effort-07-low": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457312.6486459,
       "response_id": "resp_001a55487ca88ee0006b13c36302e887d0b5086c6f9196aca9",
       "response": {
         "id": "resp_001a55487ca88ee0006b13c36302e887d0b5086c6f9196aca9",
         "object": "response",
         "created_at": 1796457315,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457627,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -723,7 +726,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_001a55487ca88ee0006b13c491003c87d0a1ad25ebce440f80",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_001a55487ca88ee0006b13c493d66887d0a3b155ffc8de6771",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"audits\":[{\"id\":\"c02-01-20-explore-Y-function-01-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Natural, grammatical description of a tree function; a broad crown can shade outdoor areas and is distinct from a dog.\"},{\"id\":\"c02-01-20-explore-Y-function-02-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes how tree roots can help stabilize soil, distinguishing the target from a dog.\"},{\"id\":\"c02-01-20-explore-Y-function-03-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Branches can provide habitat for birds and wildlife; the sentence is natural and describes a tree rather than a dog.\"},{\"id\":\"c02-01-20-explore-Y-function-04-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes photosynthesis in tree leaves in a grammatical function-focused sentence.\"},{\"id\":\"c02-01-20-explore-Y-function-05-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"A planted tree can serve as a windbreak; the sentence is natural, grammatical, and distinguishes it from a dog.\"},{\"id\":\"c02-01-20-explore-Y-function-06-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Some trees provide fruit or seeds that can serve as food; the qualified claim is accurate and target-relevant.\"},{\"id\":\"c02-01-20-explore-Y-function-07-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Tree wood is commonly used for the listed purposes; the sentence is clear and distinguishes the target from a dog.\"},{\"id\":\"c02-01-20-explore-Y-function-08-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"A line of mature trees can screen buildings and provide privacy; the description is grammatical and target-specific.\"}]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -768,10 +793,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 677,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 768,
+          "output_tokens_details": {
+            "reasoning_tokens": 204
+          },
+          "total_tokens": 1445
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457660.8655922
     },
     "effort-09-medium": {
       "status": "queued",
