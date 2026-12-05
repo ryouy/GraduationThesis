@@ -1470,17 +1470,20 @@
       "observed_terminal_at": 1796457713.1792
     },
     "effort-05-low": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457388.9847455,
       "response_id": "resp_05eff2e2efc5c41d006b13c3aecf4c87d19e188076b000782f",
       "response": {
         "id": "resp_05eff2e2efc5c41d006b13c3aecf4c87d19e188076b000782f",
         "object": "response",
         "created_at": 1796457390,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457710,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -1493,7 +1496,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_05eff2e2efc5c41d006b13c4dce68487d18b730a862cd8ab78",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_05eff2e2efc5c41d006b13c4df5f6087d1a16f1e6ce61a55af",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"audits\":[{\"id\":\"c02-01-20-train-Y-action-01-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Natural seasonal description of buds and leaf growth; clearly points to a woody plant.\"},{\"id\":\"c02-01-20-train-Y-action-02-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes root uptake and its role in growth.\"},{\"id\":\"c02-01-20-train-Y-action-03-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes photosynthesis in leaves and distinguishes a plant from a dog.\"},{\"id\":\"c02-01-20-train-Y-action-04-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Describes transpiration and the associated upward movement of water.\"},{\"id\":\"c02-01-20-train-Y-action-05-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Describes twig extension and trunk thickening in natural language.\"},{\"id\":\"c02-01-20-train-Y-action-06-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes nutrient withdrawal and leaf fall in many deciduous varieties.\"},{\"id\":\"c02-01-20-train-Y-action-07-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Plausibly describes branches flexing in wind, a feature of woody plants.\"},{\"id\":\"c02-01-20-train-Y-action-08-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes wind or insect pollination in some flowering varieties.\"},{\"id\":\"c02-01-20-train-Y-action-09-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes bird-mediated seed dispersal from fruit.\"},{\"id\":\"c02-01-20-train-Y-action-10-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes roots binding soil and helping stabilize slopes.\"},{\"id\":\"c02-01-20-train-Y-action-11-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Describes wound response through new tissue formation around damaged areas.\"},{\"id\":\"c02-01-20-train-Y-action-12-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes stomatal closure as a means of reducing water loss.\"},{\"id\":\"c02-01-20-train-Y-action-13-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes canopy interception and gradual dripping of rainfall.\"},{\"id\":\"c02-01-20-train-Y-action-14-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes leaf shedding and dormancy in some varieties.\"},{\"id\":\"c02-01-20-train-Y-action-15-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Plausibly describes competition for light through upward and outward branch growth.\"},{\"id\":\"c02-01-20-train-Y-action-16-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Accurately describes annual rings as records of changing growth conditions.\"}]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -1538,10 +1563,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 1146,
+          "input_tokens_details": {
+            "cache_write_tokens": 1143,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 1143
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 1125,
+          "output_tokens_details": {
+            "reasoning_tokens": 129
+          },
+          "total_tokens": 2271
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457715.201325
     },
     "effort-01-medium": {
       "status": "queued",
