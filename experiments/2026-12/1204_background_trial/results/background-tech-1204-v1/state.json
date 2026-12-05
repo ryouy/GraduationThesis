@@ -930,17 +930,20 @@
       "observed_terminal_at": 1796457662.9859998
     },
     "effort-03-medium": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457334.4633,
       "response_id": "resp_01e9c6124e332631006b13c378760487d0955d3f61b0e78350",
       "response": {
         "id": "resp_01e9c6124e332631006b13c378760487d0955d3f61b0e78350",
         "object": "response",
         "created_at": 1796457336,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457647,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -953,7 +956,35 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_01e9c6124e332631006b13c4a6088c87d0aa61a9e6247d872e",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "rs_01e9c6124e332631006b13c4ac186087d0820c82a52db79271",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_01e9c6124e332631006b13c4ad878c87d097d19b868db7f6ad",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"sentences\":[\"Its roots stabilize soil on slopes, reducing erosion during heavy rain and helping nearby waterways remain clearer.\",\"A broad crown intercepts sunlight, creating cooler shaded spaces that support understory plants and outdoor comfort.\",\"Seasonal flowers provide nectar and pollen for insects, while later fruit can feed birds and other wildlife.\",\"Stored carbon in its expanding woody tissues helps remove carbon dioxide from the atmosphere over many years.\",\"Branches offer nesting and resting sites, giving numerous animal species shelter above ground.\",\"Leaves release water vapor, contributing to local humidity and modest cooling through evaporative processes.\",\"Timber harvested from mature specimens supplies durable material for construction, furniture, and paper production.\",\"Deep root networks can help absorb stormwater, slowing surface runoff before it reaches drains and streams.\"]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -998,10 +1029,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 175,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 782,
+          "output_tokens_details": {
+            "reasoning_tokens": 624
+          },
+          "total_tokens": 957
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457665.0655856
     },
     "effort-06-medium": {
       "status": "queued",
