@@ -815,17 +815,20 @@
       "observed_terminal_at": 1796457660.8655922
     },
     "effort-09-medium": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457323.7776065,
       "response_id": "resp_000d77f3933510a5006b13c36d7a3887d08c8e792c8aaaa82d",
       "response": {
         "id": "resp_000d77f3933510a5006b13c36d7a3887d08c8e792c8aaaa82d",
         "object": "response",
         "created_at": 1796457325,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457658,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -838,7 +841,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_000d77f3933510a5006b13c49d4d6087d0ba91ede2a1add978",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_000d77f3933510a5006b13c4ac576887d0a84532adcf13d4bf",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"decisions\":[{\"id\":\"dup-055f4b9b193c0bf3a6f7c250\",\"verdict\":\"distinct\",\"reason\":\"One describes whiskers and their follicles; the other describes the muzzle and nose.\"},{\"id\":\"dup-0675a976c8d9eb5e704213d4\",\"verdict\":\"distinct\",\"reason\":\"One describes the stem’s structure and branches; the other explains how annual wood growth thickens it.\"},{\"id\":\"dup-0768497b537b4730210c7558\",\"verdict\":\"duplicate\",\"reason\":\"Both state that fruits or seeds provide food for people and wildlife.\"},{\"id\":\"dup-085d5f83b5d7b06ba5456d81\",\"verdict\":\"distinct\",\"reason\":\"One depicts a household pet waiting during dinner preparation; the other depicts a service animal accompanying its handler at a bakery.\"},{\"id\":\"dup-08aa003415ba180b68d7f149\",\"verdict\":\"distinct\",\"reason\":\"One describes roots absorbing rainwater and reducing runoff; the other describes roots stabilizing riverbanks against erosion.\"},{\"id\":\"dup-08d0a25127027786d56d4b31\",\"verdict\":\"distinct\",\"reason\":\"One describes panting to release heat; the other describes lowering the head to eat.\"},{\"id\":\"dup-095f07439f133515a9788fa3\",\"verdict\":\"distinct\",\"reason\":\"One describes water vapor release and upward water movement; the other describes wound repair.\"},{\"id\":\"dup-095f9fad746788b48df9f906\",\"verdict\":\"distinct\",\"reason\":\"One describes matching a handler’s walking pace; the other describes pausing to investigate scents.\"},{\"id\":\"dup-09def24bb325783bbba1fcd4\",\"verdict\":\"distinct\",\"reason\":\"Both concern seasonal leaf loss, but one describes nutrient withdrawal and color change while the other describes short-day-triggered shedding and dormancy.\"},{\"id\":\"dup-09f2692754b5bd301a2ca431\",\"verdict\":\"distinct\",\"reason\":\"One describes playing with toys and retrieving them; the other describes herding livestock.\"},{\"id\":\"dup-0adb5528229390db03bf18c5\",\"verdict\":\"distinct\",\"reason\":\"Both depict a wagging animal greeting people, but one describes barking at visitors at home and the other greeting neighbors in a park.\"},{\"id\":\"dup-0be71ecbc167444e62372058\",\"verdict\":\"distinct\",\"reason\":\"One describes scratching bedding before resting; the other describes curling up on a cushion.\"}]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -883,10 +908,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 936,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 965,
+          "output_tokens_details": {
+            "reasoning_tokens": 410
+          },
+          "total_tokens": 1901
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457662.9859998
     },
     "effort-03-medium": {
       "status": "queued",
