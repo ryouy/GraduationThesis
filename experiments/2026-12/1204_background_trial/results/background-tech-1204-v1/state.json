@@ -1632,17 +1632,20 @@
       "observed_terminal_at": 1796457715.201325
     },
     "effort-01-medium": {
-      "status": "in_progress",
+      "status": "completed",
       "submitted_at": 1796457399.6271513,
       "response_id": "resp_06271419a88eb384006b13c3b968c487d086a1185bd933155d",
       "response": {
         "id": "resp_06271419a88eb384006b13c3b968c487d086a1185bd933155d",
         "object": "response",
         "created_at": 1796457401,
-        "status": "in_progress",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457730,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -1655,7 +1658,47 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_06271419a88eb384006b13c4e7e75087d0af90862c0b9737fc",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "rs_06271419a88eb384006b13c4ef000c87d08bba5666a41dbdef",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "rs_06271419a88eb384006b13c4f69c4c87d09cf07ddb708ce026",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "rs_06271419a88eb384006b13c4fd19fc87d0ac4e81590ffe6446",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_06271419a88eb384006b13c4ffd43887d0948e228a199a7f1a",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"sentences\":[\"Roots absorb rainwater and dissolved minerals from surrounding soil, supplying materials needed for growth.\",\"Water travels upward through narrow channels in the trunk toward leaves and developing shoots.\",\"Sugars made in sunlit leaves move through inner tissues to roots, fruits, and growing branches.\",\"Flexible branches sway in strong wind, reducing the force placed on their woody joints.\",\"Deep roots anchor the trunk while spreading laterally through soil in search of moisture.\",\"In spring, dormant buds open and produce fresh leaves or flower clusters.\",\"Deciduous branches shed their leaves in autumn, limiting water loss during cold or dry seasons.\",\"In evergreen varieties, older needles fall gradually while fresh foliage keeps the canopy green.\",\"Flowers release pollen, which wind or visiting insects carry to receptive blossoms nearby.\",\"After fertilization, blossoms develop into fruits that protect seeds as they mature.\",\"Ripe fruits fall or are eaten by animals, which disperse seeds away from the parent.\",\"New shoots lengthen at branch tips as cells divide and build fresh woody tissue.\",\"In seasonal climates, trunks record growth in alternating layers of wood beneath the bark.\",\"Bark expands as the trunk thickens, sometimes splitting into plates or deep grooves.\",\"When damaged, living tissues seal wounds by forming new growth around exposed areas.\",\"Crowns gradually shift toward stronger light as neighboring growth changes the surrounding shade.\"]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -1700,10 +1743,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 169,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 2110,
+          "output_tokens_details": {
+            "reasoning_tokens": 1837
+          },
+          "total_tokens": 2279
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457753.6243527
     },
     "effort-08-medium": {
       "status": "in_progress",
