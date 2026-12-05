@@ -4,17 +4,20 @@
   "signature": "75077aaf98c5ada30e458eb6a367bbb9511f1874a5f044f5689f8739ae8a7454",
   "jobs": {
     "effort-09-low": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457245.6359248,
       "response_id": "resp_05584b6861cd5443006b13c320c8ac87d0a899a9fb89cb6ae9",
       "response": {
         "id": "resp_05584b6861cd5443006b13c320c8ac87d0a899a9fb89cb6ae9",
         "object": "response",
         "created_at": 1796457248,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457595,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -27,7 +30,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_05584b6861cd5443006b13c453e08887d082318de19538b11b",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_05584b6861cd5443006b13c46673c087d0a8a41cf21f5c84f1",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\n  \"decisions\": [\n    {\n      \"id\": \"dup-055f4b9b193c0bf3a6f7c250\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes whiskers growing from follicles; the other describes the muzzle and nose.\"\n    },\n    {\n      \"id\": \"dup-0675a976c8d9eb5e704213d4\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes the stem's structure and branches; the other explains how annual wood growth thickens it.\"\n    },\n    {\n      \"id\": \"dup-0768497b537b4730210c7558\",\n      \"verdict\": \"duplicate\",\n      \"reason\": \"Both state that fruits or seeds provide food for people and wildlife.\"\n    },\n    {\n      \"id\": \"dup-085d5f83b5d7b06ba5456d81\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One depicts a household animal waiting during dinner preparation; the other depicts a service animal accompanying its handler at a bakery.\"\n    },\n    {\n      \"id\": \"dup-08aa003415ba180b68d7f149\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes roots absorbing water and reducing runoff; the other describes roots stabilizing riverbanks and limiting soil erosion.\"\n    },\n    {\n      \"id\": \"dup-08d0a25127027786d56d4b31\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes panting to release heat; the other describes lowering the head to eat.\"\n    },\n    {\n      \"id\": \"dup-095f07439f133515a9788fa3\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes water vapor release and moisture movement; the other describes wound repair.\"\n    },\n    {\n      \"id\": \"dup-095f9fad746788b48df9f906\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes matching a handler's pace; the other describes pausing to investigate scents during a walk.\"\n    },\n    {\n      \"id\": \"dup-09def24bb325783bbba1fcd4\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"Both concern seasonal leaf loss, but one describes nutrient withdrawal before leaves fall while the other describes short daylight triggering shedding and dormancy.\"\n    },\n    {\n      \"id\": \"dup-09f2692754b5bd301a2ca431\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes play involving toys and people; the other describes herding livestock.\"\n    },\n    {\n      \"id\": \"dup-0adb5528229390db03bf18c5\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes barking at visitors at home; the other describes greeting familiar neighbors in a park.\"\n    },\n    {\n      \"id\": \"dup-0be71ecbc167444e62372058\",\n      \"verdict\": \"distinct\",\n      \"reason\": \"One describes scratching bedding before resting; the other depicts an animal already curled on a cushion.\"\n    }\n  ]\n}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -72,10 +97,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 936,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 952,
+          "output_tokens_details": {
+            "reasoning_tokens": 255
+          },
+          "total_tokens": 1888
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457604.9730108
     },
     "effort-02-low": {
       "status": "queued",
