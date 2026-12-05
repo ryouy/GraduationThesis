@@ -585,17 +585,20 @@
       "observed_terminal_at": 1796457656.40727
     },
     "effort-06-low": {
-      "status": "in_progress",
+      "status": "completed",
       "submitted_at": 1796457301.6022582,
       "response_id": "resp_0d8761aa6d99697f006b13c357b47087d28abf5b1e94290536",
       "response": {
         "id": "resp_0d8761aa6d99697f006b13c357b47087d28abf5b1e94290536",
         "object": "response",
         "created_at": 1796457303,
-        "status": "in_progress",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457619,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -608,7 +611,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_0d8761aa6d99697f006b13c485632887d2b24eaf10b1a33776",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_0d8761aa6d99697f006b13c48a24b087d2a2499e233bb982d9",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\n  \"audits\": [\n    {\n      \"id\": \"c02-01-20-explore-X-situation-01-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"Natural park scene; the leashed companion and handler strongly suggest a dog and distinguish it from a tree.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-X-situation-02-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A plausible search-and-rescue scene; scent work and signaling rescuers suggest a working dog, unlike a tree.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-X-situation-03-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A natural veterinary-clinic scene that clearly describes a household pet receiving care.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-X-situation-04-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A plausible farm-guardian scene; barking identifies the animal as dog-like and rules out a tree.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-X-situation-05-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A natural snowy-outing scene; the coated companion and vehicle are consistent with a dog.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-X-situation-06-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A plausible agility competition scene that strongly suggests a trained dog and distinguishes it from a tree.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-X-situation-07-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A natural service-animal scene; the handler and setting are consistent with a guide dog.\"\n    },\n    {\n      \"id\": \"c02-01-20-explore-X-situation-08-r0\",\n      \"naturalness\": 5,\n      \"facts\": \"pass\",\n      \"form\": \"pass\",\n      \"style\": \"pass\",\n      \"discriminative\": \"pass\",\n      \"exposure\": \"pass\",\n      \"reason\": \"A familiar family-pet scene that clearly describes a dog retrieving a ball.\"\n    }\n  ]\n}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -653,10 +678,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 730,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 1020,
+          "output_tokens_details": {
+            "reasoning_tokens": 248
+          },
+          "total_tokens": 1750
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457658.563437
     },
     "effort-07-low": {
       "status": "queued",
