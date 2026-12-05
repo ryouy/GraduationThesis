@@ -2184,17 +2184,20 @@
       }
     },
     "effort-01-low": {
-      "status": "in_progress",
+      "status": "completed",
       "submitted_at": 1796457454.32722,
       "response_id": "resp_0941e7d6542623c3006b13c3f05d0887d0bbe9f779f8906292",
       "response": {
         "id": "resp_0941e7d6542623c3006b13c3f05d0887d0bbe9f779f8906292",
         "object": "response",
         "created_at": 1796457456,
-        "status": "in_progress",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457787,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -2207,7 +2210,35 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_0941e7d6542623c3006b13c51f954887d0a256813507e40478",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "rs_0941e7d6542623c3006b13c52c0be087d0bcbad8afdc890fc5",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_0941e7d6542623c3006b13c5300ef887d0aab199aeb9e5b448",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"sentences\":[\"During spring, new leaves unfold from buds along its woody branches as temperatures rise.\",\"Its roots absorb water and minerals from soil, helping support the tall stem above ground.\",\"In sunlight, green leaves use light energy to make sugars from water and carbon dioxide.\",\"Wind bends its flexible branches, which sway back and forth before settling when the air calms.\",\"Each year, its trunk adds growth rings beneath the bark as the stem thickens.\",\"In autumn, many kinds drop their leaves, which collect and decay on the ground.\",\"Flowers open on some kinds, allowing insects to carry pollen between blooms.\",\"After pollination, some kinds develop fruits containing seeds that can later sprout.\",\"A seedling sends roots downward and a shoot upward as it begins growing.\",\"Its branches extend outward, reaching toward open space where leaves can receive sunlight.\",\"During dry weather, roots may grow deeper as the plant searches for moisture.\",\"Bark covers the trunk and helps protect living tissues from injury and drying.\",\"Some kinds lose leaves in winter, while evergreen kinds keep foliage through cold months.\",\"Birds may perch among its branches, then fly away when startled.\",\"Strong roots anchor the trunk, helping it remain upright during ordinary winds.\",\"As it ages, its trunk and branches continue growing while older parts may die.\"]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -2252,10 +2283,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 169,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 847,
+          "output_tokens_details": {
+            "reasoning_tokens": 582
+          },
+          "total_tokens": 1016
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457796.411628
     }
   }
 }
