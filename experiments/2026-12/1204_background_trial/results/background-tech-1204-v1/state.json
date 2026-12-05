@@ -1051,17 +1051,20 @@
       "observed_terminal_at": 1796457665.0655856
     },
     "effort-06-medium": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457345.0183623,
       "response_id": "resp_0d9e1b8ec82f72c2006b13c383238487d19d7b161c6cbecd44",
       "response": {
         "id": "resp_0d9e1b8ec82f72c2006b13c383238487d19d7b161c6cbecd44",
         "object": "response",
         "created_at": 1796457347,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457664,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -1074,7 +1077,29 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_0d9e1b8ec82f72c2006b13c4b1ccd487d189e97a2cf076c51e",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_0d9e1b8ec82f72c2006b13c4bbc49487d1a5f027edf4c39ea8",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"audits\":[{\"id\":\"c02-01-20-explore-X-situation-01-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Natural leash-walking scene with dog-typical behavior; no target name or alias appears.\"},{\"id\":\"c02-01-20-explore-X-situation-02-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Plausible search-and-rescue behavior for a working dog; clearly unlike a tree, and no target name or alias appears.\"},{\"id\":\"c02-01-20-explore-X-situation-03-r0\",\"naturalness\":4,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"A plausible veterinary visit for a household pet; the animal-care details distinguish it from a tree, and no target name or alias appears.\"},{\"id\":\"c02-01-20-explore-X-situation-04-r0\",\"naturalness\":4,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Barking to guard livestock is plausible dog behavior and clearly distinguishes the target from a tree; no target name or alias appears.\"},{\"id\":\"c02-01-20-explore-X-situation-05-r0\",\"naturalness\":4,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"A coated companion shaking off snow is plausible and distinguishes an animal from a tree; no target name or alias appears.\"},{\"id\":\"c02-01-20-explore-X-situation-06-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Agility-course behavior is characteristic of a trained dog and clearly unlike a tree; no target name or alias appears.\"},{\"id\":\"c02-01-20-explore-X-situation-07-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"A service animal accompanying a blind handler is a plausible dog-related scene and distinguishes the target from a tree; no target name or alias appears.\"},{\"id\":\"c02-01-20-explore-X-situation-08-r0\",\"naturalness\":5,\"facts\":\"pass\",\"form\":\"pass\",\"style\":\"pass\",\"discriminative\":\"pass\",\"exposure\":\"pass\",\"reason\":\"Fetching a ball is plausible family-pet behavior and clearly distinguishes the target from a tree; no target name or alias appears.\"}]}</final>"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -1119,10 +1144,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 730,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 955,
+          "output_tokens_details": {
+            "reasoning_tokens": 353
+          },
+          "total_tokens": 1685
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457667.203164
     },
     "effort-08-low": {
       "status": "queued",
