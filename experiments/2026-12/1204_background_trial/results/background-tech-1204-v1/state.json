@@ -1275,14 +1275,14 @@
       "observed_terminal_at": 1796457710.1822062
     },
     "effort-05-medium": {
-      "status": "queued",
+      "status": "in_progress",
       "submitted_at": 1796457366.704083,
       "response_id": "resp_03165f8c20295426006b13c399226887d0ba4eb0556ca694b4",
       "response": {
         "id": "resp_03165f8c20295426006b13c399226887d0ba4eb0556ca694b4",
         "object": "response",
         "created_at": 1796457369,
-        "status": "queued",
+        "status": "in_progress",
         "access_programs": null,
         "background": true,
         "completed_at": null,
@@ -1349,17 +1349,20 @@
       }
     },
     "effort-00-low": {
-      "status": "queued",
+      "status": "completed",
       "submitted_at": 1796457378.2603033,
       "response_id": "resp_0f2eeefbbbfe2279006b13c3a4281887d0bbc7a7d4b157715c",
       "response": {
         "id": "resp_0f2eeefbbbfe2279006b13c3a4281887d0bbc7a7d4b157715c",
         "object": "response",
         "created_at": 1796457380,
-        "status": "queued",
+        "status": "completed",
         "access_programs": null,
         "background": true,
-        "completed_at": null,
+        "billing": {
+          "payer": "developer"
+        },
+        "completed_at": 1796457694,
         "error": null,
         "frequency_penalty": 0.0,
         "image": {
@@ -1372,7 +1375,35 @@
         "max_tool_calls": null,
         "model": "gpt-6-luna",
         "moderation": null,
-        "output": [],
+        "output": [
+          {
+            "id": "rs_0f2eeefbbbfe2279006b13c4d24fe487d0b78b7c530a2aa849",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "rs_0f2eeefbbbfe2279006b13c4da4cc087d08fbc6706e7397418",
+            "type": "reasoning",
+            "content": [],
+            "summary": []
+          },
+          {
+            "id": "msg_0f2eeefbbbfe2279006b13c4dbddf087d0b9fde188e38a5104",
+            "type": "message",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "annotations": [],
+                "logprobs": [],
+                "text": "{\"sentences\":[\"The animal has four limbs ending in paws, with claws extending from its toes.\",\"Its muzzle projects forward from a skull bearing ears that may stand upright or fold.\",\"A coat of fur covers much of its skin, ranging from short to long.\",\"The tail extends from the hindquarters and may be straight, curled, or feathered.\",\"Dark, moist nose leather sits at the tip of the muzzle.\",\"Its forward-facing eyes vary in color, often appearing brown.\",\"Pointed teeth line the upper and lower jaws among smaller teeth.\",\"Cushioned pads beneath the toes help absorb contact with the ground.\",\"The neck joins the head to a torso that may be compact or elongated.\",\"Whiskers emerge from small follicles around the muzzle and above the eyes.\",\"Ears may stand erect, hang beside the head, or fold at their tips.\",\"Fur patterns include solid colors, patches, stripes, and mixed markings.\",\"Many familiar body shapes have a broad chest that narrows toward the waist.\",\"The hind legs are often muscular, with joints shaped for running and jumping.\",\"The tongue is pink in many individuals and rests behind the front teeth.\",\"Small visible claws curve from the ends of the toes.\"]}"
+              }
+            ],
+            "phase": "final_answer",
+            "role": "assistant"
+          }
+        ],
         "parallel_tool_calls": true,
         "presence_penalty": 0.0,
         "previous_response_id": null,
@@ -1417,10 +1448,26 @@
         "top_logprobs": 0,
         "top_p": 0.98,
         "truncation": "disabled",
-        "usage": null,
+        "usage": {
+          "input_tokens": 173,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 870,
+          "output_tokens_details": {
+            "reasoning_tokens": 623
+          },
+          "total_tokens": 1043
+        },
         "user": null,
         "metadata": {}
-      }
+      },
+      "observed_terminal_at": 1796457713.1792
     },
     "effort-05-low": {
       "status": "queued",
