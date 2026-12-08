@@ -1,5 +1,7 @@
 # ローカル／Colab運用
 
+> 次期runは[統合プロトコル v0.100](../docs/main_experiment_protocol_v0_100.md)と[実装指示書](../docs/main_experiment_implementation_handoff.md)を優先。以下は旧runの実装・運用記録。新runのBackground・25 X設定は未実装。
+
 研究プロトコル v0.99 の条件は変更しない。**新版 phase1-tech-003 は末尾の「ローカル保存基盤 v2」を優先。旧版の運用説明は旧run用。**GPU不要な01/02/04/05/06/07/11/12をローカル優先、03/08/09/10は計算資源に応じColab GPUを利用する方針。現在実装済みは01/02のみ。
 
 ## 初回セットアップ（macOS/Linux）
