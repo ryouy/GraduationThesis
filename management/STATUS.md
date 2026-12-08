@@ -1,0 +1,32 @@
+# MASTER｜全20工程の進捗ダッシュボード
+
+初期確認：2026-12-09、基準main `7484339a2bdbe772138d5613a367348f9de4364b`。[プロトコル](../docs/main_experiment_protocol_v0_100.md)に対する新runの開発進捗。旧ノートブック存在は新版完成を意味しない。実験の実測進捗は[既存run表示](../README.md#本実験の進捗)と区別する。
+
+**新版実装レビュー済み 0/20｜新版無料テスト確認済み 0/20｜新版実データ検証済み 0/20｜正式実験 0/20**
+
+共通基盤：旧実装あり、新版移行未着手。次の作業はMASTERのconfig/schema/scheduler/ledger整備。各担当の着手は契約とMASTERの指示に従う。
+
+| ID | 工程 | 既存ファイル | 新版実装 | 無料テスト | 実データ | 正式実験 | 証拠・報告 |
+|---|---|---|---|---|---|---|---|
+| 01 | 概念候補生成 | [旧版あり](../main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/01.md) |
+| 02 | Probe説明文生成・監査 | [旧版あり](../main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/02.md) |
+| 03 | Probe用Hidden State抽出 | [旧版あり](../main_experiment/notebooks/phase_02_training/03_probe_hidden_states.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/03.md) |
+| 04 | Probe学習・評価 | [旧版あり](../main_experiment/notebooks/phase_02_training/04_probe_training.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/04.md) |
+| 05 | 概念ペア選定・正式確認 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/05.md) |
+| 06 | Cue候補生成 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/06.md) |
+| 07 | Cue選定・監査 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/07.md) |
+| 08 | 本実験Hidden State | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/08.md) |
+| 09 | 内部表現測定 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/09.md) |
+| 10 | 原回答生成 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/10.md) |
+| 11 | 最終回答評価 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/11.md) |
+| 12a | 概念別分析 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12a.md) |
+| 12b | 混合効果モデル | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12b.md) |
+| 12c | 指示条件間比較 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12c.md) |
+| 12d | 層別分析 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12d.md) |
+| 12e | カテゴリー別分析 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12e.md) |
+| 12f | Probe/Lens比較 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12f.md) |
+| 12g | 内部表現・出力対応 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12g.md) |
+| 12h | 感度・頑健性分析 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12h.md) |
+| 12i | 図表・報告書 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12i.md) |
+
+更新者はMASTERのみ。報告・PR差分・テスト証拠・manifest確認後に更新し、SHA/PR、日時、残り問題を記録する。担当チャットの作業中表示は実験完了数ではない。表示はGitHubに保存された時点の静的な表であり自動同期ではない。

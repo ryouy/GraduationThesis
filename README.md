@@ -14,6 +14,12 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 > **2026-12-09 最新仕様：[本実験・統合プロトコル v0.100](docs/main_experiment_protocol_v0_100.md)**。初回25 X（5カテゴリー×5）、24時間以内のPhase 1–2準備を目標。Probe 32/16/32、Cue140、全件監査、Background 2h候補、予算20 USD。次回のコード実装は必ずこの仕様を優先。旧v0.99・旧run・下部の旧設定進捗は履歴。24時間達成・実装・v1.0凍結は未確認。
 
+## 研究開発管理｜00 MASTER ＋ 20担当チャット
+
+**[管理ポータル](management/README.md)** ｜ [MASTER指示書](management/MASTER.md) ｜ [全20工程の進捗](management/STATUS.md) ｜ [依存関係](management/DEPENDENCIES.md)
+
+各ノートブックを専用担当が開発し、個別ブランチ・PR・作業報告でMASTERがレビューする。正本はGitHub。既存研究コード・旧runは変更しない。チャット間通知は手動。管理表は開発状況であり、本実験の実測進捗とは別。
+
 ## 次回チャット・開発エージェントへの引き継ぎ
 
 [実装指示書](docs/main_experiment_implementation_handoff.md) を最初に読み、v0.100に従って新run用コードを整備する。過去の50/100概念方針は履歴であり現行仕様ではない。
