@@ -1,8 +1,8 @@
 # 本実験 共通基盤
 
-[統合プロトコル v0.99](../docs/main_experiment_protocol_v0_99.md) ｜ [本実験の進捗](../README.md#本実験の進捗) ｜ [リポジトリTOP](../README.md)
+[最新統合プロトコル v0.100](../docs/main_experiment_protocol_v0_100.md) ｜ [実装指示書](../docs/main_experiment_implementation_handoff.md) ｜ [本実験の進捗](../README.md#本実験の進捗) ｜ [リポジトリTOP](../README.md)
 
-**2026-12-03：50 Xを新しい本実験目標とする。** [規模変更方針](../docs/main_experiment_scope_revision_20261203.md) と [最新の変更・高速化一覧](../README.md#2026-12-03本実験の変更方針高速化) を参照。現行config・固定runは旧v0.99のまま保存し、次期runで32/16/32文等を一括移行する。Cue初期140は暫定維持。
+**2026-12-09：次期runは25 X・24時間準備目標。** v0.100を唯一の優先仕様とする。既存config・コード・固定runは旧版であり未移行。以下は既存実装の説明で、新run仕様との矛盾はv0.100を優先する。
 
 **Phase 1技術試験・Phase 2実装段階。** 01/02の通常API・Batch移行を実行確認済み。03/04の探索部分を実装。GPU・Release実機確認、正式採択・本実験は未実施。設定の未確定箇所（費用、追加モデルrevision、実装定数など）は埋めずに残しています。v1.0凍結前の本実験開始は禁止です。
 
