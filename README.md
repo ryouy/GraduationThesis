@@ -14,6 +14,16 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 > **2026-12-09 最新仕様：[本実験・統合プロトコル v0.100](docs/main_experiment_protocol_v0_100.md)**。初回25 X（5カテゴリー×5）、24時間以内のPhase 1–2準備を目標。Probe 32/16/32、Cue140、全件監査、Background 2h候補、予算20 USD。次回のコード実装は必ずこの仕様を優先。旧v0.99・旧run・下部の旧設定進捗は履歴。24時間達成・実装・v1.0凍結は未確認。
 
+
+## v0.100｜生成開始用ノートブック
+
+| 工程 | Notebook | Colab |
+|---|---|---|
+| 01 概念候補生成 | [GitHub](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb) |
+| 02 Probe説明文生成 | [GitHub](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb) |
+
+**有料実行はColabのローカルランタイム（Mac等の永続ディスク）専用。** ホスト型Colabは閲覧のみ。旧Notebookは保持。固定コード `724e9a09248413aca3c8736eb1f50d73eb821334`、同一run・予算を使用。01/02暫定実装、実API未開始。 [実行ガイド](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/V0100_START.md)
+
 ## 研究開発管理｜00 MASTER ＋ 20担当チャット
 
 **[管理ポータル](management/README.md)** ｜ [MASTER指示書](management/MASTER.md) ｜ [全20工程の進捗](management/STATUS.md) ｜ [依存関係](management/DEPENDENCIES.md)

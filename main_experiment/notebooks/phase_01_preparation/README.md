@@ -1,5 +1,16 @@
 # Phase 1：候補・Probe説明文準備
 
+## v0.100｜生成開始用ノートブック
+
+| 工程 | Notebook | Colab |
+|---|---|---|
+| 01 概念候補生成 | [GitHub](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb) |
+| 02 Probe説明文生成 | [GitHub](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb) |
+
+**有料実行はColabのローカルランタイム（Mac等の永続ディスク）専用。** ホスト型Colabは閲覧のみ。旧Notebookは保持。固定コード `724e9a09248413aca3c8736eb1f50d73eb821334`、同一run・予算を使用。01/02暫定実装、実API未開始。 [実行ガイド](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/V0100_START.md)
+
+
+
 v0.99の研究条件を継承する実装。**最新のphase1-tech-003は末尾のSQLite・native Git版を優先。以前のColab・REST手順は旧run専用。**旧版phase1-tech-002の01実API試験は完了。新版保存層の実API試験・02人手監査・正式採択は未実施。Phase 2以降はまだ作成しない。
 
 | ノートブック | 役割 | Colab |

@@ -20,3 +20,15 @@ python -m main_experiment.run_v0100_phase1 --step 02 --paid --budget 20 --confir
 進捗は main_experiment/runs/v0100-preparation-001/progress.md。旧README集計を上書きしない。
 
 後工程の新コードを同一runに接続するための固定SHA移行手続きは未実装。01/02の再開には同一checkoutを使用し、他工程のコードを無断で切り替えない。
+
+## v0.100｜生成開始用ノートブック
+
+| 工程 | Notebook | Colab |
+|---|---|---|
+| 01 概念候補生成 | [GitHub](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb) |
+| 02 Probe説明文生成 | [GitHub](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb) |
+
+**有料実行はColabのローカルランタイム（Mac等の永続ディスク）専用。** ホスト型Colabは閲覧のみ。旧Notebookは保持。固定コード `724e9a09248413aca3c8736eb1f50d73eb821334`、同一run・予算を使用。01/02暫定実装、実API未開始。 [実行ガイド](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/V0100_START.md)
+
+### Colabローカルランタイム
+[公式接続手順](https://research.google.com/colaboratory/local-runtimes.html)を参照し、既存の仮想環境でJupyterを起動する。Colabの接続メニューからローカルランタイムを選択。既存の .env を利用するためSecretsをNotebookに書かない。接続URLのtokenは共有しない。ホスト型ColabではDRY_RUNの閲覧のみ。研究データはDriveに保存しない。Notebookに保存される出力は必要に応じて無効化する。
