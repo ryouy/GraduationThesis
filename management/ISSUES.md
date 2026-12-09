@@ -10,6 +10,7 @@
 | I006 | 中 | 03/04/05高速化案は監査・事前基準未達。06性能比較未完。旧監査を維持 | MASTER | 保留 |
 | I007 | 中 | プロトコル9.4に旧10カテゴリー表記が残る。新25 X/5カテゴリーが優先、修正はMASTER管理 | MASTER | 表記修正待ち |
 | I008 | 中 | v1.00命名の希望は会話にあるが現行正本ファイルはv0.100。改名はリンク一括更新と版状態の明示が必要 | MASTER | 未変更 |
-| I009 | 中 | GitHub Pages/CIの現行成功状態をMASTERが確認（過去の修正コミットあり） | MASTER | 未確認 |
+| I009 | 中 | GitHub Pages/CIの現行成功状態をMASTERが確認 | MASTER | Pages成功（886dcbe、[run](https://github.com/ryouy/GraduationThesis/actions/runs/48112765497)）、Phase1専用CI未確認 |
+| I010 | 高 | 旧run manifestに回収未完了・準備済みジョブ。新runの共有待機枠・予算確認前に実状態照会。旧run非変更・再送禁止 | MASTER | 保存時点確認済み、provider未照会（[監査](MASTER_AUDIT_20261209.md)） |
 
 新規問題は証拠・影響・再現条件・担当・対応案を追加。解決時は根拠SHA/PR・日時を残す。
