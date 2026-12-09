@@ -7,7 +7,7 @@
 
 ## 初回の最優先タスク
 - 旧01〜04と新仕様を照合。新run専用config/schema、固定ID・型・必須列、manifest契約、検証器を先に固定し、DEPENDENCIESに実際のパスとschema版を追記。旧config/run/固定SHAは保持。
-- 2h Background・共有待機枠、正確な入力計数、SQLite/native Git単一writer、予算、復元、24h時計、20h再評価、24h停止の共通機構を無料モックで実装・試験。旧Batch fallbackと通常API枠を尊重。
+- 2h Background・共有待機枠、正確な入力計数、GitHub直接チェックポイント（通常Colab優先）または既存SQLite/native Git単一writer、予算、復元、24h時計、20h再評価、24h停止の共通機構を実装する。研究者指示により独立無料試験は省略し、未検証を明記。旧Batch fallbackと通常API枠を尊重。
 - 共通基盤のコミットと担当別許可範囲を確定して01/02へ着手指示。後工程は契約確定後に合成入力で並行開発可。
 - 01〜12i全20本を対象。既存01〜04も移行が必要。20本を同時に実行しない。
 

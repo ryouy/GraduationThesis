@@ -12,7 +12,7 @@
 |---|---|
 | 25 X、32/16/32、Cue140＋最大2×40 | 採用 |
 | 2h Background、空き枠への継続投入、実入力計数 | 実装必須、統合試験通過後に有料本番で使用 |
-| SQLite・native Git・既処理再利用・GPU並行 | 採用、復元試験必須 |
+| GitHub直接チェックポイント（通常Colab優先）・既存SQLite/native Git・既処理再利用・GPU並行 | 保存方式の変更を研究者承認。復元未検証 |
 | 03 X/Y限定監査 | 35文人手確認と形式修正検証まで旧版 |
 | 04 候補削減・train重複緩和 | 不採用（品質未確認） |
 | 05 24/48組一括 | 不採用（旧基準との危険方向0件未達）、12組維持 |
@@ -535,7 +535,7 @@ GitHub Pages上に本実験のダッシュボード形式の進捗確認ペー�
 
 ### 11.8a API・保存運用（新版優先）
 
-ローカルSQLite＋native Git単一writerをCPU/API工程の正本とし、Colab GPUは固定SHA・不変チャンクを使用する。旧runは移行しない。詳細は[ローカル運用](../main_experiment/LOCAL_RUN.md)の保存基盤v2を継承し、本書の新run設定を優先する。5分目安の同期、送信前永続intent、原応答保存、非force push、結果不明時再送禁止。GitHub API毎時500上限は維持。
+通常Colabの新runはGitHubへの直接チェックポイント保存を正本とする（研究者承認）。Colabのローカル領域はキャッシュのみ。既存のローカルSQLite＋native Git方式は別runとして保持し、旧runの移行は禁止。Colab GPUは固定SHA・不変チャンクを使用する。送信前intent・原応答・予約・使用量・manifestをGitHubに確定し、非forceコミット、結果不明時再送禁止。GitHub API毎時500上限（通常450・保存予備50）は維持。実行は[新版ガイド](../main_experiment/V0100_START.md)を優先。実運用未検証。
 
 Background Responses API（background=true、background_options.completion_window=2h、Standard、非streaming）を第一実装方式とする。統合試験で枠・復元・品質・料金を確認後に既定化。失敗時は既存Batch/standardへ新runまたは未送信ジョブのみ明示切替。共有待機入力枠200000、ローカル上限180000、外部待機量を差引。旧Batchの最大10・160000上限はfallback時維持。実アカウント上限が低ければそちらを優先。公式計数を検証し、未確認なら保守的な入力上限で予約。実使用量で予約を事前過小評価しない。medium維持。実単価確認、全体API予算20 USD（統合試験別run最大1 USD、GPU別）、有料実行は明示許可。DRY_RUN既定。
 
