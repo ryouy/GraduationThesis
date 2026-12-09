@@ -108,7 +108,7 @@ def chart_files(run, base=CHART_DIR):
     phase_rows=[(f"Phase {i+1}　{PHASE_SHORT[i]}",done(run,p["steps"]),len(p["steps"]),PHASE_COLORS[i])
                 for i,p in enumerate(phases)]
     cats=run.get("categories",{}) if run else {}
-    cat_rows=[(cat,cats.get(cat,{}).get("adopted",None if run else 0),10,"#5584b3")
+    cat_rows=[(cat,cats.get(cat,{}).get("adopted",None if run else 0),config("experiment").get("target_per_category",10),"#5584b3")
               for cat in config("experiment")["categories"]]
     return {base+"/phase_progress.svg":_svg_chart("フェーズ別・完了工程数",phase_rows),
             base+"/category_progress.svg":_svg_chart("カテゴリー別・正式採択数",cat_rows)}
@@ -134,7 +134,7 @@ def render_run(run=None, *, prefix="", test=False, chart_base=CHART_DIR):
         label=("技術テスト" if test else "本実験・準備")
         header=f"**{label}：{text(run['run_id'])}**　｜　**完了工程：{done(run,all_steps)} / {len(all_steps)}**"
         if not test:
-            header+=f"　｜　**正式採択X：{num(adopted)} / 100（目標）**"
+            header+=f"　｜　**正式採択X：{num(adopted)} / {config('experiment')['target_concepts']}（目標）**"
         lines=[header,"",f"最終保存：{text(run.get('updated_at'))}　｜　[manifest]({prefix}main_experiment/runs/{quote(run['run_id'])}/manifest.json)",""]
     else:
         lines=["**本実験：未開始**　｜　**完了工程：0 / 20**　｜　**正式採択X：0 / 100（目標）**","",
@@ -166,7 +166,7 @@ def render_run(run=None, *, prefix="", test=False, chart_base=CHART_DIR):
     for cat in config("experiment")["categories"]:
         v=run.get("categories",{}).get(cat,{}) if run else {}
         default=None if run else 0
-        lines.append(f"| {cat} | {num(v.get('adopted',default))} / 10 | {num(v.get('explored',default))} / 20 | {num(v.get('confirmed',default))} | {num(v.get('audited',default))} |")
+        lines.append(f"| {cat} | {num(v.get('adopted',default))} / {config('experiment').get('target_per_category',10)} | {num(v.get('explored',default))} / {config('experiment').get('initial_x_per_category',20)} | {num(v.get('confirmed',default))} | {num(v.get('audited',default))} |")
     api=m.get("github_api",{})
     values=[("正式確認候補",m.get("formal_confirmed")),("Probe通過",m.get("probe_passed")),
             ("Cue充足ペア",m.get("cue_complete")),("人手監査済み",m.get("audited")),
@@ -231,6 +231,13 @@ def replace_section(readme,registry):
 
 def progress_files(storage,head,manifest):
     """既存READMEを固定HEADから読み、進捗領域だけ置換。manifestと同一commitで公開。"""
+    if manifest.get("run_id","").startswith("v0100-"):
+        if config("experiment")["protocol"]!="0.100":
+            raise RuntimeError("新版runには新版configが必要")
+        run=summarize(manifest)
+        path="main_experiment/runs/"+run["run_id"]
+        detail="# v0.100 Run: "+text(run["run_id"])+"\n\n"+render_run(run,prefix="../../../",test=False,chart_base=".")
+        return {path+"/progress.md":detail.encode("utf-8"),**chart_files(run,path)}
     raw=storage.read_bytes("README.md",ref=head,reserve=True)
     if raw is None:
         raise RuntimeError("READMEが見つからない")

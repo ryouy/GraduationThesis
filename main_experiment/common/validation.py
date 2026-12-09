@@ -23,11 +23,22 @@ def safe_path(value: str) -> str:
         raise ValueError("不正な保存パス")
     return str(path)
 
+_CONFIG_PROFILE = "legacy"
+
+def select_config_profile(profile):
+    global _CONFIG_PROFILE
+    if profile not in {"legacy", "v0100"}:
+        raise ValueError("unknown config profile")
+    _CONFIG_PROFILE = profile
+
+def config_directory():
+    return ROOT / ("config_v0100" if _CONFIG_PROFILE == "v0100" else "config")
+
 def config(name):
-    return json.loads((ROOT / "config" / (safe_id(name) + ".json")).read_text(encoding="utf-8"))
+    return json.loads((config_directory() / (safe_id(name) + ".json")).read_text(encoding="utf-8"))
 
 def config_digest():
-    data = {x.name: json.loads(x.read_text(encoding="utf-8")) for x in sorted((ROOT / "config").glob("*.json"))}
+    data = {x.name: json.loads(x.read_text(encoding="utf-8")) for x in sorted(config_directory().glob("*.json"))}
     return sha256(json_bytes(data))
 
 def validate_notebook(notebook):

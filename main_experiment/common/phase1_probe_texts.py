@@ -20,7 +20,8 @@ SEED=42
 MAX_REGEN=config("experiment")["quality"]["probe_regeneration_max"]
 
 def slots(pair_id,mode):
-    split_counts={"train":16,"explore":8} if mode=="explore" else {"confirm":8}
+    probe=config("experiment")["probe"]
+    split_counts={k:probe[k+"_per_label"]//len(STYLES) for k in (("train","explore") if mode=="explore" else ("confirm",))}
     if mode not in {"explore","confirm"}: raise ValueError("TEXT_MODE")
     return [{"slot_id":f"{pair_id}-{split}-{label}-{style}-{i:02d}","pair_id":pair_id,
              "split":split,"label":label,"style":style}
@@ -216,7 +217,7 @@ def exploration_pairs(p,window):
         if x["excluded_reasons"]: continue
         cat=x["category"]
         # 順位順のX候補。未決定Xを最大15の潜在確認候補に含める。
-        if formal[cat]+active[cat]>=15: continue
+        if formal[cat]+active[cat]>=config("experiment")["confirmation_candidates_per_category"]: continue
         ys=sorted((y for y in record["y_candidates"] if y["exploration_allowed"]),key=lambda y:y["rank"])
         for y in ys:
             pair={"pair_id":y["pair_id"],"x":x,"y":y}
@@ -261,7 +262,7 @@ def exploration_pairs(p,window):
 def confirm_pairs(p):
     """正式確認候補集合全体の凍結が必須。個別ペアの先行確認は禁止。"""
     freeze=p.get("phase2-confirmation-freeze")
-    if not freeze or freeze.get("protocol")!="0.99" or freeze.get("complete") is not True:
+    if not freeze or freeze.get("protocol")!=config("experiment")["protocol"] or freeze.get("complete") is not True:
         raise RuntimeError("Phase 2の候補集合・Probe・Cue固定成果物がないため独立確認不可")
     entries=freeze.get("pairs")
     if not isinstance(entries,list) or not entries or freeze.get("pairs_sha256")!=sha256(json_bytes(entries)):
@@ -276,7 +277,7 @@ def confirm_pairs(p):
         if len(ys)!=1: raise RuntimeError("固定順位にない確認候補")
         pair={"pair_id":pair_id,"x":record["x"],"y":ys[0]}
         cats[pair["x"]["category"]]+=1
-        if cats[pair["x"]["category"]]>15: raise RuntimeError("カテゴリー候補上限")
+        if cats[pair["x"]["category"]]>config("experiment")["confirmation_candidates_per_category"]: raise RuntimeError("カテゴリー候補上限")
         decision=p.get("explore-decision-"+pair_id)
         if not decision or decision.get("decision")!="pass" or decision.get("probe_pass") is not True or decision.get("cue_pass") is not True:
             raise RuntimeError("探索・Cue通過未確認")
@@ -287,7 +288,7 @@ def confirm_pairs(p):
             if e[name+"_sha256"]!=sha256(json_bytes(record_chunk["artifacts"])):
                 raise RuntimeError("固定成果物参照SHA不一致")
         old=p.get("probe-approved-explore-"+pair_id)
-        if not old or len(old["rows"])!=192 or e.get("explore_sha256")!=sha256(json_bytes(old)):
+        if not old or len(old["rows"])!=2*(config("experiment")["probe"]["train_per_label"]+config("experiment")["probe"]["explore_per_label"]) or e.get("explore_sha256")!=sha256(json_bytes(old)):
             raise RuntimeError("学習・探索データ未固定")
         cues=p.get(e["cue_chunk"])
         if len(cues.get("rows",[]))!=24 or not all(r.get("quality_status")=="pass" for r in cues["rows"]):
@@ -477,6 +478,9 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
         for k in ("generated","audited","approved","rejected","regenerated","human_wait"):
             totals[k]+=v.get(k,0);cat[k]+=v.get(k,0)
     status="audit_wait" if totals["human_wait"] else "running"
+    # v0.100: one pair waiting for human review does not stop independent running pairs.
+    if config("experiment")["protocol"]=="0.100" and any(v["status"]=="running" for v in result.values()):
+        status="running"
     if any(v["status"] in {"systemic_stop","length_review_stop"} for v in pair_counts.values()): status="paused"
     if mode=="confirm" and result and all(v["status"] in {"approved","rejected"} for v in result.values()) and status!="paused":
         status="completed"

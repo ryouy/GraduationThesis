@@ -153,6 +153,13 @@ class Phase1:
     def dispatch(self, *, submit=True):
         # 入力は保存済み依存成果物からのみ作成される。全件を一括投入せず空き枠を補充。
         reqs=[r for _,r in sorted(self.wanted.items()) if r["custom_id"] not in self.index]
+        if config("experiment")["protocol"]=="0.100":
+            from datetime import datetime, timezone
+            started=datetime.fromisoformat(self.cp.manifest["created_at"].replace("Z","+00:00"))
+            elapsed=(datetime.now(timezone.utc)-started).total_seconds()/3600
+            if elapsed>=24 or (elapsed>=20 and not getattr(self,"allow_after_20h",False)):
+                self.preparation_stop=True
+                return {"blocked":["20h review / 24h new submissions stopped"],"queue":self.scheduler.snapshot()}
         if not submit or self.blocked:
             return {"blocked":list(self.blocked),"queue":self.scheduler.snapshot()}
         if self.scheduler.snapshot()["ambiguous_ids"]:

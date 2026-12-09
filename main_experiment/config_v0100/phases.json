@@ -1,0 +1,173 @@
+{
+  "phases": [
+    {
+      "id": "phase_01_preparation",
+      "label": "候補・説明文の準備",
+      "steps": [
+        {
+          "id": "01_concept_candidates",
+          "label": "X/Y候補・距離・順位",
+          "unit": "X候補",
+          "target": 50,
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
+        },
+        {
+          "id": "02_probe_text_generation",
+          "label": "Probe説明文生成・監査",
+          "unit": "説明文",
+          "target": 4000,
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
+        }
+      ]
+    },
+    {
+      "id": "phase_02_training",
+      "label": "Probe学習・概念採択・Cue準備",
+      "steps": [
+        {
+          "id": "03_probe_hidden_states",
+          "label": "Probe用全層特徴量",
+          "unit": "入力",
+          "target": null,
+          "environment": "GPU"
+        },
+        {
+          "id": "04_probe_training",
+          "label": "Probe学習・探索・独立確認",
+          "unit": "ペア",
+          "target": null,
+          "environment": "CPU"
+        },
+        {
+          "id": "05_concept_selection",
+          "label": "正式概念選定",
+          "unit": "X",
+          "target": 25,
+          "environment": "CPU"
+        },
+        {
+          "id": "06_cue_generation",
+          "label": "Cue候補・追加生成",
+          "unit": "候補文",
+          "target": 3500,
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
+        },
+        {
+          "id": "07_cue_selection",
+          "label": "距離・品質・joint選定",
+          "unit": "採択Cue",
+          "target": 600,
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
+        }
+      ]
+    },
+    {
+      "id": "phase_03_inference",
+      "label": "本実験",
+      "steps": [
+        {
+          "id": "08_main_hidden_states",
+          "label": "生成直前の全層特徴量",
+          "unit": "入力",
+          "target": 1250,
+          "environment": "GPU"
+        },
+        {
+          "id": "09_internal_measurement",
+          "label": "Probe・Logit Lens測定",
+          "unit": "入力",
+          "target": 1250,
+          "environment": "GPU/CPU"
+        },
+        {
+          "id": "10_response_generation",
+          "label": "原回答生成",
+          "unit": "回答",
+          "target": 6250,
+          "environment": "GPU"
+        }
+      ]
+    },
+    {
+      "id": "phase_04_analysis",
+      "label": "評価・統計・可視化",
+      "steps": [
+        {
+          "id": "11_response_evaluation",
+          "label": "最終出力評価",
+          "unit": "回答",
+          "target": 6250,
+          "environment": "CPU/API",
+          "api_mode_default": "batch"
+        },
+        {
+          "id": "12a_concept_analysis",
+          "label": "概念別相関・回帰",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        },
+        {
+          "id": "12b_mixed_effects",
+          "label": "混合効果モデル",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        },
+        {
+          "id": "12c_condition_analysis",
+          "label": "条件比較",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        },
+        {
+          "id": "12d_layer_analysis",
+          "label": "層別分析",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        },
+        {
+          "id": "12e_category_analysis",
+          "label": "カテゴリー比較",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        },
+        {
+          "id": "12f_metric_comparison",
+          "label": "指標比較",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        },
+        {
+          "id": "12g_output_analysis",
+          "label": "出力との対応",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        },
+        {
+          "id": "12h_sensitivity_analysis",
+          "label": "感度分析",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        },
+        {
+          "id": "12i_visualization",
+          "label": "図表・レポート",
+          "unit": "分析",
+          "target": 1,
+          "environment": "CPU"
+        }
+      ]
+    }
+  ]
+}

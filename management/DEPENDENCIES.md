@@ -39,11 +39,11 @@ run_id・protocol/schema/code SHA・model/tokenizer/embedding revision、候補/
 ## 物理契約の確定欄（MASTERのみ）
 | 契約 | 状態 | 実装・schema版 |
 |---|---|---|
-| 新run config/manifest | 未確定 | 旧版と分離 |
-| 01候補・05状態遷移 | 未確定 | |
-| 02文・品質/重複監査 | 未確定 | |
+| 新run config/manifest | 暫定実装・未検証 | main_experiment/config_v0100、manifest schema 1 + protocol 0.100 / contract_version phase1-v0.1。PR #2 |
+| 01候補・05状態遷移 | 01暫定、05未実装 | manifest chunks x-fixed / rank-{x_id} → data.json（x, y_candidates）、固定ID cNN-NN、pair_id cNN-NN-NN。予備XのY生成は未実装 |
+| 02文・品質/重複監査 | 探索暫定・未検証 | manifest chunks probe-approved-explore-{pair_id} → data.json / probe_texts.csv。96文、slot_id・id・pair_id・split・label・style・text・quality_status。03以降正式契約未確定 |
 | 03特徴量・04 Probe/独立確認 | 未確定 | |
 | 06/07 Cue・凍結集合 | 未確定 | |
 | 08入力・09内部指標・10原回答 | 未確定 | |
 | 11採点・12分析・図表 | 未確定 | |
-| API/保存/進捗 | 未確定 | |
+| API/保存/進捗 | 暫定・未検証 | 既存Batch scheduler、SQLite/native Git、v0100独立progress.md。Background・全工程契約未実装 |

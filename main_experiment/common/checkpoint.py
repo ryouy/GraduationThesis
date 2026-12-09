@@ -15,6 +15,11 @@ class Checkpoint:
         self.manifest={"schema":1,"run_id":run_id,"mode":mode,"code_commit":code_commit,
                        "config_sha256":config_sha256,"created_at":utc_now(),"updated_at":None,
                        "chunks":{},"steps":{},"categories":{},"metrics":{}}
+        if run_id.startswith("v0100-"):
+            from .validation import config
+            if config("experiment")["protocol"]!="0.100":
+                raise RuntimeError("v0.100 config required")
+            self.manifest.update(protocol="0.100",contract_version="phase1-v0.1")
         raw=storage.read_bytes(self.path,ref=self.head,missing_ok=True)
         if raw is not None:
             import json
@@ -22,6 +27,8 @@ class Checkpoint:
             for k in ("schema","run_id","mode","code_commit","config_sha256"):
                 if previous.get(k)!=self.manifest[k]:
                     raise RuntimeError("run identity mismatch: "+k)
+            if run_id.startswith("v0100-") and (previous.get("protocol"),previous.get("contract_version"))!=("0.100","phase1-v0.1"):
+                raise RuntimeError("new run contract mismatch")
             self.manifest=previous
 
     def _commit_with_rebase(self, files, updated, message):
