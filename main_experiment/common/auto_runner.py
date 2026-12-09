@@ -33,6 +33,8 @@ def stop_reason(phase,result):
         return "API結果不明。管理画面との照合が必要。自動再送しません。"
     if p.get("errors") or phase.blocked:
         return "API失敗・未確定結果。保存済みIDとエラーを確認してください: "+str(p.get("errors") or phase.blocked)
+    if getattr(phase,"preparation_stop",False) and (q["active"] or q["terminal_uncollected"]):
+        return None
     if p["status"] in {"completed","paused","audit_wait","error","rejected"}:
         return {"completed":"工程完了","paused":"品質上の停止。監査結果を確認","audit_wait":"人手監査CSVを編集後、再実行","error":"エラーを確認","rejected":"不合格"}[p["status"]]
     pairs=result.get("pairs")

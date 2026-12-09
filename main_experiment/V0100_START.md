@@ -18,3 +18,5 @@ python -m main_experiment.run_v0100_phase1 --step 02 --paid --budget 20 --confir
 ```
 --paid なしは送信しない。02の人手監査と03/04/05判定を飛ばさない。
 進捗は main_experiment/runs/v0100-preparation-001/progress.md。旧README集計を上書きしない。
+
+後工程の新コードを同一runに接続するための固定SHA移行手続きは未実装。01/02の再開には同一checkoutを使用し、他工程のコードを無断で切り替えない。

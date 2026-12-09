@@ -1,4 +1,4 @@
-"""ローカル長時間実行入口。固定commitのcheckoutから python -m main_experiment.run_phase1。"""
+"""ローカル長時間実行入口。固定commitのcheckoutから python -m main_experiment.run_v0100_phase1。"""
 import argparse
 import subprocess
 from pathlib import Path
@@ -17,7 +17,7 @@ def parser():
     p.add_argument("--run-id",default="v0100-preparation-001")
     p.add_argument("--paid",action="store_true",help="明示的なAPI使用許可")
     p.add_argument("--budget",type=float,default=None)
-    p.add_argument("--mode",choices=["batch"],default="batch",help="既定は技術試験standard、本番batch")
+    p.add_argument("--mode",choices=["batch"],default="batch",help="暫定Batch fallback")
     p.add_argument("--main",action="store_true")
     p.add_argument("--reviewed",action="store_true",help="技術試験のレビューと全候補準備を許可")
     p.add_argument("--max-items",type=int,default=50)
@@ -28,7 +28,7 @@ def parser():
     p.add_argument("--confirmed-idle",action="store_true")
     p.add_argument("--allow-transport-upgrade",action="store_true")
     p.add_argument("--text-mode",choices=["explore","confirm"],default="explore")
-    p.add_argument("--pair-window",type=int,default=2)
+    p.add_argument("--pair-window",type=int,default=40)
     p.add_argument("--once",action="store_true")
     p.add_argument("--confirm-prices",action="store_true",help="実単価確認済み")
     p.add_argument("--allow-after-20h",action="store_true",help="残予算と残時間再評価済み")
@@ -75,8 +75,11 @@ def main(argv=None):
         phase.allow_after_20h=a.allow_after_20h
         def guarded_tick():
             result=tick()
-            if getattr(phase,"preparation_stop",False) and not phase.scheduler.snapshot()["active"] and not phase.scheduler.snapshot()["terminal_uncollected"]:
-                result["progress"]["status"]="paused"
+            if getattr(phase,"preparation_stop",False):
+                q=phase.scheduler.snapshot()
+                result["progress"]["status"]="running" if q["active"] or q["terminal_uncollected"] else "paused"
+                result["progress"]["message"]="Time gate: no new submissions; collect existing jobs only"
+                phase.cp.publish_progress(phase.step,result["progress"])
             return result
         result=run_automatic(phase,guarded_tick,automatic=not a.once,emit=lambda s:print(s,flush=True))
         if a.step=="02":

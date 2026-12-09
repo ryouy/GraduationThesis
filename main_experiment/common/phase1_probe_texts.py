@@ -478,6 +478,9 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
         for k in ("generated","audited","approved","rejected","regenerated","human_wait"):
             totals[k]+=v.get(k,0);cat[k]+=v.get(k,0)
     status="audit_wait" if totals["human_wait"] else "running"
+    # v0.100: one pair waiting for human review does not stop independent running pairs.
+    if config("experiment")["protocol"]=="0.100" and any(v["status"]=="running" for v in result.values()):
+        status="running"
     if any(v["status"] in {"systemic_stop","length_review_stop"} for v in pair_counts.values()): status="paused"
     if mode=="confirm" and result and all(v["status"] in {"approved","rejected"} for v in result.values()) and status!="paused":
         status="completed"
