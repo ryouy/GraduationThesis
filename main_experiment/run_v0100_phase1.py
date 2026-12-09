@@ -17,7 +17,7 @@ def parser():
     p.add_argument("--run-id",default="v0100-preparation-001")
     p.add_argument("--paid",action="store_true",help="明示的なAPI使用許可")
     p.add_argument("--budget",type=float,default=None)
-    p.add_argument("--mode",choices=["batch"],default="batch",help="暫定Batch fallback")
+    p.add_argument("--mode",choices=["background","batch"],default="batch",help="旧CLI既定はBatch。新版ローカルNotebookは明示的にbackground")
     p.add_argument("--main",action="store_true")
     p.add_argument("--reviewed",action="store_true",help="技術試験のレビューと全候補準備を許可")
     p.add_argument("--max-items",type=int,default=50)
@@ -32,6 +32,9 @@ def parser():
     p.add_argument("--text-mode",choices=["explore","confirm"],default="explore")
     p.add_argument("--pair-window",type=int,default=40)
     p.add_argument("--once",action="store_true")
+    p.add_argument("--notebook-progress",action="store_true")
+    p.add_argument("--attach-background-job")
+    p.add_argument("--attach-response-id")
     p.add_argument("--confirm-prices",action="store_true",help="実単価確認済み")
     p.add_argument("--allow-after-20h",action="store_true",help="残予算と残時間再評価済み")
     return p
@@ -49,6 +52,10 @@ def main(argv=None):
     if not a.paid:
         print("DRY_RUN: API送信・保存なし")
         return
+    if a.mode=="background" and (a.storage!="local" or not a.confirm_single_writer or not a.run_id.startswith("v0100-bg-")):
+        raise ValueError("Backgroundは新規v0100-bg- run、ローカル保存、他writer停止確認が必要")
+    if bool(a.attach_background_job)!=bool(a.attach_response_id) or (a.attach_background_job and a.mode!="background"):
+        raise ValueError("復旧にはBackground job/response IDの両方が必要")
     if a.budget is None or not 0<a.budget<=20 or not a.confirm_prices:
         raise ValueError("paid: --budget (<=20), --confirm-prices required")
     if not 0<a.account_queue_limit<=200000 or a.external_tokens<0:
@@ -81,6 +88,10 @@ def main(argv=None):
         folder=root/a.run_id/"human_audit"
         tick=(lambda:concept_tick(phase,scope,embedding,tokenizer)) if a.step=="01" else (lambda:probe_tick(phase,a.text_mode,embedding,tokenizer,folder,a.pair_window))
         phase.allow_after_20h=a.allow_after_20h
+        phase.notebook_progress=a.notebook_progress
+        if a.attach_background_job:
+            phase.api.attach_response(a.attach_background_job,a.attach_response_id)
+            if getattr(phase.cp.storage,"buffered",False): phase.cp.storage.sync(force=True)
         def guarded_tick():
             result=tick()
             if getattr(phase,"preparation_stop",False):
@@ -89,7 +100,7 @@ def main(argv=None):
                 result["progress"]["message"]="Time gate: no new submissions; collect existing jobs only"
                 phase.cp.publish_progress(phase.step,result["progress"])
             return result
-        result=run_automatic(phase,guarded_tick,automatic=not a.once,emit=lambda s:print(s,flush=True))
+        result=run_automatic(phase,guarded_tick,automatic=not a.once,interval=30 if a.mode=="background" else 300,emit=lambda s:print(s,flush=True))
         if a.step=="02":
             print("監査CSV:",folder)
         return result

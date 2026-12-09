@@ -18,11 +18,22 @@ def report(phase,result,emit=print):
     q=phase.scheduler.snapshot()
     m=phase.cp.manifest.get("metrics",{})
     r=phase.cp.storage.limiter.snapshot()
-    emit(f"{bar}{progress['status']} | X生成 {counts.get('x_generated','-')} / Y順位 {counts.get('y_ranked','-')} / 承認文 {counts.get('approved','-')} | Batch稼働 {q['active']} 待機 {q['queued']} 回収 {q['collected']} | GitHub REST（全run直近60分） {r['used_last_hour']}/500 | 費用 ${m.get('api_usd',0):.5f} + 予約 ${m.get('api_reserved_usd',0):.5f} USD")
+    emit(f"{bar}{progress['status']} | X生成 {counts.get('x_generated','-')} / Y順位 {counts.get('y_ranked','-')} / 承認文 {counts.get('approved','-')} | API稼働 {q['active']} 待機 {q['queued']} 回収 {q['collected']} | GitHub REST（全run直近60分） {r['used_last_hour']}/500 | 費用 ${m.get('api_usd',0):.5f} + 予約 ${m.get('api_reserved_usd',0):.5f} USD")
     if getattr(phase.cp.storage,"buffered",False):
         emit("保存通信: "+str(phase.cp.storage.statistics()))
     if result.get("api",{}).get("route"):
         emit("API方式: "+result["api"]["route"])
+    if getattr(phase,"notebook_progress",False):
+        import json
+        from datetime import datetime, timezone
+        jobs=[j for j in phase.api.jobs.values() if j["step_id"]==phase.step]
+        elapsed=(datetime.now(timezone.utc)-datetime.fromisoformat(phase.cp.manifest["created_at"].replace("Z","+00:00"))).total_seconds()
+        data={"step":phase.step,"status":progress["status"],"counts":counts,"target":target,"queue":q,"elapsed":elapsed,
+              "api_success":sum(len(j.get("successful_ids",[])) for j in jobs),"api_failed":sum(len(j.get("retryable_ids",[])) for j in jobs),"api_unknown":sum(len(j.get("unknown_ids",[])) for j in jobs),
+              "spent":m.get("api_usd",0),"reserved":m.get("api_reserved_usd",0),"budget":phase.api.budget,
+              "storage":phase.cp.storage.statistics() if getattr(phase.cp.storage,"buffered",False) else {},
+              "errors":progress.get("errors",[]),"api_blocked":result.get("api",{}).get("blocked",[])}
+        emit("NOTEBOOK_PROGRESS "+json.dumps(data,ensure_ascii=False))
     if counts.get("human_wait"):
         emit(f"人手監査待ち: {counts['human_wait']} 件")
 
@@ -35,12 +46,14 @@ def stop_reason(phase,result):
         return "API失敗・未確定結果。保存済みIDとエラーを確認してください: "+str(p.get("errors") or phase.blocked)
     if getattr(phase,"preparation_stop",False) and (q["active"] or q["terminal_uncollected"]):
         return None
+    if getattr(phase,"mode","batch")=="background" and (q["active"] or q["terminal_uncollected"]):
+        return None
     if p["status"] in {"completed","paused","audit_wait","error","rejected"}:
         return {"completed":"工程完了","paused":"品質上の停止。監査結果を確認","audit_wait":"人手監査CSVを編集後、再実行","error":"エラーを確認","rejected":"不合格"}[p["status"]]
     pairs=result.get("pairs")
     if pairs is not None and not any(v["status"]=="running" for v in pairs.values()):
         return "現時点の説明文処理完了。Phase 2の探索判定または候補の準備が必要。"
-    if q["queued"] and not q["active"] and not any(
+    if getattr(phase,"mode","batch")!="background" and q["queued"] and not q["active"] and not any(
             phase.scheduler._tokens(j)<=q["available_input_upper"]
             for j in phase.api.jobs.values() if j["mode"]=="batch" and j["status"] in {"prepared","uploaded"}):
         return "外部Batchの使用枠を確認してから再実行"
@@ -55,8 +68,9 @@ def sync_phase(phase,*,force=False,emit=print):
             emit(f"ローカル保存済み・未同期ファイル {storage.pending_count()}")
 
 def _run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emit=print,max_cycles=None):
-    if interval<300:
-        raise ValueError("Batch照会間隔は300秒以上")
+    minimum=30 if getattr(phase,"mode","batch")=="background" else 300
+    if interval<minimum:
+        raise ValueError("照会間隔が短すぎます")
     last=None; cycles=0
     while True:
         try:

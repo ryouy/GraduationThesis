@@ -52,7 +52,7 @@ def record_transport(cp,*,step,mode,new_code,allow_upgrade=False,initial_mode):
     elif prior==mode and not policies:
         # Even initial step policy is explicit for new runtimes.
         pass
-    if mode not in {"standard","batch","auto"}:
+    if mode not in {"standard","batch","auto","background"}:
         raise ValueError("transport mode")
     n=len(cp.manifest.get("transport_history",[]))+1
     event={"sequence":n,"step":step,"from_mode":prior,"to_mode":mode,

@@ -164,6 +164,8 @@ class Phase1:
             return {"blocked":list(self.blocked),"queue":self.scheduler.snapshot()}
         if self.scheduler.snapshot()["ambiguous_ids"]:
             return {"blocked":["API結果不明。管理画面との照合が必要"]}
+        if self.mode=="background":
+            return self.scheduler.fill(self.step,reqs)
         prepared=[(jid,j) for jid,j in self.api.jobs.items()
                   if j["step_id"]==self.step and j["mode"]=="standard" and j["status"]=="prepared"]
         route=select_route(self.mode,self.api.standard_limiter,len(reqs)+len(prepared))
@@ -212,6 +214,9 @@ class Phase1:
                 self.scheduler.enqueue("p1-"+digest,self.step,chosen)
         return {**self.scheduler.tick(submit=True),"route":route}
 
+def p_mode_mismatch(cp,mode):
+    return any(j["mode"]!=mode for j in cp.manifest.get("api_jobs",{}).values()) or any(v!=mode for v in cp.manifest.get("transport_policy",{}).values())
+
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
                github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
@@ -220,7 +225,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     root=Path(ledger_dir)
     if not re.fullmatch(r"[a-f0-9]{40}",code_commit):
         raise ValueError("固定コードcommitが必要")
-    if mode not in {"batch","standard","auto"} or run_mode not in {"test","main"}:
+    if mode not in {"batch","standard","auto","background"} or run_mode not in {"test","main"}:
         raise ValueError("mode")
     if model_size!="0.5B":
         raise ValueError("Phase 1は固定revisionの0.5Bのみ")
@@ -270,11 +275,20 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         raise RuntimeError("RESUMEと保存済みrunの有無が不一致")
     if storage_mode=="sqlite-git-v1":
         storage.claim()
-    if storage_mode=="github-checkpoint-v1" and step=="02_probe_text_generation" and cp.manifest.get("steps",{}).get("01_concept_candidates",{}).get("status")!="completed":
+    if (storage_mode=="github-checkpoint-v1" or mode=="background") and step=="02_probe_text_generation" and cp.manifest.get("steps",{}).get("01_concept_candidates",{}).get("status")!="completed":
         raise RuntimeError("01の完了・GitHub保存が必要")
-    api=ManagedAPI(OpenAI(api_key=api_key,max_retries=0),cp,budget_usd=api_budget,standard_limiter=std)
-    scheduler=BatchScheduler(api,queued_input_token_limit=queue_limit,max_active_batches=max_active_batches,
-                             external_queued_tokens=external_tokens)
+    if mode=="background":
+        if config("experiment")["protocol"]!="0.100" or storage_mode!="sqlite-git-v1" or allow_transport_upgrade:
+            raise RuntimeError("Backgroundは新版・ローカル・新run専用")
+        if existing and p_mode_mismatch(cp,mode):
+            raise RuntimeError("既存runの方式変更禁止")
+        from .background_api import BackgroundAPI, BackgroundScheduler
+        api=BackgroundAPI(OpenAI(api_key=api_key,max_retries=0,timeout=60),cp,budget_usd=api_budget,standard_limiter=std)
+        scheduler=BackgroundScheduler(api,queued_input_token_limit=queue_limit,external_queued_tokens=external_tokens)
+    else:
+        api=ManagedAPI(OpenAI(api_key=api_key,max_retries=0),cp,budget_usd=api_budget,standard_limiter=std)
+        scheduler=BatchScheduler(api,queued_input_token_limit=queue_limit,max_active_batches=max_active_batches,
+                                 external_queued_tokens=external_tokens)
     p=Phase1(cp,api,scheduler,step,mode)
     p.cache_dir=root/"cache"/safe_id(run_id)
     p.cache_dir.mkdir(parents=True,exist_ok=True)
@@ -285,7 +299,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         original=p.get("phase1-run-settings")
         # Immutable original settings preserve initial code/API mode. Only transport has a separate history.
         expected={**frozen,"code_commit":original["code_commit"],"api_mode":original["api_mode"]}
-        if original!=expected:
+        if original!=expected or (mode=="background" and original["api_mode"]!=mode) or (original["api_mode"]=="background" and mode!=original["api_mode"]):
             raise RuntimeError("研究条件・予算等のrun設定の変更は禁止")
         if prior_code!=original["code_commit"]:
             history=cp.manifest.get("transport_history",[])
