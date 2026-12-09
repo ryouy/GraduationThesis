@@ -2,6 +2,7 @@
   "api_budget_usd": 20.0,
   "api_jobs": {
     "p1-79f01eb405e5c756dab0-0001": {
+      "batch_id": "batch_6b1975d9fc3481909f82fc576bb5f3c0",
       "bounds": {
         "xgen-c01": {
           "input": 751,
@@ -25,8 +26,9 @@
         }
       },
       "endpoint": "/v1/responses",
+      "error_file_id": null,
       "estimated_usd": 0.0,
-      "event": 4,
+      "event": 5,
       "file_id": "file-13k2kCh6hpp74VKqf2M4ux",
       "input_path": "main_experiment/runs/v0100-colab-001/checkpoints/api-p1-79f01eb405e5c756dab0-0001-0001/input.jsonl",
       "input_sha256": "ade3bfda6817a3a2aaee04f802e5e06c3d6a5dd5e96f66d7304c82ba4bf717ad",
@@ -34,6 +36,7 @@
       "job_id": "p1-79f01eb405e5c756dab0-0001",
       "mode": "batch",
       "model": "gpt-6-luna",
+      "output_file_id": null,
       "output_tokens": 0,
       "parent_job": null,
       "prices": {
@@ -41,6 +44,11 @@
         "output": 0.25
       },
       "pricing_as_of": "2026-12-03",
+      "provider_counts": {
+        "completed": 0,
+        "failed": 0,
+        "total": 0
+      },
       "reasoning_effort": "medium",
       "request_ids": [
         "xgen-c01",
@@ -51,11 +59,11 @@
       ],
       "reserved_usd": 0.01143745,
       "retryable_ids": [],
-      "status": "creating",
+      "status": "validating",
       "step_id": "01_concept_candidates",
       "successful_ids": [],
       "unknown_ids": [],
-      "updated_at": "2026-12-09T15:37:57.286406+00:00"
+      "updated_at": "2026-12-09T15:38:02.162210+00:00"
     }
   },
   "categories": {},
@@ -120,6 +128,20 @@
         }
       ],
       "saved_at": "2026-12-09T15:37:57.287160+00:00",
+      "step_id": "01_concept_candidates",
+      "units": 0
+    },
+    "api-p1-79f01eb405e5c756dab0-0001-0005": {
+      "artifacts": [
+        {
+          "bytes": 1447,
+          "git_blob_sha": "97bb180c83e4f178018b8b0cc51db7ab80ecbe6c",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-colab-001/checkpoints/api-p1-79f01eb405e5c756dab0-0001-0005/job.json",
+          "sha256": "1f4bd01d2358bfa741b0f583fa1ae20610f8031afd95eb021893fcf7c88c8c66"
+        }
+      ],
+      "saved_at": "2026-12-09T15:38:02.162901+00:00",
       "step_id": "01_concept_candidates",
       "units": 0
     },
@@ -191,10 +213,10 @@
       "bootstrap_until_epoch": 1796830597.1008432,
       "limit": 500,
       "normal_limit": 450,
-      "normal_remaining": 395,
-      "remaining": 445,
+      "normal_remaining": 388,
+      "remaining": 438,
       "server_blocked_until_epoch": 0.0,
-      "used_last_hour": 55
+      "used_last_hour": 62
     }
   },
   "mode": "main",
@@ -261,5 +283,5 @@
   "transport_policy": {
     "01_concept_candidates": "batch"
   },
-  "updated_at": "2026-12-09T15:37:57.287237+00:00"
+  "updated_at": "2026-12-09T15:38:02.162937+00:00"
 }
