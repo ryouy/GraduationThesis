@@ -1,6 +1,85 @@
 {
+  "api_budget_usd": 20.0,
+  "api_jobs": {
+    "p1-79f01eb405e5c756dab0-0001": {
+      "bounds": {
+        "xgen-c01": {
+          "input": 751,
+          "output": 9000
+        },
+        "xgen-c02": {
+          "input": 754,
+          "output": 9000
+        },
+        "xgen-c03": {
+          "input": 748,
+          "output": 9000
+        },
+        "xgen-c04": {
+          "input": 748,
+          "output": 9000
+        },
+        "xgen-c05": {
+          "input": 748,
+          "output": 9000
+        }
+      },
+      "endpoint": "/v1/responses",
+      "estimated_usd": 0.0,
+      "event": 1,
+      "input_path": "main_experiment/runs/v0100-colab-001/checkpoints/api-p1-79f01eb405e5c756dab0-0001-0001/input.jsonl",
+      "input_sha256": "ade3bfda6817a3a2aaee04f802e5e06c3d6a5dd5e96f66d7304c82ba4bf717ad",
+      "input_tokens": 0,
+      "job_id": "p1-79f01eb405e5c756dab0-0001",
+      "mode": "batch",
+      "model": "gpt-6-luna",
+      "output_tokens": 0,
+      "parent_job": null,
+      "prices": {
+        "input": 0.05,
+        "output": 0.25
+      },
+      "pricing_as_of": "2026-12-03",
+      "reasoning_effort": "medium",
+      "request_ids": [
+        "xgen-c01",
+        "xgen-c02",
+        "xgen-c03",
+        "xgen-c04",
+        "xgen-c05"
+      ],
+      "reserved_usd": 0.01143745,
+      "retryable_ids": [],
+      "status": "prepared",
+      "step_id": "01_concept_candidates",
+      "successful_ids": [],
+      "unknown_ids": [],
+      "updated_at": "2026-12-09T15:37:40.698881+00:00"
+    }
+  },
   "categories": {},
   "chunks": {
+    "api-p1-79f01eb405e5c756dab0-0001-0001": {
+      "artifacts": [
+        {
+          "bytes": 3344,
+          "git_blob_sha": "c7232b993bd61eb80a07421ef832868c4cbf3d62",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-colab-001/checkpoints/api-p1-79f01eb405e5c756dab0-0001-0001/input.jsonl",
+          "sha256": "ade3bfda6817a3a2aaee04f802e5e06c3d6a5dd5e96f66d7304c82ba4bf717ad"
+        },
+        {
+          "bytes": 1214,
+          "git_blob_sha": "29d03320e1db94907359a5978b1895db444682c2",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-colab-001/checkpoints/api-p1-79f01eb405e5c756dab0-0001-0001/job.json",
+          "sha256": "6aed95ed9b983cdbc60ef09762b55ff4da274d0b3c52a8221f3eb6687232836d"
+        }
+      ],
+      "saved_at": "2026-12-09T15:37:40.699396+00:00",
+      "step_id": "01_concept_candidates",
+      "units": 0
+    },
     "phase1-run-settings": {
       "artifacts": [
         {
@@ -42,15 +121,37 @@
   "contract_version": "phase1-v0.1",
   "created_at": "2026-12-09T15:37:27.441300+00:00",
   "metrics": {
+    "api_budget_usd": 20.0,
+    "api_reserved_usd": 0.01143745,
+    "api_tokens": 0,
+    "api_usage_by_mode": {
+      "batch": {
+        "estimated_usd": 0.0,
+        "input_tokens": 0,
+        "jobs": 1,
+        "output_tokens": 0,
+        "requests": 5,
+        "reserved_usd": 0.01143745
+      },
+      "standard": {
+        "estimated_usd": 0.0,
+        "input_tokens": 0,
+        "jobs": 0,
+        "output_tokens": 0,
+        "requests": 0,
+        "reserved_usd": 0.0
+      }
+    },
+    "api_usd": 0.0,
     "github_api": {
       "blocked_until_epoch": 1796830597.1008432,
       "bootstrap_until_epoch": 1796830597.1008432,
       "limit": 500,
       "normal_limit": 450,
-      "normal_remaining": 424,
-      "remaining": 474,
+      "normal_remaining": 417,
+      "remaining": 467,
       "server_blocked_until_epoch": 0.0,
-      "used_last_hour": 26
+      "used_last_hour": 33
     }
   },
   "mode": "main",
@@ -117,5 +218,5 @@
   "transport_policy": {
     "01_concept_candidates": "batch"
   },
-  "updated_at": "2026-12-09T15:37:36.484676+00:00"
+  "updated_at": "2026-12-09T15:37:40.699583+00:00"
 }
