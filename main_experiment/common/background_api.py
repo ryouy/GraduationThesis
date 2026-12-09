@@ -128,6 +128,7 @@ class BackgroundScheduler:
         terminal=[j for j in bg if j["status"] in TERMINAL]
         used=sum(self._tokens(j) for j in active)
         return {"active":len(active),"max_active":None,"queued":len(prepared),"terminal_uncollected":len(terminal),
+                "provider_queued":sum(j["status"]=="queued" for j in bg),"provider_running":sum(j["status"]=="in_progress" for j in bg),
                 "collected":sum(j["status"]==COLLECTED for j in bg),
                 "ambiguous_ids":[j["job_id"] for j in jobs if j["status"] in AMBIGUOUS],
                 "active_input_upper":used,"available_input_upper":max(0,self.cap-used),
@@ -153,6 +154,8 @@ class BackgroundScheduler:
         if self.snapshot()["ambiguous_ids"]:
             return {**actions,"blocked":["manual_reconciliation_required"],"queue":self.snapshot()}
         if any(j.get("retryable_ids") or j.get("unknown_ids") for j in self.manager.jobs.values()):
+            if not self.snapshot()["active"] and not self.snapshot()["terminal_uncollected"]:
+                raise RuntimeError("保存済みの失敗・結果不明ジョブを確認してください")
             return {**actions,"blocked":["failed_or_unknown_result"],"queue":self.snapshot()}
         prepared=[j for j in self.manager.jobs.values() if j["mode"]=="background" and j["status"]=="prepared" and j["step_id"]==step]
         items=[(j["job_id"],None,self._tokens(j)) for j in prepared]

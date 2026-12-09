@@ -28,7 +28,9 @@ def report(phase,result,emit=print):
         from datetime import datetime, timezone
         jobs=[j for j in phase.api.jobs.values() if j["step_id"]==phase.step]
         elapsed=(datetime.now(timezone.utc)-datetime.fromisoformat(phase.cp.manifest["created_at"].replace("Z","+00:00"))).total_seconds()
+        settings=phase.get("phase1-run-settings")["scope"]
         data={"step":phase.step,"status":progress["status"],"counts":counts,"target":target,"queue":q,"elapsed":elapsed,
+              "scope":settings,"unregistered":sum(cid not in phase.index and not any(cid in j["request_ids"] for j in jobs) for cid in phase.wanted),
               "api_success":sum(len(j.get("successful_ids",[])) for j in jobs),"api_failed":sum(len(j.get("retryable_ids",[])) for j in jobs),"api_unknown":sum(len(j.get("unknown_ids",[])) for j in jobs),
               "spent":m.get("api_usd",0),"reserved":m.get("api_reserved_usd",0),"budget":phase.api.budget,
               "storage":phase.cp.storage.statistics() if getattr(phase.cp.storage,"buffered",False) else {},
@@ -43,6 +45,8 @@ def stop_reason(phase,result):
     if q["ambiguous_ids"]:
         return "API結果不明。管理画面との照合が必要。自動再送しません。"
     if p.get("errors") or phase.blocked:
+        if getattr(phase,"mode","batch")=="background" and (q["active"] or q["terminal_uncollected"]):
+            return None
         return "API失敗・未確定結果。保存済みIDとエラーを確認してください: "+str(p.get("errors") or phase.blocked)
     if getattr(phase,"preparation_stop",False) and (q["active"] or q["terminal_uncollected"]):
         return None

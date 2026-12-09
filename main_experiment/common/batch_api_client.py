@@ -169,7 +169,7 @@ class ManagedAPI:
              "status":"prepared","event":0,"request_ids":ids,"bounds":bounds,
              "input_path":path,"input_sha256":input_sha,"prices":prices,
              "model":self.settings["model"],"reasoning_effort":self.settings["reasoning_effort"],
-             "endpoint":self.settings["endpoint"],"pricing_as_of":self.settings["pricing_as_of"],
+             "endpoint":self.settings["endpoint"],"pricing_as_of":self.settings["background"]["pricing_verified_on"] if mode=="background" else self.settings["pricing_as_of"],
              "reserved_usd":reserve,"estimated_usd":0.0,"input_tokens":0,"output_tokens":0,
              "retryable_ids":[],"unknown_ids":[],"successful_ids":[]}
         if mode=="background":
