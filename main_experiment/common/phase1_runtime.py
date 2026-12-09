@@ -214,7 +214,8 @@ class Phase1:
 
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
-               github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False):
+               github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
+               storage_mode="sqlite-git-v1",confirm_single_writer=False):
     from openai import OpenAI
     root=Path(ledger_dir)
     if not re.fullmatch(r"[a-f0-9]{40}",code_commit):
@@ -226,11 +227,33 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     limiter=RateLimiter(root/"github.json",confirmed_idle=confirmed_idle)
     std=StandardLimiter(root/"openai-standard.json",confirmed_idle=confirmed_idle)
     s=config("experiment")["storage"]
-    if is_colab():
-        raise RuntimeError("新版Phase 1のSQLiteは永続ディスクが必要。VS Code/ローカルで実行。旧runは旧SHAを使用")
-    print("ローカル保存を復元・GitHub同期状態を確認中",flush=True)
-    storage=LocalStorage(root/"storage"/safe_id(run_id),s["repository"],github_token,limiter,run_id,branch=s["branch"])
-    raw_manifest=storage.read_bytes(storage.manifest_path,missing_ok=True)
+    if storage_mode=="github-checkpoint-v1":
+        if config("experiment")["protocol"]!="0.100" or not run_id.startswith("v0100-") or mode!="batch" or allow_transport_upgrade:
+            raise RuntimeError("GitHub直接保存はv0.100の新規Batch run専用")
+        if not confirm_single_writer:
+            raise RuntimeError("前のColab/ローカル実行を停止したことを確認してください")
+        print("GitHubの永続チェックポイントを確認中",flush=True)
+        storage=GitHubStorage(s["repository"],github_token,limiter,branch=s["branch"])
+        run_root="main_experiment/runs/"+safe_id(run_id)
+        head=storage.head()
+        raw_manifest=storage.read_bytes(run_root+"/manifest.json",ref=head,missing_ok=True)
+        guard_path=run_root+"/writer.json"
+        guard=storage.read_bytes(guard_path,ref=head,missing_ok=True)
+        marker={"schema":1,"storage_mode":"github-checkpoint-v1"}
+        if guard is None:
+            if raw_manifest is not None or resume is True:
+                raise RuntimeError("既存runの保存方式を変更できません。01から新しいrun IDを使ってください")
+            storage.commit_batch({guard_path:json_bytes(marker)},expected_head=head,message="Claim GitHub checkpoint run "+run_id)
+        elif json.loads(guard)!=marker:
+            raise RuntimeError("旧ローカルrunのwriterが存在します。別run IDを使用してください")
+    elif storage_mode=="sqlite-git-v1":
+        if is_colab():
+            raise RuntimeError("SQLite方式には永続ディスクが必要です。Colabでは --storage github を使用")
+        print("ローカル保存を復元・GitHub同期状態を確認中",flush=True)
+        storage=LocalStorage(root/"storage"/safe_id(run_id),s["repository"],github_token,limiter,run_id,branch=s["branch"])
+        raw_manifest=storage.read_bytes(storage.manifest_path,missing_ok=True)
+    else:
+        raise ValueError("unknown storage mode")
     stored=json.loads(raw_manifest) if raw_manifest is not None else None
     prior_code=stored["code_commit"] if stored else code_commit
     if prior_code!=code_commit and not allow_transport_upgrade:
@@ -245,7 +268,10 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     existing=cp.manifest["chunks"].get("phase1-run-settings")
     if resume is not None and bool(existing)!=bool(resume):
         raise RuntimeError("RESUMEと保存済みrunの有無が不一致")
-    storage.claim()
+    if storage_mode=="sqlite-git-v1":
+        storage.claim()
+    if storage_mode=="github-checkpoint-v1" and step=="02_probe_text_generation" and cp.manifest.get("steps",{}).get("01_concept_candidates",{}).get("status")!="completed":
+        raise RuntimeError("01の完了・GitHub保存が必要")
     api=ManagedAPI(OpenAI(api_key=api_key,max_retries=0),cp,budget_usd=api_budget,standard_limiter=std)
     scheduler=BatchScheduler(api,queued_input_token_limit=queue_limit,max_active_batches=max_active_batches,
                              external_queued_tokens=external_tokens)
@@ -253,7 +279,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     p.cache_dir=root/"cache"/safe_id(run_id)
     p.cache_dir.mkdir(parents=True,exist_ok=True)
     frozen={"scope":scope,"model_size":model_size,"models":config("models"),"code_commit":code_commit,
-            "api_budget_usd":api_budget,"queue_limit":queue_limit,"config_sha256":config_digest(),"api_mode":mode,"storage_mode":"sqlite-git-v1"}
+            "api_budget_usd":api_budget,"queue_limit":queue_limit,"config_sha256":config_digest(),"api_mode":mode,"storage_mode":storage_mode}
     if existing:
         cp.verify("phase1-run-settings")
         original=p.get("phase1-run-settings")
@@ -268,7 +294,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         changed=record_transport(cp,step=step,mode=mode,new_code=code_commit,
                                  allow_upgrade=allow_transport_upgrade,initial_mode=original["api_mode"])
         if changed:
-            storage.sync(force=True)
+            if getattr(storage,"buffered",False): storage.sync(force=True)
             print("API方式の選択を記録・同期:",mode,flush=True)
     else:
         env={"python":platform.python_version(),"packages":{}}
@@ -277,6 +303,6 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             except importlib.metadata.PackageNotFoundError: pass
         cp.save("phase1-run-settings","01_concept_candidates",{"data.json":json_bytes(frozen),"environment.json":json_bytes(env)})
         record_transport(cp,step=step,mode=mode,new_code=code_commit,initial_mode=mode)
-        storage.sync(force=True)
-    print("保存先:",storage.directory,flush=True)
+        if getattr(storage,"buffered",False): storage.sync(force=True)
+    print("保存先:",storage.directory if getattr(storage,"buffered",False) else "GitHub "+cp.root,flush=True)
     return p
