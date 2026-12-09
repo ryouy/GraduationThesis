@@ -32,7 +32,7 @@ python -m main_experiment.run_v0100_phase1 --step 02 --paid --budget 20 --confir
 
 ### 通常のColab（推奨）
 - 上記リンクから01を開く。Secretsに OPENAI_API_KEY / GITHUB_RESULTS_TOKEN を登録・アクセス許可（Contents read/write）。
-- DRY_RUN=False、ALLOW_PAID=True、CONFIRM_PRICES=True、OTHER_WRITERS_STOPPED=True。GITHUB_IDLE_60M=Trueは過去60分未使用かつ他writer停止を確認できた場合のみ。確認不可なら安全待機。既存の予算・レート制限を維持。
+- 研究者指示により01/02の DRY_RUN=False、ALLOW_PAID=True、CONFIRM_PRICES=True、OTHER_WRITERS_STOPPED=True は設定済み。実行前に料金・他writer停止を確認（未確認なら実行しない）。GITHUB_IDLE_60M=Trueは過去60分未使用かつ他writer停止を確認できた場合のみ。確認不可なら安全待機。既存の予算・レート制限を維持。
 - 01完了後、02を同じrun ID・コードSHA・予算で実行。初回保存後の[進捗](runs/v0100-colab-001/progress.md)と[manifest](runs/v0100-colab-001/manifest.json)を確認。
 - Colab切断後は同じ設定で再実行。GitHubに確定済みの結果を復元し、既送信Batchを照会する。不明状態は安全停止し、自動再送しない。監査CSVはGitHub保存済みテンプレートをダウンロード、編集、再アップロード。編集済みCSVは処理確定まで手元に保持。
 - GitHub REST制限は450通常＋50保存予備／60分。ローカルSQLite方式より通信が増える可能性。単一writerを手動確認し、非forceコミット競合時は停止。旧runは再開・移行しない。
