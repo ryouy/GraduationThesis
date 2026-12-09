@@ -698,3 +698,8 @@ GraduationThesis/
 - [Probe再解析・独立評価実験](experiments/2026-11/1110_probe_reanalysis/README.md)：既存Hidden Stateを使った全252通りの学習ラベル置換検定と、新しい説明ファミリーによる汎化検証。
 - [Google Colabで実行](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/experiments/2026-11/1110_probe_reanalysis/probe_reanalysis_and_independent_generalization.ipynb)
 
+
+
+## v0.100 ローカル生成（Background 2h）
+
+研究者指示によりローカルJupyterを優先。[実行ガイド](main_experiment/V0100_START.md) ｜ [01 概念候補](main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100_local.ipynb) ｜ [02 Probe説明文](main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100_local.ipynb)。別run統合試験・実API未検証。旧Colab/Batch入口も保持。

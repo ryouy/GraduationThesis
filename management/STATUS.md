@@ -4,7 +4,7 @@
 
 **新版実装レビュー済み 0/20｜新版無料テスト確認済み 0/20｜新版実データ検証済み 0/20｜正式実験 0/20**
 
-共通基盤：PR #2（724e9a09248413aca3c8736eb1f50d73eb821334）をマージ。01/02暫定実装・実データ未開始。独立無料テストは研究者指示により省略。新版Notebookは通常Colab＋GitHub直接保存（固定コード 7c9d8f5bd9ba844bb7797ce6eb5d21e664124d13）。実行・復元未検証。03以降の契約・Background未実装。
+共通基盤：PR #2（724e9a09248413aca3c8736eb1f50d73eb821334）をマージ。01/02暫定実装・実データ未開始。独立無料テストは研究者指示により省略。新版Notebookは通常Colab＋GitHub直接保存（固定コード 7c9d8f5bd9ba844bb7797ce6eb5d21e664124d13）。実行・復元未検証。03以降の契約は未完。2h Background・ローカルNotebookを追加実装（固定コード dc1ee2cdc97aa312654ead404b2fb60509b43370）。別run統合試験・実API未検証。暫定実装2/20は不変。
 
 | ID | 工程 | 既存ファイル | 新版実装 | 無料テスト | 実データ | 正式実験 | 証拠・報告 |
 |---|---|---|---|---|---|---|---|
@@ -30,3 +30,6 @@
 | 12i | 図表・報告書 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/12i.md) |
 
 更新者はMASTERのみ。報告・PR差分・テスト証拠・manifest確認後に更新し、SHA/PR、日時、残り問題を記録する。担当チャットの作業中表示は実験完了数ではない。表示はGitHubに保存された時点の静的な表であり自動同期ではない。
+
+
+研究者の指示により生成・API監査はローカルJupyter優先。[新版ローカル実行ガイド](../main_experiment/V0100_START.md#推奨ローカルjupyter-notebook2h-background新版)。01/02用の実行入口は [01 local](../main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100_local.ipynb)・[02 local](../main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100_local.ipynb)。統合試験待ち、正式採択なし。
