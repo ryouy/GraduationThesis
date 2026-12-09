@@ -46,4 +46,4 @@ run_id・protocol/schema/code SHA・model/tokenizer/embedding revision、候補/
 | 06/07 Cue・凍結集合 | 未確定 | |
 | 08入力・09内部指標・10原回答 | 未確定 | |
 | 11採点・12分析・図表 | 未確定 | |
-| API/保存/進捗 | 暫定・未検証 | 既存Batch scheduler、SQLite/native Git、v0100独立progress.md。Background・全工程契約未実装 |
+| API/保存/進捗 | 暫定・未検証 | 既存Batch scheduler、GitHub直接保存（github-checkpoint-v1）または旧SQLite/native Git、v0100独立progress.md。Background・全工程契約未実装 |

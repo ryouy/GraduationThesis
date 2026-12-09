@@ -103,13 +103,13 @@ def _run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emi
             sync_phase(phase,force=True,emit=emit)
             sleep(interval)
         except KeyboardInterrupt:
-            emit("停止しました。ローカルSQLiteの状態から再開できます。")
+            emit("停止しました。保存済みチェックポイントから再開してください。結果不明の送信は再送しません。")
             return last
         except BudgetExceeded:
             emit("予算枠に達しました。未送信の処理を停止。既存runの予算は勝手に変更しないでください。")
             raise
         except (HeadConflict,GitHubError,SyncError):
-            emit("GitHub同期を確認できません。SQLiteを保持し、同じrunで再開してください。結果不明のAPIは自動再送しません。")
+            emit("GitHub保存を確認できません。同じrunの保存済みmanifestを照合して再開してください。結果不明のAPIは自動再送しません。")
             raise
         except (ValueError,KeyError,TypeError):
             emit("生成結果・監査形式または設定が不正。原応答は保存済みの場合があります。確認前に同一リクエストを再送しないでください。")

@@ -1,4 +1,4 @@
-"""ローカル長時間実行入口。固定commitのcheckoutから python -m main_experiment.run_v0100_phase1。"""
+"""ローカル/Colab長時間実行入口。固定commitのcheckoutから python -m main_experiment.run_v0100_phase1。"""
 import argparse
 import subprocess
 from pathlib import Path
@@ -26,6 +26,8 @@ def parser():
     p.add_argument("--external-tokens",type=int,default=40000)
     p.add_argument("--exclusive-standard",action="store_true")
     p.add_argument("--confirmed-idle",action="store_true")
+    p.add_argument("--storage",choices=["local","github"],default="local")
+    p.add_argument("--confirm-single-writer",action="store_true",help="他の実験writerを停止済み")
     p.add_argument("--allow-transport-upgrade",action="store_true")
     p.add_argument("--text-mode",choices=["explore","confirm"],default="explore")
     p.add_argument("--pair-window",type=int,default=40)
@@ -60,6 +62,10 @@ def main(argv=None):
     from .common.model_loader import load_embedding
     root=state_directory()
     with single_writer(root):
+        if a.storage=="github":
+            if not a.confirm_single_writer:
+                raise RuntimeError("他writer停止の確認が必要")
+            prepare_github_session(root/"github.json",confirmed_idle=a.confirmed_idle,ask=lambda _: "n",wait=True)
         secrets=get_secrets(repo)
         spec=config("models")["models"]["0.5B"]
         tokenizer=AutoTokenizer.from_pretrained(spec["id"],revision=spec["revision"],trust_remote_code=False)
@@ -69,7 +75,9 @@ def main(argv=None):
                         scope=scope,api_budget=a.budget,max_active_batches=a.max_active,queue_limit=a.account_queue_limit,
                         external_tokens=a.external_tokens,confirmed_idle=a.confirmed_idle,ledger_dir=root,
                         github_token=secrets["GITHUB_RESULTS_TOKEN"],api_key=secrets["OPENAI_API_KEY"],
-                        run_mode="main",exclusive_standard=a.exclusive_standard,allow_transport_upgrade=a.allow_transport_upgrade)
+                        run_mode="main",exclusive_standard=a.exclusive_standard,allow_transport_upgrade=a.allow_transport_upgrade,
+                        storage_mode="github-checkpoint-v1" if a.storage=="github" else "sqlite-git-v1",
+                        confirm_single_writer=a.confirm_single_writer)
         folder=root/a.run_id/"human_audit"
         tick=(lambda:concept_tick(phase,scope,embedding,tokenizer)) if a.step=="01" else (lambda:probe_tick(phase,a.text_mode,embedding,tokenizer,folder,a.pair_window))
         phase.allow_after_20h=a.allow_after_20h
