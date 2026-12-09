@@ -17,9 +17,10 @@ def parser():
     p.add_argument("--run-id",default="v0100-preparation-001")
     p.add_argument("--paid",action="store_true",help="明示的なAPI使用許可")
     p.add_argument("--budget",type=float,default=None)
-    p.add_argument("--mode",choices=["batch"],default="batch",help="暫定Batch fallback")
+    p.add_argument("--mode",choices=["background","batch"],default="batch",help="旧CLI既定はBatch。新版ローカルNotebookは明示的にbackground")
     p.add_argument("--main",action="store_true")
-    p.add_argument("--reviewed",action="store_true",help="技術試験のレビューと全候補準備を許可")
+    p.add_argument("--reviewed",action="store_true",help="別runの統合試験（1～2ペア、保存・復元・料金・枠）レビュー済み")
+    p.add_argument("--integration-test",action="store_true",help="別runで2 X、予算最大1 USD、品質監査は省略しない")
     p.add_argument("--max-items",type=int,default=50)
     p.add_argument("--max-active",type=int,default=10)
     p.add_argument("--account-queue-limit",type=int,default=200000)
@@ -32,6 +33,9 @@ def parser():
     p.add_argument("--text-mode",choices=["explore","confirm"],default="explore")
     p.add_argument("--pair-window",type=int,default=40)
     p.add_argument("--once",action="store_true")
+    p.add_argument("--notebook-progress",action="store_true")
+    p.add_argument("--attach-background-job")
+    p.add_argument("--attach-response-id")
     p.add_argument("--confirm-prices",action="store_true",help="実単価確認済み")
     p.add_argument("--allow-after-20h",action="store_true",help="残予算と残時間再評価済み")
     return p
@@ -41,6 +45,12 @@ def main(argv=None):
     if not a.run_id.startswith("v0100-") or a.max_items!=50 or a.text_mode!="explore" or a.allow_transport_upgrade:
         raise ValueError("v0100 new run, 50 initial X, exploration only; no migration")
     scope={"categories":[[f"c{i:02d}",cat,20] for i,cat in enumerate(config("experiment")["categories"],1)],"target_concepts":25}
+    if a.integration_test:
+        if a.mode!="background" or not a.run_id.startswith("v0100-bg-integration-"):
+            raise ValueError("統合試験は専用Background run IDが必要")
+        scope={"categories":[["c01",config("experiment")["categories"][0],2]],"target_concepts":2}
+    elif a.run_id.startswith("v0100-bg-integration-"):
+        raise ValueError("統合試験runを本準備に使わない")
     repo=ROOT.parent
     sha=subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
     if subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True).strip():
@@ -49,8 +59,16 @@ def main(argv=None):
     if not a.paid:
         print("DRY_RUN: API送信・保存なし")
         return
+    if a.mode=="background" and (a.storage!="local" or not a.confirm_single_writer or not a.run_id.startswith("v0100-bg-")):
+        raise ValueError("Backgroundは新規v0100-bg- run、ローカル保存、他writer停止確認が必要")
+    if bool(a.attach_background_job)!=bool(a.attach_response_id) or (a.attach_background_job and a.mode!="background"):
+        raise ValueError("復旧にはBackground job/response IDの両方が必要")
     if a.budget is None or not 0<a.budget<=20 or not a.confirm_prices:
         raise ValueError("paid: --budget (<=20), --confirm-prices required")
+    if a.mode=="background" and not a.integration_test and not a.reviewed:
+        raise RuntimeError("別runの統合試験をレビューしてから --reviewed で本準備を許可")
+    if a.integration_test and a.budget>1:
+        raise ValueError("統合試験予算は1 USD以下")
     if not 0<a.account_queue_limit<=200000 or a.external_tokens<0:
         raise ValueError("queue limit")
     if a.mode in {"standard","auto"} and not a.exclusive_standard:
@@ -75,12 +93,16 @@ def main(argv=None):
                         scope=scope,api_budget=a.budget,max_active_batches=a.max_active,queue_limit=a.account_queue_limit,
                         external_tokens=a.external_tokens,confirmed_idle=a.confirmed_idle,ledger_dir=root,
                         github_token=secrets["GITHUB_RESULTS_TOKEN"],api_key=secrets["OPENAI_API_KEY"],
-                        run_mode="main",exclusive_standard=a.exclusive_standard,allow_transport_upgrade=a.allow_transport_upgrade,
+                        run_mode="test" if a.integration_test else "main",exclusive_standard=a.exclusive_standard,allow_transport_upgrade=a.allow_transport_upgrade,
                         storage_mode="github-checkpoint-v1" if a.storage=="github" else "sqlite-git-v1",
                         confirm_single_writer=a.confirm_single_writer)
         folder=root/a.run_id/"human_audit"
         tick=(lambda:concept_tick(phase,scope,embedding,tokenizer)) if a.step=="01" else (lambda:probe_tick(phase,a.text_mode,embedding,tokenizer,folder,a.pair_window))
         phase.allow_after_20h=a.allow_after_20h
+        phase.notebook_progress=a.notebook_progress
+        if a.attach_background_job:
+            phase.api.attach_response(a.attach_background_job,a.attach_response_id)
+            if getattr(phase.cp.storage,"buffered",False): phase.cp.storage.sync(force=True)
         def guarded_tick():
             result=tick()
             if getattr(phase,"preparation_stop",False):
@@ -89,7 +111,7 @@ def main(argv=None):
                 result["progress"]["message"]="Time gate: no new submissions; collect existing jobs only"
                 phase.cp.publish_progress(phase.step,result["progress"])
             return result
-        result=run_automatic(phase,guarded_tick,automatic=not a.once,emit=lambda s:print(s,flush=True))
+        result=run_automatic(phase,guarded_tick,automatic=not a.once,interval=30 if a.mode=="background" else 300,emit=lambda s:print(s,flush=True))
         if a.step=="02":
             print("監査CSV:",folder)
         return result

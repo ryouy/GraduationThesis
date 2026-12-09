@@ -17,8 +17,8 @@ def api_mode(step_id, override=None):
     if step_id not in defaults:
         raise ValueError("この工程ではOpenAI APIを使用しない")
     mode=override or defaults[step_id]
-    if mode not in {"standard","batch"}:
-        raise ValueError("API_MODE must be standard or batch")
+    if mode not in {"standard","batch","background"} or (mode=="background" and config("experiment")["protocol"]!="0.100"):
+        raise ValueError("API_MODE must be standard, batch or v0.100 background")
     return mode
 
 def make_request(custom_id, prompt, *, max_output_tokens, input_token_upper_bound):
@@ -67,7 +67,7 @@ def usage_summary(jobs):
     out={m:{"input_tokens":0,"output_tokens":0,"estimated_usd":0.0,"reserved_usd":0.0,
             "requests":0,"jobs":0} for m in ("standard","batch")}
     for j in jobs.values():
-        item=out[j["mode"]]
+        item=out.setdefault(j["mode"],{"input_tokens":0,"output_tokens":0,"estimated_usd":0.0,"reserved_usd":0.0,"requests":0,"jobs":0})
         item["jobs"]+=1
         item["requests"]+=len(j["request_ids"])
         for key in ("input_tokens","output_tokens","estimated_usd","reserved_usd"):
@@ -114,6 +114,12 @@ class ManagedAPI:
             raise RuntimeError("APIジョブ成果物のハッシュ不一致")
         return data
 
+    def _request_body(self,r,mode):
+        body=self._body(r)
+        if mode=="background":
+            body.update(background=True,background_options={"completion_window":"2h"},service_tier="default",stream=False,store=True)
+        return body
+
     def prepare(self, job_id, step_id, requests, *, mode=None, parent_job=None):
         safe_id(job_id);safe_id(step_id)
         if len(job_id)>110:
@@ -124,9 +130,9 @@ class ManagedAPI:
         ids=[r["custom_id"] for r in req]
         if not ids or len(ids)!=len(set(ids)) or len(ids)>self.settings["batch"]["max_requests"]:
             raise ValueError("空・重複ID・バッチ件数上限超過")
-        if mode=="standard" and len(ids)!=1:
-            raise ValueError("通常APIジョブは1リクエスト単位")
-        payload=_jsonl([{"custom_id":r["custom_id"],"method":"POST","url":self.settings["endpoint"],"body":self._body(r)} for r in req])
+        if mode in {"standard","background"} and len(ids)!=1:
+            raise ValueError("通常/Background APIジョブは1リクエスト単位")
+        payload=_jsonl([{"custom_id":r["custom_id"],"method":"POST","url":self.settings["endpoint"],"body":self._request_body(r,mode)} for r in req])
         if len(payload)>self.settings["batch"]["max_input_bytes"]:
             raise ValueError("バッチ入力を分割してください")
         input_sha=sha256(payload)
@@ -150,7 +156,8 @@ class ManagedAPI:
                 raise RuntimeError("同一request IDの重複送信は禁止")
             if len(matches)>=self.settings["batch"]["max_attempts_per_request"]:
                 raise RuntimeError("API試行回数上限")
-        reserve=sum(_cost(v["input"],v["output"],prices) for v in bounds.values())
+        reserve_prices=self.settings["prices_per_million"]["standard"] if mode=="background" else prices
+        reserve=sum(_cost(v["input"],v["output"],reserve_prices) for v in bounds.values())
         summary=usage_summary(self.jobs)
         committed=sum(v["estimated_usd"]+v["reserved_usd"] for v in summary.values())
         if self.cp.manifest.get("api_budget_usd",self.budget)!=self.budget:
@@ -162,9 +169,12 @@ class ManagedAPI:
              "status":"prepared","event":0,"request_ids":ids,"bounds":bounds,
              "input_path":path,"input_sha256":input_sha,"prices":prices,
              "model":self.settings["model"],"reasoning_effort":self.settings["reasoning_effort"],
-             "endpoint":self.settings["endpoint"],"pricing_as_of":self.settings["pricing_as_of"],
+             "endpoint":self.settings["endpoint"],"pricing_as_of":self.settings["background"]["pricing_verified_on"] if mode=="background" else self.settings["pricing_as_of"],
              "reserved_usd":reserve,"estimated_usd":0.0,"input_tokens":0,"output_tokens":0,
              "retryable_ids":[],"unknown_ids":[],"successful_ids":[]}
+        if mode=="background":
+            job["reserve_prices"]=reserve_prices
+            job["input_count_details"]={r["custom_id"]:{"official":r.get("official_input_tokens"),"reservation_upper":bounds[r["custom_id"]]["input"]} for r in requests}
         return self._event(job,{"input.jsonl":payload})
 
     def _ensure_capacity(self):
@@ -318,7 +328,7 @@ class ManagedAPI:
                 it+=usage["input_tokens"];ot+=usage["output_tokens"]
             else:
                 # 不明な課金は最大見積りを保持し、再処理でも二重に予算を使わない扱いにはしない。
-                reserve+=_cost(bounds["input"],bounds["output"],job["prices"])
+                reserve+=_cost(bounds["input"],bounds["output"],job.get("reserve_prices",job["prices"]))
             ok=bool(row and not row.get("error") and response.get("status_code")==200 and body.get("status")=="completed" and usage is not None and _output_text(body))
             if ok:
                 success.append(cid)
@@ -329,9 +339,12 @@ class ManagedAPI:
             normalized.append({"custom_id":cid,"status":"success" if ok else "failed" if cid in retryable else "unknown",
                                "text":_output_text(body) if ok else None,"usage":usage,
                                "response_id":body.get("id"),"model":body.get("model")})
+        effective_prices=job["prices"]
+        if job["mode"]=="background" and any((r.get("response") or {}).get("body",{}).get("service_tier")!="default" for r in received.values()):
+            effective_prices=job["reserve_prices"]
         job.update(status=COLLECTED,provider_terminal_status=job["status"],
                    successful_ids=success,retryable_ids=retryable,unknown_ids=unknown,
-                   input_tokens=it,output_tokens=ot,estimated_usd=_cost(it,ot,job["prices"]),reserved_usd=reserve)
+                   input_tokens=it,output_tokens=ot,estimated_usd=_cost(it,ot,effective_prices),reserved_usd=reserve)
         # 生結果・エラー・正規化済み結果を保存。10MBのGit制限に備えて4MBに分割。
         artifacts={}
         for name,data in (("output",raw),("errors",errors),("normalized",_jsonl(normalized))):

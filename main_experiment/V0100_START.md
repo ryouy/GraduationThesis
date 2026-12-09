@@ -4,12 +4,12 @@
 新版専用 config_v0100。Colabは v0100-colab-001、旧ローカル入口は v0100-preparation-001 を使用する。
 5カテゴリー各20 Xを生成・監査、初期10 XのみY候補20件の生成・順位付け。予備Xは固定保存するが、予備のY生成は05実装後。
 02は各ペア学習32+探索16文/ラベル（計96文）、旧品質監査を維持。独立確認は未開放。
-旧Batch fallback（24h、最大10、16万入力枠から外部予約を差し引く）。2h Background未実装。外部予約4万は推定ではなく暫定の安全余白であり、実枠の保証ではない。プロバイダが拒否した場合は停止・確認。旧ジョブの取消・課金状況は不明。
+旧Batch fallback（24h、最大10、16万入力枠から外部予約を差し引く）。2h Backgroundは以下の新版ローカルNotebook専用経路として実装済み・実API未検証。外部予約4万は推定ではなく暫定の安全余白であり、実枠の保証ではない。プロバイダが拒否した場合は停止・確認。旧ジョブの取消・課金状況は不明。
 価格は12/3の旧記録。実料金を確認してから --confirm-prices を指定。予算はrun全体、20 USD以下。
 独立無料テストはユーザー指示で省略。動作・実API・正式採択は未検証。固定SHA、GitHub直接チェックポイント（Colab）またはSQLite（既存ローカル）、単一writer、raw response、保守的入力予約、非forceコミットを利用。
 新規送信は20hでレビュー待ち、24hで停止。既送信回収は継続する設計だが未検証。正式本実験は不可。
 
-## ローカル起動
+## 旧Batchローカル起動（代替手段・旧run）
 旧Notebook/CLIは使わない。PRがレビュー・マージされた後、固定SHAの別checkoutで実行する。既存 ~/.graduation_thesis/.env を使用。キーを共有しない。
 ```sh
 python -m main_experiment.run_v0100_phase1 --step 01 --paid --budget 20 --confirm-prices
@@ -30,10 +30,24 @@ python -m main_experiment.run_v0100_phase1 --step 02 --paid --budget 20 --confir
 
 **通常のColabクラウドで実行可能な構成へ変更。** GitHub直接チェックポイント保存、Drive・ローカルランタイム不要。Colab Secretsを使用。旧Notebook・ローカルrunは保持。固定コード `7c9d8f5bd9ba844bb7797ce6eb5d21e664124d13`、新run `v0100-colab-001`、同一予算。01/02暫定実装、実API未検証。 [実行ガイド](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/V0100_START.md)
 
-### 通常のColab（推奨）
+### 通常のColab（従来Batch・代替手段）
 - 上記リンクから01を開く。Secretsに OPENAI_API_KEY / GITHUB_RESULTS_TOKEN を登録・アクセス許可（Contents read/write）。
 - 研究者指示により01/02の DRY_RUN=False、ALLOW_PAID=True、CONFIRM_PRICES=True、OTHER_WRITERS_STOPPED=True は設定済み。実行前に料金・他writer停止を確認（未確認なら実行しない）。GITHUB_IDLE_60M=Trueも研究者指示により設定済み。過去60分未使用・他writer停止の条件を満たさない場合はFalseに戻す。確認不可なら安全待機。既存の予算・レート制限を維持。
 - 01完了後、02を同じrun ID・コードSHA・予算で実行。初回保存後の[進捗](runs/v0100-colab-001/progress.md)と[manifest](runs/v0100-colab-001/manifest.json)を確認。
 - Colab切断後は同じ設定で再実行。GitHubに確定済みの結果を復元し、既送信Batchを照会する。不明状態は安全停止し、自動再送しない。監査CSVはGitHub保存済みテンプレートをダウンロード、編集、再アップロード。編集済みCSVは処理確定まで手元に保持。
 - GitHub REST制限は450通常＋50保存予備／60分。ローカルSQLite方式より通信が増える可能性。単一writerを手動確認し、非forceコミット競合時は停止。旧runは再開・移行しない。
-- 実行・中断復元・課金は未検証。旧Batch fallback、24h目標未実証、2h Background未実装。
+- 実行・中断復元・課金は未検証。旧Batch fallback、24h目標未実証。Colab版はBackground未対応。
+
+## 推奨：ローカルJupyter Notebook・2h Background（新版）
+
+| 工程 | ローカルNotebook |
+|---|---|
+| 01 概念候補 | [01 local](notebooks/phase_01_preparation/01_concept_candidates_v0100_local.ipynb) |
+| 02 Probe説明文 | [02 local](notebooks/phase_01_preparation/02_probe_text_generation_v0100_local.ipynb) |
+
+- リポジトリを `git pull` してVS Code/JupyterLabで開く。Pythonカーネルはローカル。APIキーは既存の `~/.graduation_thesis/.env`（または環境変数）。CPU可。固定コード `dc1ee2cdc97aa312654ead404b2fb60509b43370` はNotebookが別checkoutに取得する。
+- 初期設定は統合試験（2 X・1 USD以下・run `v0100-bg-integration-001`）。01→02、人手監査、送信済みIDの復元、実枠・料金を確認する。独立無料試験は省略。レビュー後に両方の `INTEGRATION_TEST=False` と `BACKGROUND_INTEGRATION_REVIEWED=True` に変更し、別run `v0100-bg-local-001`・20 USD以内で本準備を開始する。未確認なら本準備を始めない。
+- `background=true`、`background_options.completion_window=2h`、`service_tier=default`、非streaming、GPT-6 Luna medium。公式価格30%引きの見積もり $0.07/$0.35 per million tokens、予約はStandard $0.10/$0.50。実請求は管理画面で確認。公式計数を試みるが未検証なのでUTF-8バイト+256との最大値で予約。APIの拒否時は自動fallback/再送しない。
+- 共有200,000・ローカル180,000から外部枠40,000（暫定）を差し引き、既送信・送信不明を予約。実アカウントの枠が低ければ設定を下げる。30秒以上の巡回、各巡回最大10投入・100照会、SQLiteのintent・response ID・原応答・使用量保存、約5分ごとGitHub非force同期。ローカルのDBとGit保存領域を削除しない。他writerとの同時実行禁止。
+- Notebook表示は01の順位計算済みX/目標50（統合試験2）、02の現在対象ペア×96に対する承認文数。対象追加に伴い分母が変動する。残時間は参考、正式採択ではない。GitHub同期後はrunのprogress.mdも参照。
+- response ID不明は管理画面で対応IDを照合し、RECOVER_JOB_ID / RECOVER_RESPONSE_ID を設定して同一runで再開。metadata照合に成功した場合のみ復旧。自動再送禁止。実API、枠、料金、復元、24h達成は未検証。
