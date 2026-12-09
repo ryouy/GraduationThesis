@@ -2,7 +2,7 @@
 
 **本実験・準備：v0100-colab-001**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-09T15:38:02.162937+00:00　｜　[manifest](../../../main_experiment/runs/v0100-colab-001/manifest.json)
+最終保存：2026-12-09T15:43:06.925696+00:00　｜　[manifest](../../../main_experiment/runs/v0100-colab-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -97,11 +97,11 @@
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 438 / 500 |
+| GitHub API残り枠（保存前の記録） | 431 / 500 |
 | API使用トークン | 0 |
 | API費用 USD | 0.0 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 11847 |
+| 保存容量（bytes） | 13295 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -122,7 +122,7 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Batch ID |
 |---|---|---|---:|---|---|
-| 01&#95;concept&#95;candidates / p1-79f01eb405e5c756dab0-0001 | batch | validating (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1975d9fc3481909f82fc576bb5f3c0 |
+| 01&#95;concept&#95;candidates / p1-79f01eb405e5c756dab0-0001 | batch | in&#95;progress (0 完了・0 失敗) | 5 | 0 / 0 / 0 | batch&#95;6b1975d9fc3481909f82fc576bb5f3c0 |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
