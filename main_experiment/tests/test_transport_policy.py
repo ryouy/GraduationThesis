@@ -1,6 +1,7 @@
 import copy
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from main_experiment.common.checkpoint import Checkpoint
 from main_experiment.common.batch_api_client import ManagedAPI,make_request
@@ -28,15 +29,23 @@ class TransportTests(unittest.TestCase):
         self.api=ManagedAPI(self.provider,self.cp,budget_usd=1,standard_limiter=self.std)
     def req(self,cid):
         return make_request(cid,"Test",max_output_tokens=100,input_token_upper_bound=100)
-    def test_science_blobs_unchanged(self):
-        verify_legacy_science()
+    def test_science_blobs_protect_legacy_runs_on_new_main(self):
+        # New v0.100 source deliberately differs. Do not update legacy hashes.
+        # Legacy upgrades remain forbidden on this checkout.
+        with self.assertRaisesRegex(RuntimeError,"旧版から変更"):
+            verify_legacy_science()
+        with self.assertRaisesRegex(RuntimeError,"旧版から変更"):
+            record_transport(self.cp,step=STEP,mode="batch",new_code=NEW,initial_mode="standard",allow_upgrade=True)
+        self.assertEqual(self.cp.manifest["code_commit"],LEGACY_CODE)
     def test_migration_preserves_results_and_rejects_old_code(self):
         self.api.prepare("old",STEP,[self.req("a")],mode="standard")
         self.api.submit("old")
         old=copy.deepcopy(self.cp.manifest)
         with self.assertRaises(RuntimeError):
             record_transport(self.cp,step=STEP,mode="batch",new_code=NEW,initial_mode="standard")
-        self.assertTrue(record_transport(self.cp,step=STEP,mode="batch",new_code=NEW,initial_mode="standard",allow_upgrade=True))
+        # Test historical migration mechanics only, with a simulated verified legacy checkout.
+        with patch("main_experiment.common.transport_policy.verify_legacy_science"):
+            self.assertTrue(record_transport(self.cp,step=STEP,mode="batch",new_code=NEW,initial_mode="standard",allow_upgrade=True))
         self.assertEqual(self.cp.manifest["api_jobs"],old["api_jobs"])
         for k,v in old["chunks"].items():
             self.assertEqual(self.cp.manifest["chunks"][k],v)
@@ -54,8 +63,10 @@ class TransportTests(unittest.TestCase):
         self.api.prepare("old",STEP,[self.req("a")],mode="standard")
         self.provider.responses.create=lambda **kw: (_ for _ in ()).throw(TimeoutError())
         with self.assertRaises(RuntimeError): self.api.submit("old")
-        with self.assertRaisesRegex(RuntimeError,"結果不明"):
-            record_transport(self.cp,step=STEP,mode="batch",new_code=NEW,initial_mode="standard",allow_upgrade=True)
+        # Even a historically verified checkout must refuse unknown paid jobs.
+        with patch("main_experiment.common.transport_policy.verify_legacy_science"):
+            with self.assertRaisesRegex(RuntimeError,"結果不明"):
+                record_transport(self.cp,step=STEP,mode="batch",new_code=NEW,initial_mode="standard",allow_upgrade=True)
         self.assertEqual(self.cp.manifest["code_commit"],LEGACY_CODE)
     def test_prepared_conversion_and_resume(self):
         old=self.api.prepare("old",STEP,[self.req("a")],mode="standard")
