@@ -6,6 +6,16 @@
 
 **Phase 1技術試験・Phase 2実装段階。** 01/02の通常API・Batch移行を実行確認済み。03/04の探索部分を実装。GPU・Release実機確認、正式採択・本実験は未実施。設定の未確定箇所（費用、追加モデルrevision、実装定数など）は埋めずに残しています。v1.0凍結前の本実験開始は禁止です。
 
+
+## v0.100｜生成開始用ノートブック
+
+| 工程 | Notebook | Colab |
+|---|---|---|
+| 01 概念候補生成 | [GitHub](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb) |
+| 02 Probe説明文生成 | [GitHub](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb) | [Colabで開く](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb) |
+
+**有料実行はColabのローカルランタイム（Mac等の永続ディスク）専用。** ホスト型Colabは閲覧のみ。旧Notebookは保持。固定コード `724e9a09248413aca3c8736eb1f50d73eb821334`、同一run・予算を使用。01/02暫定実装、実API未開始。 [実行ガイド](https://github.com/ryouy/GraduationThesis/blob/main/main_experiment/V0100_START.md)
+
 ## 構成
 
 | モジュール | 役割 |

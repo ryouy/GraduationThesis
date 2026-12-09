@@ -4,12 +4,12 @@
 
 **新版実装レビュー済み 0/20｜新版無料テスト確認済み 0/20｜新版実データ検証済み 0/20｜正式実験 0/20**
 
-共通基盤：旧実装あり、新版移行未着手。次の作業はMASTERのconfig/schema/scheduler/ledger整備。各担当の着手は契約とMASTERの指示に従う。
+共通基盤：PR #2（724e9a09248413aca3c8736eb1f50d73eb821334）をマージ。01/02暫定実装・実データ未開始。独立無料テストは研究者指示により省略。新版NotebookはColabローカルランタイム用、ホスト型実行不可。03以降の契約・Background未実装。
 
 | ID | 工程 | 既存ファイル | 新版実装 | 無料テスト | 実データ | 正式実験 | 証拠・報告 |
 |---|---|---|---|---|---|---|---|
-| 01 | 概念候補生成 | [旧版あり](../main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/01.md) |
-| 02 | Probe説明文生成・監査 | [旧版あり](../main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/02.md) |
+| 01 | 概念候補生成 | [旧版あり](../main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) | 暫定実装 [PR #2](https://github.com/ryouy/GraduationThesis/pull/2) | 省略 | 未実施 | 未実施 | [新版Notebook](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100.ipynb)・[報告](reports/01.md) |
+| 02 | Probe説明文生成・監査 | [旧版あり](../main_experiment/notebooks/phase_01_preparation/02_probe_text_generation.ipynb) | 暫定実装 [PR #2](https://github.com/ryouy/GraduationThesis/pull/2) | 省略 | 未実施 | 未実施 | [新版Notebook](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100.ipynb)・[報告](reports/02.md) |
 | 03 | Probe用Hidden State抽出 | [旧版あり](../main_experiment/notebooks/phase_02_training/03_probe_hidden_states.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/03.md) |
 | 04 | Probe学習・評価 | [旧版あり](../main_experiment/notebooks/phase_02_training/04_probe_training.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/04.md) |
 | 05 | 概念ペア選定・正式確認 | 未実装 | 未着手 | 未確認 | 未実施 | 未実施 | [報告](reports/05.md) |
