@@ -6,6 +6,8 @@
 
 共通基盤：旧実装あり、新版移行未着手。次の作業はMASTERのconfig/schema/scheduler/ledger整備。各担当の着手は契約とMASTERの指示に従う。
 
+2026-12-09再監査：基準main `886dcbe7a199cb7dcb205c72d92dc3f739845bc2`。全20報告は初期状態、監査開始時open PRなし。新版進捗は変更なし。[初回監査・着手計画](MASTER_AUDIT_20261209.md)。契約確定前の個別実装は保留。
+
 | ID | 工程 | 既存ファイル | 新版実装 | 無料テスト | 実データ | 正式実験 | 証拠・報告 |
 |---|---|---|---|---|---|---|---|
 | 01 | 概念候補生成 | [旧版あり](../main_experiment/notebooks/phase_01_preparation/01_concept_candidates.ipynb) | 移行待ち | 未確認 | 未実施 | 未実施 | [報告](reports/01.md) |
