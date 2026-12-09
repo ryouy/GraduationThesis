@@ -147,8 +147,10 @@ def concept_tick(p,scope,embedding,tokenizer):
     if all_fixed and not p.exists("x-fixed"):
         p.put("x-fixed",x_fixed,extra={"x_candidates.csv":csv_bytes(x_fixed)})
     ranked=[]
+    initial=config("experiment").get("initial_x_per_category")
+    eligible_x=[x for x in x_fixed if initial is None or x["generation_rank"]<=initial]
     if x_fixed is not None:
-        for x in x_fixed:
+        for x in eligible_x:
             xid=x["id"];key="rank-"+xid
             done=p.get(key)
             if done is not None:
@@ -168,7 +170,7 @@ def concept_tick(p,scope,embedding,tokenizer):
             result={"x":x,"y_candidates":rank_pairs(x,ys,embedding,tokenizer),"models":config("models")}
             p.put(key,result,units=1,extra={"pairs.csv":csv_bytes(result["y_candidates"])})
             ranked.append(result)
-    count=sum(n for _,_,n in categories)
+    count=sum(min(n,initial) if initial is not None else n for _,_,n in categories)
     # 保存済みチャンクと同時に公開する実績。探索・正式採択とは別。
     counts={"x_generated":sum(len(v) for v in raw.values()),"x_ranked":len(ranked),
             "y_ranked":sum(len(r["y_candidates"]) for r in ranked),

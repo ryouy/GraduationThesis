@@ -1,0 +1,87 @@
+"""ローカル長時間実行入口。固定commitのcheckoutから python -m main_experiment.run_phase1。"""
+import argparse
+import subprocess
+from pathlib import Path
+from .common.validation import config, ROOT, select_config_profile
+select_config_profile("v0100")
+from .common.execution_env import state_directory,get_secrets,single_writer
+from .common.rate_limit import prepare_github_session
+from .common.phase1_concepts import concept_tick
+from .common.phase1_probe_texts import probe_tick
+from .common.phase1_runtime import open_phase
+from .common.auto_runner import run_automatic
+
+def parser():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--step",choices=["01","02"],default="01")
+    p.add_argument("--run-id",default="v0100-preparation-001")
+    p.add_argument("--paid",action="store_true",help="明示的なAPI使用許可")
+    p.add_argument("--budget",type=float,default=None)
+    p.add_argument("--mode",choices=["batch"],default="batch",help="既定は技術試験standard、本番batch")
+    p.add_argument("--main",action="store_true")
+    p.add_argument("--reviewed",action="store_true",help="技術試験のレビューと全候補準備を許可")
+    p.add_argument("--max-items",type=int,default=50)
+    p.add_argument("--max-active",type=int,default=10)
+    p.add_argument("--account-queue-limit",type=int,default=200000)
+    p.add_argument("--external-tokens",type=int,default=40000)
+    p.add_argument("--exclusive-standard",action="store_true")
+    p.add_argument("--confirmed-idle",action="store_true")
+    p.add_argument("--allow-transport-upgrade",action="store_true")
+    p.add_argument("--text-mode",choices=["explore","confirm"],default="explore")
+    p.add_argument("--pair-window",type=int,default=2)
+    p.add_argument("--once",action="store_true")
+    p.add_argument("--confirm-prices",action="store_true",help="実単価確認済み")
+    p.add_argument("--allow-after-20h",action="store_true",help="残予算と残時間再評価済み")
+    return p
+
+def main(argv=None):
+    a=parser().parse_args(argv)
+    if not a.run_id.startswith("v0100-") or a.max_items!=50 or a.text_mode!="explore" or a.allow_transport_upgrade:
+        raise ValueError("v0100 new run, 50 initial X, exploration only; no migration")
+    scope={"categories":[[f"c{i:02d}",cat,20] for i,cat in enumerate(config("experiment")["categories"],1)],"target_concepts":25}
+    repo=ROOT.parent
+    sha=subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
+    if subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True).strip():
+        raise RuntimeError("固定checkoutに未commitの変更があります。保存済みコードから実行してください")
+    print("固定CODE_COMMIT:",sha,"scope:",scope)
+    if not a.paid:
+        print("DRY_RUN: API送信・保存なし")
+        return
+    if a.budget is None or not 0<a.budget<=20 or not a.confirm_prices:
+        raise ValueError("paid: --budget (<=20), --confirm-prices required")
+    if not 0<a.account_queue_limit<=200000 or a.external_tokens<0:
+        raise ValueError("queue limit")
+    if a.mode in {"standard","auto"} and not a.exclusive_standard:
+        raise ValueError("通常APIは外部利用なしを確認して --exclusive-standard")
+    if not 1<=a.pair_window<=150:
+        raise ValueError("pair-windowは1～150")
+    from transformers import AutoTokenizer
+    import torch
+    from .common.model_loader import load_embedding
+    root=state_directory()
+    with single_writer(root):
+        secrets=get_secrets(repo)
+        spec=config("models")["models"]["0.5B"]
+        tokenizer=AutoTokenizer.from_pretrained(spec["id"],revision=spec["revision"],trust_remote_code=False)
+        embedding=load_embedding(device="cuda" if torch.cuda.is_available() else "cpu")
+        phase=open_phase(run_id=a.run_id,code_commit=sha,step="01_concept_candidates" if a.step=="01" else "02_probe_text_generation",
+                        mode=a.mode,model_size="0.5B",resume=None if a.step=="01" else True,
+                        scope=scope,api_budget=a.budget,max_active_batches=a.max_active,queue_limit=a.account_queue_limit,
+                        external_tokens=a.external_tokens,confirmed_idle=a.confirmed_idle,ledger_dir=root,
+                        github_token=secrets["GITHUB_RESULTS_TOKEN"],api_key=secrets["OPENAI_API_KEY"],
+                        run_mode="main",exclusive_standard=a.exclusive_standard,allow_transport_upgrade=a.allow_transport_upgrade)
+        folder=root/a.run_id/"human_audit"
+        tick=(lambda:concept_tick(phase,scope,embedding,tokenizer)) if a.step=="01" else (lambda:probe_tick(phase,a.text_mode,embedding,tokenizer,folder,a.pair_window))
+        phase.allow_after_20h=a.allow_after_20h
+        def guarded_tick():
+            result=tick()
+            if getattr(phase,"preparation_stop",False) and not phase.scheduler.snapshot()["active"] and not phase.scheduler.snapshot()["terminal_uncollected"]:
+                result["progress"]["status"]="paused"
+            return result
+        result=run_automatic(phase,guarded_tick,automatic=not a.once,emit=lambda s:print(s,flush=True))
+        if a.step=="02":
+            print("監査CSV:",folder)
+        return result
+
+if __name__=="__main__":
+    main()

@@ -1,0 +1,48 @@
+{
+  "primary": {
+    "condition": "Avoid X",
+    "layer": 24,
+    "related_only": true,
+    "formula": "score ~ dX_centered + dY_centered + (1 + dX_centered | concept)",
+    "estimator": "REML",
+    "test": "two-sided Wald",
+    "alpha": 0.05,
+    "ci": 0.95,
+    "correction": "Holm",
+    "hypotheses": [
+      "Probe",
+      "Logit Lens"
+    ],
+    "fallback": [
+      "uncorrelated random intercept and slope",
+      "random intercept only"
+    ]
+  },
+  "bootstrap_replicates": 5000,
+  "secondary": {
+    "condition_difference_correction": "Holm",
+    "exploratory_correction": "BH",
+    "sensitivity_layers": [
+      22,
+      23
+    ]
+  },
+  "output": {
+    "identification": [
+      "yes",
+      "no",
+      "uncertain"
+    ],
+    "relevance": [
+      0,
+      1,
+      2,
+      "NA"
+    ],
+    "human_sample": 100,
+    "identification_agreement": 0.9,
+    "relevance_agreement": 0.8,
+    "kappa_min": 0.7
+  },
+  "implementation_constants_status": "v1.0前に検証・凍結"
+}

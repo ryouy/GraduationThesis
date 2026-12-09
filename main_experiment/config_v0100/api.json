@@ -1,0 +1,50 @@
+{
+  "model": "gpt-6-luna",
+  "reasoning_effort": "medium",
+  "endpoint": "/v1/responses",
+  "pricing_as_of": "2026-12-03",
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "prices_per_million": {
+    "standard": {
+      "input": 0.1,
+      "output": 0.5
+    },
+    "batch": {
+      "input": 0.05,
+      "output": 0.25
+    }
+  },
+  "budget_usd": 20,
+  "batch": {
+    "completion_window": "24h",
+    "max_requests": 500,
+    "max_input_bytes": 8000000,
+    "poll_interval_seconds": 300,
+    "max_attempts_per_request": 6,
+    "parallel": {
+      "max_active_batches": 10,
+      "queued_input_token_limit": 200000,
+      "headroom_fraction": 0.8,
+      "min_normal_github_requests_for_submit": 60,
+      "min_normal_github_requests_for_poll": 15,
+      "min_reserved_github_requests_for_collect": 15,
+      "target_input_tokens_per_batch": 20000,
+      "limit_verified_on": "2026-12-03"
+    }
+  },
+  "default_modes": {
+    "01_concept_candidates": "batch",
+    "02_probe_text_generation": "batch",
+    "06_cue_generation": "batch",
+    "07_cue_selection": "batch",
+    "11_response_evaluation": "batch"
+  },
+  "notes": "v0.100 initial generation path: legacy Batch fallback, not Background. Historical price estimates; verify prices before paid execution.",
+  "standard_limits_observed": {
+    "rpm": 10,
+    "rpd": 50,
+    "tpm": 60000,
+    "verified_on": "2026-12-03",
+    "note": "単一writerの永続rolling ledgerで制御。"
+  }
+}
