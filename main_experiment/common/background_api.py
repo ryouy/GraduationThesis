@@ -68,7 +68,7 @@ class BackgroundAPI(ManagedAPI):
         self._ensure_capacity()
         row=_rows(self._read_artifact(job["input_path"],job["input_sha256"]))[0]
         body=dict(row["body"])
-        if row["custom_id"] in job.get("structured",{}): validate_intent(job["structured"][row["custom_id"]],body)
+        self._check_saved_schema(job,row)
         # SDK compatibility: use extra_body for recently introduced field.
         options=body.pop("background_options")
         job["status"]="submitting"
