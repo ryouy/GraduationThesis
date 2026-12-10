@@ -2,7 +2,7 @@
 
 **本実験・準備：v0100-bg-integration-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-10T16:53:23.153137+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-integration-001/manifest.json)
+最終保存：2026-12-10T16:53:28.193757+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-integration-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -102,7 +102,7 @@
 | API使用トークン | 218589 |
 | API費用 USD | 0.053194469999999994 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 7368249 |
+| 保存容量（bytes） | 7368638 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
