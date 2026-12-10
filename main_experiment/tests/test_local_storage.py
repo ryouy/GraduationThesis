@@ -170,6 +170,7 @@ class LocalStorageTests(unittest.TestCase):
         from unittest.mock import patch
         from main_experiment.common import phase1_runtime as runtime
         from main_experiment.common.m013_migration import RUN,OLD,STEP,REQUESTS
+        from main_experiment.common.m014_migration import PREVIOUS,STEP as STEP02
         from main_experiment.common.validation import select_config_profile,json_bytes,sha256
         from test_background_api import Provider
         select_config_profile("v0100")
@@ -202,13 +203,13 @@ class LocalStorageTests(unittest.TestCase):
             before=json_bytes(p.cp.manifest)
             jobs=json_bytes(p.api.jobs)
             chunks=dict(p.cp.manifest["chunks"])
-            new={**kwargs,"code_commit":"b"*40}
+            new={**kwargs,"code_commit":PREVIOUS}
             with self.assertRaisesRegex(RuntimeError,"固定コード"):
                 runtime.open_phase(**new)
             with self.assertRaisesRegex(RuntimeError,"M013"):
                 runtime.open_phase(**{**new,"m013_approval":"invalid"})
             q=runtime.open_phase(**{**new,"m013_approval":"M013"})
-            self.assertEqual(q.cp.manifest["code_commit"],"b"*40)
+            self.assertEqual(q.cp.manifest["code_commit"],PREVIOUS)
             self.assertEqual(json_bytes(q.api.jobs),jobs)
             self.assertEqual({k:q.cp.manifest["chunks"][k] for k in chunks},chunks)
             event=q.cp.manifest["transport_history"][-1]
@@ -232,3 +233,35 @@ class LocalStorageTests(unittest.TestCase):
             self.assertEqual(provider.sent,6)
             with self.assertRaisesRegex(RuntimeError,"固定コード"):
                 runtime.open_phase(**kwargs)
+
+            # M014 is rejected before 01 completion; no code or request state changes.
+            handoff={**new,"code_commit":"c"*40,"step":STEP02,"resume":True}
+            with self.assertRaises(RuntimeError):
+                runtime.open_phase(**{**handoff,"m014_approval":"M014"})
+            self.assertEqual(provider.sent,6)
+            for cid in ("yaudit-c01-01","yaudit-c01-02","rank-c01-01","rank-c01-02"):
+                r.cp.save(cid,STEP,{"data.json":b"{}"})
+            r.cp.publish_progress(STEP,{"status":"completed","counts":{"x_ranked":2,"y_ranked":40,"formal_adopted":0}})
+            r.cp.storage.sync(force=True)
+            before=json_bytes(r.cp.manifest)
+            jobs=json_bytes(r.api.jobs)
+            chunks=dict(r.cp.manifest["chunks"])
+            with self.assertRaisesRegex(RuntimeError,"固定コード"):
+                runtime.open_phase(**handoff)
+            with self.assertRaisesRegex(RuntimeError,"M014"):
+                runtime.open_phase(**{**handoff,"m014_approval":"invalid"})
+            h=runtime.open_phase(**{**handoff,"m014_approval":"M014"})
+            self.assertEqual(h.cp.manifest["code_commit"],"c"*40)
+            self.assertEqual(json_bytes(h.api.jobs),jobs)
+            self.assertEqual({k:h.cp.manifest["chunks"][k] for k in chunks},chunks)
+            event=h.cp.manifest["transport_history"][-1]
+            self.assertEqual(event["previous_manifest_sha256"],sha256(before))
+            self.assertEqual(event["api_jobs_sha256"],sha256(jobs))
+            self.assertTrue(h.cp.verify("transport-policy-0003"))
+            self.assertEqual(h.cp.storage.pending_count(),0)
+            again=runtime.open_phase(**{**handoff,"m014_approval":"M014"})
+            self.assertEqual(len(again.cp.manifest["transport_history"]),3)
+            self.assertEqual(json_bytes(again.api.jobs),jobs)
+            self.assertEqual(provider.sent,6)
+            with self.assertRaisesRegex(RuntimeError,"固定コード"):
+                runtime.open_phase(**new)
