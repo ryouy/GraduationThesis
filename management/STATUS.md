@@ -33,3 +33,6 @@
 
 
 研究者の指示により生成・API監査はローカルJupyter優先。[新版ローカル実行ガイド](../main_experiment/V0100_START.md#推奨ローカルjupyter-notebook2h-background新版)。01/02用の実行入口は [01 local](../main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100_local.ipynb)・[02 local](../main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100_local.ipynb)。統合試験待ち、正式採択なし。
+
+
+2026-12-10: PR #10をCI成功後マージ。01のclaim順序障害の回帰検証済み。固定実行SHA候補 `39c18be410369d2aa29a5599a079e1d06f811d6f` を01/02共通で設定。実環境復元・有料統合試験・担当別レビュー未完了。詳細は[実行ガイド](../main_experiment/V0100_START.md)。
