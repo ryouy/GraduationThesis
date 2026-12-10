@@ -23,6 +23,10 @@ REGISTRY="recovery-registry-1"
 ACTIVATION="m019-recovery-activation"
 RECOVERY="m019-recovery-result"
 EXECUTION="m020-execution-approval"
+REPAIR_EVENT="transport-policy-0006"
+REPAIR_SOURCE="9d9b0c625e55e0f03f596f301597088c6ca87de9"
+REPAIR_BLOB="06fc4319e75766ff60bff1b066af5df63c500e30"
+REPAIR_PREVIOUS="433ff02a9d8fb2f570901124378693c723ef4c13"
 CONFIG="ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f"
 
 def require(ok, reason):
@@ -105,9 +109,14 @@ def resume(phase,target):
     require(m["run_id"]==RUN and m["code_commit"]==target and m["config_sha256"]==CONFIG==config_digest(),"resume identity")
     for key in (EVENT,REGISTRY,ACTIVATION):
         require(cp.verify(key),"missing migration checkpoint")
-    require(phase.get(ACTIVATION)==activation(target) and phase.get(REGISTRY)==INITIAL,"activation changed")
     h=m["transport_history"]
-    require(len(h)==5 and h[-1]==phase.get(EVENT) and h[-1]["approval"]=="M019" and h[-1]["from_code"]==PREVIOUS and h[-1]["to_code"]==target,"migration history")
+    require(len(h) in (5,6) and h[4]==phase.get(EVENT) and h[4]["approval"]=="M019" and h[4]["from_code"]==PREVIOUS,"migration history")
+    initial_target=h[4]["to_code"]
+    require(phase.get(ACTIVATION)==activation(initial_target) and phase.get(REGISTRY)==INITIAL,"activation changed")
+    if len(h)==6:
+        require(cp.verify(REPAIR_EVENT) and h[5]==phase.get(REPAIR_EVENT) and h[5]["approval"]=="M019-AUDIT-WAIT-FIX" and h[5]["from_code"]==initial_target==REPAIR_PREVIOUS and h[5]["to_code"]==target,"repair history")
+    else:
+        require(initial_target==target,"migration target")
     require("structured-output-policy-v1" not in m["chunks"] and not any(j.get("structured") for j in m["api_jobs"].values()),"structured outputs forbidden")
     activate_registry(phase,approved_revision=1,approved_sha256=digest(INITIAL),approval_id="M018")
     phase.saved_only=True
@@ -140,12 +149,24 @@ def record_recovery(phase,result):
     require(phase.saved_only and phase.api.saved_only,"offline recovery required")
     require(not phase.staged and not phase.wanted,"uncommitted recovery")
     blocked=list(phase.blocked)
-    require(bool(blocked) and all(x.startswith("M019 new response required: ") for x in blocked),"not a clean new-request boundary")
+    progress=result["progress"]
+    status=progress["status"]
+    require(all(x.startswith("M019 new response required: ") for x in blocked),"unexpected recovery error")
     require(result.get("api",{}).get("submitted")==[],"unexpected submission")
-    require(result["progress"]["status"]=="running","recovery paused or awaiting review")
+    require(progress.get("errors",[])==blocked,"progress error mismatch")
+    if status=="running" and blocked:
+        boundary="new_request"
+    elif status=="audit_wait" and not blocked:
+        require(progress.get("counts",{}).get("human_wait",0)>0,"missing human audit tasks")
+        require(progress==cp.manifest["steps"][STEP],"uncommitted audit status")
+        pairs=progress["counts"]["pair_counts"]
+        require(bool(pairs) and all(v["status"] in ("audit_wait","approved","rejected") for v in pairs.values()),"unfinished pair")
+        boundary="human_audit"
+    else:
+        raise RuntimeError("M019: not a clean recovery boundary")
     require(not any(k.startswith("quarantine-") and k not in json.loads(phase.cp.storage.read_bytes(cp.root+"/checkpoints/"+EVENT+"/previous_manifest.json",ref=cp.head))["chunks"] for k in cp.manifest["chunks"]),"new quarantine requires review")
-    require(sha256(json_bytes(cp.manifest["api_jobs"]))==cp.manifest["transport_history"][-1]["api_jobs_sha256"],"jobs changed during recovery")
-    data={"target_code":cp.manifest["code_commit"],"registry_sha256":digest(INITIAL),
+    require(sha256(json_bytes(cp.manifest["api_jobs"]))==cp.manifest["transport_history"][4]["api_jobs_sha256"],"jobs changed during recovery")
+    data={"boundary":boundary,"human_wait":progress.get("counts",{}).get("human_wait",0),"target_code":cp.manifest["code_commit"],"registry_sha256":digest(INITIAL),
           "api_jobs_sha256":sha256(json_bytes(cp.manifest["api_jobs"])),
           "created_at":cp.manifest["created_at"],"new_requests":sorted(set(blocked)),
           "api_submissions":0}
@@ -162,7 +183,7 @@ def authorize_execution(phase,target,*,approval):
     cp=phase.cp
     require(cp.verify(RECOVERY),"offline recovery not recorded")
     rec=phase.get(RECOVERY)
-    require(rec["target_code"]==target and rec["registry_sha256"]==digest(INITIAL) and rec["created_at"]==cp.manifest["created_at"] and rec["api_submissions"]==0 and bool(rec["new_requests"]),"recovery evidence mismatch")
+    require(rec["target_code"]==target and rec["registry_sha256"]==digest(INITIAL) and rec["created_at"]==cp.manifest["created_at"] and rec["api_submissions"]==0 and ((rec.get("boundary","new_request")=="new_request" and bool(rec["new_requests"])) or (rec.get("boundary")=="human_audit" and not rec["new_requests"] and rec.get("human_wait",0)>0)),"recovery evidence mismatch")
     data={"approval_id":approval,"target_code":target,"recovery_sha256":sha256(json_bytes(rec)),"elapsed_time_gate":"disabled-M020"}
     if phase.exists(EXECUTION):
         require(cp.verify(EXECUTION) and phase.get(EXECUTION)==data,"execution approval mismatch")
@@ -170,3 +191,33 @@ def authorize_execution(phase,target,*,approval):
         require(rec["api_jobs_sha256"]==sha256(json_bytes(cp.manifest["api_jobs"])),"job ledger changed before execution")
         phase.put(EXECUTION,data);phase.flush()
     return data
+
+def repair_migrated_run(phase,target,*,approved_target,raw):
+    """Owner-approved one-time repair, only from the exact post-recovery snapshot.
+    No historical artifacts or activation records are rewritten.
+    """
+    cp=phase.cp
+    require(target==approved_target and re.fullmatch(r"[a-f0-9]{40}",target) and target!=REPAIR_PREVIOUS,"repair target")
+    if REPAIR_EVENT in cp.manifest["chunks"]:
+        resume(phase,target)
+        return False
+    require(phase.api.saved_only,"repair must be offline")
+    blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+    require(blob==REPAIR_BLOB and cp.manifest==json.loads(raw),"unapproved post-recovery snapshot")
+    storage=cp.storage
+    require(getattr(storage,"buffered",False) and storage.claimed and storage.pending_count()==0,"exclusive clean SQLite writer required")
+    require(storage._read_git(storage._get("base"),cp.path)==raw,"remote manifest mismatch")
+    owner=json.loads(read(cp,storage.guard))
+    require(owner.get("owner")==storage._get("owner"),"writer mismatch")
+    resume(phase,REPAIR_PREVIOUS)
+    m=cp.manifest
+    require(RECOVERY not in m["chunks"] and EXECUTION not in m["chunks"],"recovery/execution already recorded")
+    require(m["steps"][STEP]["status"]=="audit_wait" and m["steps"][STEP]["counts"]["human_wait"]==13 and not m["steps"][STEP]["errors"],"unexpected recovery state")
+    for key in m["chunks"]:
+        require(cp.verify(key),"artifact "+key)
+    require(sha256(json_bytes(m["api_jobs"]))==m["transport_history"][4]["api_jobs_sha256"] and len(m["api_jobs"])==123,"job ledger changed")
+    previous=json_bytes(m)
+    event={"sequence":6,"step":STEP,"from_mode":"background","to_mode":"background","from_code":REPAIR_PREVIOUS,"to_code":target,"at":utc_now(),"reason":"Researcher-approved M019 human audit boundary repair","approval":"M019-AUDIT-WAIT-FIX","approved_snapshot_commit":REPAIR_SOURCE,"jobs_before":123,"previous_manifest_sha256":sha256(previous),"api_jobs_sha256":sha256(json_bytes(m["api_jobs"])),"config_sha256":CONFIG}
+    cp.save_batch([{"chunk_id":REPAIR_EVENT,"step_id":STEP,"artifacts":{"data.json":json_bytes(event),"previous_manifest.json":previous},"units":0}],transport_event=event)
+    resume(phase,target)
+    return True
