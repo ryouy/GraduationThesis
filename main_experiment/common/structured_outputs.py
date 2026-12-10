@@ -1,7 +1,6 @@
 """M018 structured output request metadata; provider body contains official fields only."""
 from copy import deepcopy
 from .response_validation import response_schema,validate_response,fail
-from .response_audit import expected_from_request
 from .validation import json_bytes,sha256
 
 VERSION="v1"
@@ -29,6 +28,7 @@ def checked_descriptor(meta):
 
 def from_prompt(cid,prompt):
     kind=kind_for_id(cid)
+    from .response_audit import expected_from_request
     count,ids=expected_from_request(kind,prompt)
     return descriptor(kind,count=count,ids=ids)
 
