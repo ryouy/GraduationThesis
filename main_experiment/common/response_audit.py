@@ -17,7 +17,7 @@ def expected_from_request(kind,prompt):
     else: raise ValueError("unknown kind")
     return None,[r["id"] for r in strict_json(payload)]
 
-def inspect_snapshot(root,report_csv,manifest):
+def inspect_snapshot(root,report_csv,manifest,*,read_bytes=None):
     """Use the same runtime validator and existing approved transformations. No writes."""
     from .phase1_concepts import candidates,audits
     from .phase1_probe_texts import audit_results,duplicate_results,m015_duplicate_response,m017_duplicate_response
@@ -25,7 +25,7 @@ def inspect_snapshot(root,report_csv,manifest):
     def read(path,digest):
         p=(root/path).resolve()
         if not p.is_relative_to(root.resolve()): raise ValueError("unsafe path")
-        raw=p.read_bytes()
+        raw=p.read_bytes() if read_bytes is None else read_bytes(path)
         if sha256(raw)!=digest: raise ValueError("file hash mismatch: "+path)
         return raw.decode("utf-8")
     with open(report_csv,encoding="utf-8",newline="") as f:
