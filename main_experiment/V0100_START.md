@@ -45,7 +45,7 @@ python -m main_experiment.run_v0100_phase1 --step 02 --paid --budget 20 --confir
 | 01 概念候補 | [01 local](notebooks/phase_01_preparation/01_concept_candidates_v0100_local.ipynb) |
 | 02 Probe説明文 | [02 local](notebooks/phase_01_preparation/02_probe_text_generation_v0100_local.ipynb) |
 
-- リポジトリを `git pull` してVS Code/JupyterLabで開く。Pythonカーネルはローカル。APIキーは既存の `~/.graduation_thesis/.env`（または環境変数）。CPU可。固定コード `acd719e9e380a566301e59ce70166c1a8d6a0ac6` はNotebookが別checkoutに取得する。
+- リポジトリを `git pull` してVS Code/JupyterLabで開く。Pythonカーネルはローカル。APIキーは既存の `~/.graduation_thesis/.env`（または環境変数）。CPU可。固定コード `71416993cffa6882e25bb405d4b88624cc259082` はNotebookが別checkoutに取得する。
 - 初期設定は統合試験（2 X・1 USD以下・run `v0100-bg-integration-001`）。01→02、人手監査、送信済みIDの復元、実枠・料金を確認する。独立無料試験は省略。レビュー後に両方の `INTEGRATION_TEST=False` と `BACKGROUND_INTEGRATION_REVIEWED=True` に変更し、別run `v0100-bg-local-001`・20 USD以内で本準備を開始する。未確認なら本準備を始めない。
 - `background=true`、`background_options.completion_window=2h`、`service_tier=default`、非streaming、GPT-6 Luna medium。公式価格30%引きの見積もり $0.07/$0.35 per million tokens、予約はStandard $0.10/$0.50。実請求は管理画面で確認。公式計数を試みるが未検証なのでUTF-8バイト+256との最大値で予約。APIの拒否時は自動fallback/再送しない。
 - 共有200,000・ローカル180,000から外部枠40,000（暫定）を差し引き、既送信・送信不明を予約。実アカウントの枠が低ければ設定を下げる。30秒以上の巡回、各巡回最大10投入・100照会、SQLiteのintent・response ID・原応答・使用量保存、約5分ごとGitHub非force同期。ローカルのDBとGit保存領域を削除しない。他writerとの同時実行禁止。
@@ -66,3 +66,11 @@ python -m main_experiment.run_v0100_phase1 --step 02 --paid --budget 20 --confir
 - 最新01 local Notebookのみ統合試験時に `--m013-approval M013` を指定。02は同じSHAで移行フラグなし。01完了・MASTERレビュー後に02へ。旧runや正式runの汎用SHA移行は禁止。
 - 有料ゲートは安全既定。研究者の明示許可、同一owner/保存先、他writer停止、現行料金・枠・API状態確認後にのみ、1 USD共有上限で01を再開。既存の6件を再送しない。未知状態・ハッシュ不一致・予算不一致は停止。DB/guard/原応答を削除しない。
 - CIは実SQLite/テストGit・模擬APIによる検証。研究者PCと実プロバイダでの移行・再開は未実施。正式採択・本準備の承認ではない。
+
+
+## 2026-12-10 JST — M014: 01完了から02への承認制移行
+- 既存統合試験 v0100-bg-integration-001 の01は実環境で完了（X 2/2、Y順位40/40、適格34、API 6/6回収、推定消費 $0.00466935、正式採択0）。M013の移行履歴あり。02未開始（GitHub同期済みmanifest時点）。
+- PR #15の02専用監査厳密化・原応答保全と回帰テスト9件を採用（CI 48522917614成功）。PR #16のM014移行機構を採用（CI 48523827372成功）。01/02の新共通固定実行SHA: `71416993cffa6882e25bb405d4b88624cc259082`。
+- 既存統合試験の01は再実行禁止。02 local Notebookのみ `--m014-approval M014` を対象runに指定。旧SHA acd719e9e380a566301e59ce70166c1a8d6a0ac6 から01完了・02未開始・6件回収済み・同一owner・不変の設定/予算/全成果物を検証した上で移行。移行前manifestとハッシュを保存。M014済みなら同一SHAで再開。任意のrun/工程のSHA変更は不可。
+- Notebookの有料ゲートは閉じた状態。研究者の明示許可、実料金/枠、他writer停止、既存ローカル保存状態の確認後に02を実行。1 USDは01の消費分を含む共有上限であり追加予算ではない。DB・原応答・ジョブを削除/再送しない。02の品質監査・人手監査・再生成上限を維持。
+- M014の実環境移行、02実API検証、本準備・正式採択は未実施。CIは実SQLite/テストGit・模擬APIによる回帰検証。
