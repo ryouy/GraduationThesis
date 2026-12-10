@@ -165,3 +165,70 @@ class LocalStorageTests(unittest.TestCase):
                     self.assertTrue(q.cp.verify("after-resume"))
                     provider.return_value.responses.create.assert_not_called()
                     self.assertFalse(q.cp.manifest.get("api_jobs"))
+
+    def test_m013_migration_preserves_jobs_and_resumes(self):
+        from unittest.mock import patch
+        from main_experiment.common import phase1_runtime as runtime
+        from main_experiment.common.m013_migration import RUN,OLD,STEP,REQUESTS
+        from main_experiment.common.validation import select_config_profile,json_bytes,sha256
+        from test_background_api import Provider
+        select_config_profile("v0100")
+        self.addCleanup(select_config_profile,"legacy")
+        provider=Provider()
+        ledger=self.root/"m013"
+        opened=[]
+        def local(*args,**kwargs):
+            s=LocalStorage(*args,**kwargs,remote=str(self.remote))
+            opened.append(s)
+            self.addCleanup(s.close)
+            return s
+        kwargs=dict(run_id=RUN,code_commit=OLD,step=STEP,mode="background",model_size="0.5B",
+                    resume=None,scope={"categories":[["c01","vehicles",2]],"target_concepts":2},
+                    api_budget=1,max_active_batches=1,queue_limit=200000,external_tokens=40000,
+                    confirmed_idle=True,ledger_dir=ledger,github_token=None,api_key="test",
+                    storage_mode="sqlite-git-v1",confirm_single_writer=True)
+        with patch.object(runtime,"LocalStorage",side_effect=local), patch.object(runtime,"is_colab",return_value=False), patch("openai.OpenAI",return_value=provider):
+            p=runtime.open_phase(**kwargs)
+            for cid in ("x-fixed","xaudit-c01","xfixed-c01","xraw-c01","yraw-c01-01","yraw-c01-02"):
+                p.cp.save(cid,STEP,{"data.json":b"{}"})
+            for i,cid in enumerate(sorted(REQUESTS)):
+                jid="bg-test-"+str(i)
+                p.api.prepare_one(jid,STEP,make_request(cid,"old prompt",max_output_tokens=100,input_token_upper_bound=100))
+                job=p.api.submit(jid)
+                if cid!="yaudit-c01-01":
+                    provider.finish(job["response_id"])
+                    p.api.poll(jid)
+            p.cp.storage.sync(force=True)
+            before=json_bytes(p.cp.manifest)
+            jobs=json_bytes(p.api.jobs)
+            chunks=dict(p.cp.manifest["chunks"])
+            new={**kwargs,"code_commit":"b"*40}
+            with self.assertRaisesRegex(RuntimeError,"固定コード"):
+                runtime.open_phase(**new)
+            with self.assertRaisesRegex(RuntimeError,"M013"):
+                runtime.open_phase(**{**new,"m013_approval":"invalid"})
+            q=runtime.open_phase(**{**new,"m013_approval":"M013"})
+            self.assertEqual(q.cp.manifest["code_commit"],"b"*40)
+            self.assertEqual(json_bytes(q.api.jobs),jobs)
+            self.assertEqual({k:q.cp.manifest["chunks"][k] for k in chunks},chunks)
+            event=q.cp.manifest["transport_history"][-1]
+            self.assertEqual(event["previous_manifest_sha256"],sha256(before))
+            self.assertEqual(event["api_jobs_sha256"],sha256(jobs))
+            self.assertTrue(q.cp.verify("transport-policy-0002"))
+            self.assertEqual(q.cp.storage.pending_count(),0)
+            # Restart with the same code and approval; no duplicate migration event.
+            r=runtime.open_phase(**{**new,"m013_approval":"M013"})
+            self.assertEqual(len(r.cp.manifest["transport_history"]),2)
+            r.start()
+            self.assertEqual(r.result("yaudit-c01-02","new prompt"),"result")
+            self.assertIsNone(r.result("yaudit-c01-01","new prompt"))
+            self.assertEqual(r.wanted,{})
+            self.assertEqual(provider.sent,6)
+            active=next(j for j in r.api.jobs.values() if j["request_ids"]==["yaudit-c01-01"])
+            provider.finish(active["response_id"])
+            r.scheduler.last_poll.clear()
+            r.start()
+            self.assertEqual(r.result("yaudit-c01-01","new prompt"),"result")
+            self.assertEqual(provider.sent,6)
+            with self.assertRaisesRegex(RuntimeError,"固定コード"):
+                runtime.open_phase(**kwargs)
