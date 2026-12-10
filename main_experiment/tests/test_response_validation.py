@@ -64,8 +64,11 @@ class ResponseValidationTests(unittest.TestCase):
 
     def test_m017_all_123_read_only(self):
         root=Path(__file__).resolve().parents[2]
-        manifest=strict_json((root/"main_experiment/runs/v0100-bg-integration-001/manifest.json").read_text())
-        rows=list(inspect_snapshot(root,root/"management/reports/02_m017_audit.csv",manifest))
+        import subprocess
+        snapshot="90f010109e23a59f4f2499940dd56fc76a612223"
+        def read(path): return subprocess.check_output(["git","-C",str(root),"show",snapshot+":"+path])
+        manifest=strict_json(read("main_experiment/runs/v0100-bg-integration-001/manifest.json").decode())
+        rows=list(inspect_snapshot(root,root/"management/reports/02_m017_audit.csv",manifest,read_bytes=read))
         self.assertEqual(len(rows),123)
         self.assertEqual(Counter(r["classification"] for r in rows),Counter(normal=119,format_anomaly=4))
         self.assertEqual(Counter(r["rule"] for r in rows if r["rule"]),Counter(M013=2,M015=1,M017=1))
