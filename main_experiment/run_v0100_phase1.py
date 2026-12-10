@@ -130,8 +130,10 @@ def main(argv=None):
             from .common.m019_migration import record_recovery
             try:
                 result=tick()
-                record_recovery(phase,result)
-                print("M019 offline recovery boundary recorded; no API calls")
+                recovery=record_recovery(phase,result)
+                print("M019 offline recovery boundary:",recovery["boundary"],"; no API calls",flush=True)
+                if recovery["boundary"]=="human_audit":
+                    print("人手監査待ち:",recovery["human_wait"],"件 / CSV:",folder,flush=True)
                 return result
             finally:
                 phase.cp.storage.sync(force=True)
