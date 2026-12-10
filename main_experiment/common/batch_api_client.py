@@ -148,6 +148,8 @@ class ManagedAPI:
         bounds={r["custom_id"]:{"input":r["input_upper"],"output":r["max_output_tokens"]} for r in req}
         structured={r["custom_id"]:r["structured"] for r in req if "structured" in r}
         if structured and len(structured)!=len(req): raise RuntimeError("mixed schema intent")
+        if structured and "structured-output-policy-v1" not in self.cp.manifest.get("chunks",{}):
+            raise RuntimeError("structured output policy not pinned")
         existing=self.cp.manifest.get("api_jobs",{}).get(job_id)
         if existing:
             if existing.get("structured",{})!=structured: raise RuntimeError("schema intent changed")
@@ -209,6 +211,8 @@ class ManagedAPI:
         if job["status"]=="prepared":
             self._ensure_capacity()
             payload=self._read_artifact(job["input_path"],job["input_sha256"])
+            for row in _rows(payload):
+                if row["custom_id"] in job.get("structured",{}): validate_intent(job["structured"][row["custom_id"]],row["body"])
             job["status"]="uploading"
             job=self._event(job)
             try:
@@ -291,6 +295,7 @@ class ManagedAPI:
             raise RuntimeError("通常API応答の確定状況が不明。自動再送しない")
         self._ensure_capacity()
         row=_rows(self._read_artifact(job["input_path"],job["input_sha256"]))[0]
+        if row["custom_id"] in job.get("structured",{}): validate_intent(job["structured"][row["custom_id"]],row["body"])
         # 送信前の永続記録。失敗・中断時も予約を保持する。
         if self.standard_limiter is None:
             raise RuntimeError("通常APIには永続StandardLimiterが必要")
@@ -342,10 +347,10 @@ class ManagedAPI:
                 # 不明な課金は最大見積りを保持し、再処理でも二重に予算を使わない扱いにはしない。
                 reserve+=_cost(bounds["input"],bounds["output"],job.get("reserve_prices",job["prices"]))
             refusal=any(c.get("type")=="refusal" for item in body.get("output",[]) if item.get("type")=="message" for c in item.get("content",[]))
-            ok=bool(not refusal and row and not row.get("error") and response.get("status_code")==200 and body.get("status")=="completed" and usage is not None and _output_text(body))
+            ok=bool((not refusal or cid not in job.get("structured",{})) and row and not row.get("error") and response.get("status_code")==200 and body.get("status")=="completed" and usage is not None and _output_text(body))
             if ok:
                 success.append(cid)
-            elif cid in job.get("structured",{}) and (refusal or body.get("status")=="incomplete"):
+            elif cid in job.get("structured",{}):
                 unknown.append(cid)
             elif row and (row.get("error") or response.get("status_code",0)>=400 or body.get("status") in {"incomplete","failed"}):
                 retryable.append(cid)
