@@ -386,10 +386,13 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             p.saved_only=False
             changed=False
         elif saved_only:
-            from .m019_migration import migrate, resume as resume_m019
+            from .m019_migration import migrate, resume as resume_m019, repair_migrated_run
             if M019_EVENT in cp.manifest["chunks"]:
-                resume_m019(p,code_commit)
-                changed=False
+                if prior_code!=code_commit:
+                    changed=repair_migrated_run(p,code_commit,approved_target=m019_target,raw=raw_manifest)
+                else:
+                    resume_m019(p,code_commit)
+                    changed=False
             else:
                 changed=migrate(p,code_commit,approval=m019_approval,approved_target=m019_target,raw=raw_manifest)
             storage.sync(force=True)
