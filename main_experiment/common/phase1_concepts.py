@@ -4,7 +4,7 @@ import re
 import unicodedata
 from collections import Counter
 from .validation import config,json_bytes,sha256
-from .phase1_runtime import parse_json,csv_bytes
+from .phase1_runtime import parse_json,csv_bytes,Phase1
 from .response_validation import validate_response,ResponseValidationError
 
 STEP="01_concept_candidates"
@@ -121,7 +121,7 @@ def concept_tick(p,scope,embedding,tokenizer):
             if txt is not None:
                 try: rows=candidates(txt,n,cid,cat)
                 except (ValueError,TypeError,KeyError) as exc:
-                    if hasattr(p,"quarantine"): p.quarantine("xgen-"+cid,txt,exc,kind="concept_generation")
+                    if isinstance(p,Phase1): p.quarantine("xgen-"+cid,txt,exc,kind="concept_generation")
                     raise
                 p.put(key,rows)
         if rows is not None:
@@ -137,7 +137,7 @@ def concept_tick(p,scope,embedding,tokenizer):
             if txt is not None:
                 try: a=audits(txt,rows)
                 except (ValueError,TypeError,KeyError) as exc:
-                    if hasattr(p,"quarantine"): p.quarantine(key,txt,exc,kind="concept_audit")
+                    if isinstance(p,Phase1): p.quarantine(key,txt,exc,kind="concept_audit")
                     raise
                 p.put(key,a)
         if a is not None: audited[cid]=a
@@ -176,7 +176,7 @@ def concept_tick(p,scope,embedding,tokenizer):
                 if txt is None: continue
                 try: ys=candidates(txt,20,xid+"-y",x["category"])
                 except (ValueError,TypeError,KeyError) as exc:
-                    if hasattr(p,"quarantine"): p.quarantine("ygen-"+xid,txt,exc,kind="concept_generation")
+                    if isinstance(p,Phase1): p.quarantine("ygen-"+xid,txt,exc,kind="concept_generation")
                     raise
                 p.put(rawkey,ys)
             ak="yaudit-"+xid
@@ -187,7 +187,7 @@ def concept_tick(p,scope,embedding,tokenizer):
                 history={}
                 try: aa=audits(txt,ys,x_id=xid,history=history)
                 except (ValueError,TypeError,KeyError) as exc:
-                    if hasattr(p,"quarantine"): p.quarantine(ak,txt,exc,kind="concept_audit")
+                    if isinstance(p,Phase1): p.quarantine(ak,txt,exc,kind="concept_audit")
                     raise
                 p.put(ak,aa,extra={"audit_processing.json":json_bytes(history),
                                   "audit_response.txt":txt.encode("utf-8")})
