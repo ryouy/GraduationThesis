@@ -15,9 +15,9 @@ def state_directory():
         return Path("/content/GraduationThesis_phase1_local")
     return Path.home()/".graduation_thesis"
 
-def get_secrets(project_dir=None):
+def get_secrets(project_dir=None,*,require_openai=True):
     """環境変数 > ローカル.env、Colabでは環境変数 > Secrets。値を表示しない。"""
-    names=("OPENAI_API_KEY","GITHUB_RESULTS_TOKEN")
+    names=("OPENAI_API_KEY","GITHUB_RESULTS_TOKEN") if require_openai else ("GITHUB_RESULTS_TOKEN",)
     if not is_colab():
         from dotenv import load_dotenv
         load_dotenv(state_directory()/".env",override=False)
