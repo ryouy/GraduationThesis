@@ -5,6 +5,8 @@ from .validation import json_bytes,sha256
 
 VERSION="v1"
 KINDS=("concept_generation","concept_audit","probe_generation","probe_quality","duplicate_audit")
+POLICY_KEY="structured-output-policy-v1"
+POLICY={"enabled":True,"version":VERSION,"approval_id":"M018"}
 def kind_for_id(cid):
     if cid.startswith(("xgen-","ygen-")): return "concept_generation"
     if cid.startswith(("xaudit-","yaudit-")): return "concept_audit"
@@ -43,16 +45,28 @@ def upper_bound(prompt,meta):
 def enable_new_run(phase,*,approval_id):
     """Explicit MASTER gate; no existing jobs or prior disabled decision may be changed."""
     if approval_id!="M018": fail("contract","structured outputs approval required")
-    key="structured-output-policy-v1"
-    policy={"enabled":True,"version":VERSION,"approval_id":approval_id}
+    key=POLICY_KEY
+    policy=POLICY.copy()
     old=phase.get(key)
     if old is not None:
         if old!=policy: fail("integrity","structured policy mismatch")
     else:
-        if phase.api.jobs or any(k not in {"phase1-run-settings"} for k in phase.cp.manifest["chunks"]):
+        if phase.api.jobs or any(k not in {"phase1-run-settings","transport-policy-0001"} for k in phase.cp.manifest["chunks"]):
             fail("contract","existing run cannot enable structured outputs")
         phase.put(key,policy);phase.flush()
     phase.structured_outputs=True
+
+def check_policy(cp):
+    """Read immutable checkpoint, not a mutable in-memory flag."""
+    chunks=cp.manifest.get("chunks",{})
+    if POLICY_KEY not in chunks: return False
+    cp.verify(POLICY_KEY)
+    refs=[a for a in chunks[POLICY_KEY]["artifacts"] if a["path"].endswith("/data.json")]
+    if len(refs)!=1: fail("integrity","structured policy artifact mismatch")
+    raw=cp.storage.read_bytes(refs[0]["path"],ref=cp.head)
+    if raw!=json_bytes(POLICY) or sha256(raw)!=refs[0]["sha256"]:
+        fail("integrity","structured policy mismatch")
+    return True
 
 def validate_intent(meta,body):
     if body.get("text")!=provider_text(meta): fail("integrity","saved intent schema mismatch")
