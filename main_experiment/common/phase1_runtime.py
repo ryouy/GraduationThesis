@@ -33,8 +33,10 @@ def csv_bytes(rows):
 def parse_json(text):
     return strict_json(text)
 
-def request(cid,prompt,max_output=6000):
-    return make_request(cid,prompt,max_output_tokens=max_output,input_token_upper_bound=len(prompt.encode())+256)
+from .structured_outputs import from_prompt,validate_intent,validate_structured_text
+
+def request(cid,prompt,max_output=6000,structured=False):
+    return make_request(cid,prompt,max_output_tokens=max_output,input_token_upper_bound=len(prompt.encode())+256,structured=from_prompt(cid,prompt) if structured else None)
 
 class Phase1:
     def __init__(self, cp, api, scheduler, step, mode):
@@ -67,7 +69,10 @@ class Phase1:
                     self.index.setdefault(cid,[]).append(jid)
 
     def result(self,cid,prompt,max_output=6000):
-        req=request(cid,prompt,max_output)
+        policy=self.get("structured-output-policy-v1") if "structured-output-policy-v1" in self.cp.manifest.get("chunks",{}) else None
+        enabled=policy=={"enabled":True,"version":"v1","approval_id":"M018"}
+        if policy is not None and not enabled: raise RuntimeError("structured policy mismatch")
+        req=request(cid,prompt,max_output,structured=enabled)
         jobs=self.index.get(cid,[])
         if not jobs:
             self.wanted[cid]=req
@@ -78,6 +83,14 @@ class Phase1:
             raise RuntimeError("requestの再試行系統が不正")
         jid=leaves[0]
         j=self.api.jobs[jid]
+        if enabled or j.get("structured"):
+            if j.get("structured",{}).get(cid)!=req.get("structured") or not enabled:
+                raise RuntimeError("saved schema intent mismatch")
+            from .batch_api_client import _rows
+            saved=[r for r in _rows(self.api._read_artifact(j["input_path"],j["input_sha256"])) if r["custom_id"]==cid]
+            if len(saved)!=1 or saved[0]["body"]!=self.api._request_body(req,j["mode"]):
+                raise RuntimeError("saved request intent mismatch")
+            validate_intent(req["structured"],saved[0]["body"])
         if j["status"]!=COLLECTED:
             if j["status"] in {"creating","uploading","submitting"}:
                 self.blocked.append("manual reconciliation: "+jid)
@@ -88,6 +101,11 @@ class Phase1:
         if row["status"]!="success":
             self.blocked.append(row["status"]+": "+cid+" / "+jid)
             return None
+        if enabled:
+            try: validate_structured_text(row["text"],req["structured"])
+            except (ValueError,TypeError,KeyError) as exc:
+                self.quarantine(cid,row["text"],exc,kind=req["structured"]["kind"])
+                raise
         return row["text"]
 
     def quarantine(self,cid,text,error,*,kind=None):

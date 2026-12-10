@@ -80,7 +80,7 @@ class BatchScheduler:
         if missing:
             return {"status":"waiting_dependencies","missing":missing,"job_ids":[]}
         req=[make_request(r["custom_id"],r["prompt"],max_output_tokens=r["max_output_tokens"],
-                          input_token_upper_bound=r["input_upper"]) for r in requests]
+                          input_token_upper_bound=r["input_upper"],structured=r.get("structured")) for r in requests]
         if not req or len({r["custom_id"] for r in req})!=len(req):
             raise ValueError("空・重複request ID")
         shards=[];current=[];tokens=0;size=0
