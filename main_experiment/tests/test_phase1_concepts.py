@@ -78,7 +78,7 @@ class M013AuditTests(unittest.TestCase):
 
     def test_saved_response_reuse_and_artifacts(self):
         from unittest.mock import patch
-        x=dict(id=self.xid,category="vehicles",generation_rank=1)
+        x=dict(id=self.xid,category="vehicles",generation_rank=1,name="bicycle",aliases=[])
         ys=[dict(r,aliases=[]) for r in self.rows]
         raw=json.dumps({"audits":[self.extra]+self.good})
         stored={"xraw-c01":[x],"xaudit-c01":{},"xfixed-c01":[x],
