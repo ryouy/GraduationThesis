@@ -9,7 +9,7 @@ from collections import Counter,defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
 from .phase1_concepts import norm
-from .phase1_runtime import csv_bytes,parse_json
+from .phase1_runtime import csv_bytes,parse_json,Phase1
 from .validation import config,json_bytes,sha256
 from .response_validation import validate_response,quality_status,ResponseValidationError
 
@@ -168,7 +168,7 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
             processed,history=m017_duplicate_response(text,request_id,rows)
         result=parser(processed,rows)
     except (ValueError,TypeError,KeyError) as exc:
-        if hasattr(p,"quarantine"): p.quarantine(request_id,text,exc,kind="duplicate_audit" if parser is duplicate_results else "probe_quality")
+        if isinstance(p,Phase1): p.quarantine(request_id,text,exc,kind="duplicate_audit" if parser is duplicate_results else "probe_quality")
         raise ValueError(f"{request_id}: {exc}; raw_response_sha256={sha256(text.encode('utf-8'))}") from exc
     evidence=audit_evidence(text,request_id,[r["id"] for r in rows],"validated")
     if history is not None:
@@ -423,8 +423,10 @@ def process_pair(p,pair,mode,embedding,tokenizer,folder,external=()):
             if part is None:
                 text=p.result(key+"-gen",generation_prompt(pair,group),max_output=6000)
                 if text is None: all_ready=False;continue
-                try: arr=parse_json(text)["sentences"]
-                except (ValueError,KeyError,TypeError): arr=[]
+                try: arr=validate_response(text,"probe_generation",count=len(group))[0]["sentences"]
+                except (ValueError,KeyError,TypeError) as exc:
+                    if isinstance(p,Phase1): p.quarantine(key+"-gen",text,exc,kind="probe_generation")
+                    raise
                 valid=isinstance(arr,list) and len(arr)==len(group)
                 part=[]
                 for i,s in enumerate(group):
