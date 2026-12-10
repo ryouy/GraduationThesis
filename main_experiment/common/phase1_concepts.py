@@ -89,7 +89,8 @@ def rank_pairs(x,ys,embedding,tokenizer):
         yn={norm(t) for t in [y["name"],*y["aliases"]]}
         if xn&yn: reasons.append("alias_overlap_X")
         if norm(y["name"]) in used: reasons.append("duplicate_Y_name")
-        used.add(norm(y["name"]))
+        elif yn & used: reasons.append("duplicate_Y_alias")
+        used.update(yn)
         if norm(x["pos"])!=norm(y["pos"]): reasons.append("part_of_speech")
         if not tx or not ty or abs(tx-ty)>1: reasons.append("token_difference")
         out.append({**y,"x_id":x["id"],"pair_id":x["id"]+"-"+y["id"].split("-")[-1],
@@ -149,7 +150,7 @@ def concept_tick(p,scope,embedding,tokenizer):
     ranked=[]
     initial=config("experiment").get("initial_x_per_category")
     eligible_x=[x for x in x_fixed if initial is None or x["generation_rank"]<=initial]
-    if x_fixed is not None:
+    if all_fixed:
         for x in eligible_x:
             xid=x["id"];key="rank-"+xid
             done=p.get(key)
@@ -179,8 +180,8 @@ def concept_tick(p,scope,embedding,tokenizer):
                 "x_ranked":sum(r["x"]["category"]==cat for r in ranked),
                 "y_ranked":sum(len(r["y_candidates"]) for r in ranked if r["x"]["category"]==cat)}
                 for cid,cat,n in categories}}
-    progress={"status":"completed" if len(ranked)==count else "running","target":count,
-              "counts":counts,"resume_from":"all ranked" if len(ranked)==count else "candidate generation/audit/ranking",
+    progress={"status":"completed" if all_fixed and len(ranked)==count else "running","target":count,
+              "counts":counts,"resume_from":"all ranked" if all_fixed and len(ranked)==count else "candidate generation/audit/ranking",
               "errors":p.blocked,"message":"候補順位のみ。Probe/Cue探索・正式採択は未実施"}
     if ranked:
         from .dashboard import _svg_chart
