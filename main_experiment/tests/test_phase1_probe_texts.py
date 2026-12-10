@@ -210,3 +210,111 @@ class M015RecoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collect_audit(p,"quality",M015_REQUEST_ID,"prompt",audit_results,self.rows,4000)
         p.put.assert_not_called()
+
+
+from main_experiment.common.phase1_probe_texts import (M017_REQUEST_ID,M017_RAW_SHA256,
+    m017_duplicate_response)
+from main_experiment.common.phase1_runtime import Phase1
+
+class M017RecoveryTests(unittest.TestCase):
+    RAW="{\n  \"dup-cd50f6fed488158b7fed1fb2\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"One describes a kickstand; the other describes the saddle and its post.\"\n  },\n  \"dup-cd7a4d624c67fc303b79b194\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"Both concern bicycle travel, but one explains motorless propulsion for short trips while the other emphasizes exercise and travel on paved paths.\"\n  },\n  \"dup-ce7c17cb473a7f78cf79b8a6\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"The sentences describe different scenes and actions: riding on a park path versus a child parking in a courtyard.\"\n  },\n  \"dup-d009bf7b8f312f45f7cf740e\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"One describes emergency responders removing a helmet after a crash; the other explains how a helmet reduces impact injury.\"\n  },\n  \"dup-d1d4950c746dda3989cfab83\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"One describes spokes, hubs, and the chain; the other describes the front fork and handlebar brake levers.\"\n  },\n  \"dup-d4e2f934d35cb1b7c5df3dc9\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"One describes protective headgear used in batting practice; the other describes protection from hazards on construction sites.\"\n  },\n  \"dup-d514e7c77669b7ff18c98af9\": {\n    \"verdict\": \"duplicate\",\n    \"reason\": \"Both describe shifting gears and pedaling to climb a hill.\"\n  },\n  \"dup-d5937291f9ab2beba880ac65\": {\n    \"verdict\": \"duplicate\",\n    \"reason\": \"Both state that a chin strap keeps a rigid helmet securely in place.\"\n  },\n  \"dup-d7cfbfbe0d6f052562cf6820\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"One describes a kickstand; the other describes pedals, crank arms, and a reflector.\"\n  },\n  \"dup-d81651844a97f09b4bc96e4f\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"One describes a mechanic checking the chain's connection to pedal-driven movement; the other describes wheel spokes, hubs, and the chain's gear connection.\"\n  },\n  \"dup-d82e2d0e18640853dc7d2913\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"One highlights avoiding fuel costs on commutes; the other highlights maneuvering through congestion.\"\n  },\n  \"dup-d93bc94daac325cf35e5fd2e\": {\n    \"verdict\": \"distinct\",\n    \"reason\": \"Both involve pedaling uphill, but one says to push harder while the other describes shifting gears and pressing the pedals.\"\n  }\n}"
+    EXPECTED=["dup-cd50f6fed488158b7fed1fb2","dup-cd7a4d624c67fc303b79b194","dup-ce7c17cb473a7f78cf79b8a6","dup-d009bf7b8f312f45f7cf740e","dup-d1d4950c746dda3989cfab83","dup-d4e2f934d35cb1b7c5df3dc9","dup-d514e7c77669b7ff18c98af9","dup-d5937291f9ab2beba880ac65","dup-d7cfbfbe0d6f052562cf6820","dup-d81651844a97f09b4bc96e4f","dup-d82e2d0e18640853dc7d2913","dup-d93bc94daac325cf35e5fd2e"]
+    def setUp(self):
+        self.rows=[{"id":v} for v in self.EXPECTED]
+        self.obj=json.loads(self.RAW)
+
+    def test_exact_recorded_response_and_unchanged_values(self):
+        self.assertEqual(hashlib.sha256(self.RAW.encode()).hexdigest(),M017_RAW_SHA256)
+        processed,h=m017_duplicate_response(self.RAW,M017_REQUEST_ID,self.rows)
+        out=duplicate_results(processed,self.rows)
+        self.assertEqual(list(out),list(self.obj))
+        self.assertEqual({k:{"verdict":v["verdict"],"reason":v["reason"]} for k,v in out.items()},self.obj)
+        self.assertEqual(Counter(v["verdict"] for v in out.values()),Counter(distinct=10,duplicate=2))
+        self.assertEqual(h["rule_version"],"M017-v1")
+
+    def test_normal_json_unchanged(self):
+        normal=json.dumps({"decisions":[{"id":k,**v} for k,v in self.obj.items()]})
+        self.assertEqual(m017_duplicate_response(normal,"other",self.rows),(normal,None))
+        self.assertEqual(len(duplicate_results(normal,self.rows)),12)
+
+    def reject(self,raw,rows=None,rid=M017_REQUEST_ID,allow_hash=False):
+        p=Mock();p.get.return_value=None;p.result.return_value=raw
+        args=(p,"quality",rid,"prompt",duplicate_results,self.rows if rows is None else rows,4000)
+        if allow_hash:
+            with patch("main_experiment.common.phase1_probe_texts.M017_RAW_SHA256",hashlib.sha256(raw.encode()).hexdigest()):
+                with self.assertRaises(ValueError): collect_audit(*args)
+        else:
+            with self.assertRaises(ValueError): collect_audit(*args)
+        p.put.assert_not_called();p.result.assert_called_once()
+
+    def test_unapproved_request_or_hash(self):
+        self.reject(self.RAW,rid="other")
+        self.reject(" "+self.RAW)
+
+    def test_duplicate_json_keys_top_level_and_nested(self):
+        first=self.EXPECTED[0]
+        val=json.dumps(self.obj[first])
+        self.reject(self.RAW[:-1]+","+json.dumps(first)+":"+val+"}",allow_hash=True)
+        self.reject(self.RAW.replace('"verdict": "distinct"', '"verdict": "distinct", "verdict": "duplicate"',1),allow_hash=True)
+        self.reject(self.RAW.replace('"verdict": "distinct"', '"verdict": "distinct", "\\u0076erdict": "duplicate"',1),allow_hash=True)
+
+    def test_missing_extra_duplicate_expected_ids(self):
+        first=self.EXPECTED[0]
+        self.reject(json.dumps({k:v for k,v in self.obj.items() if k!=first}),allow_hash=True)
+        self.reject(json.dumps({**self.obj,"unknown":self.obj[first]}),allow_hash=True)
+        self.reject(self.RAW,rows=self.rows[:-1]+[self.rows[0]])
+
+    def test_invalid_record_fields_and_values(self):
+        first=self.EXPECTED[0]
+        for v in (None,[],{"verdict":"distinct"},{"verdict":"distinct","reason":"ok","unknown":1},
+                  {"verdict":"maybe","reason":"ok"},{"verdict":[],"reason":"ok"},{"verdict":"distinct","reason":None}):
+            with self.subTest(v=v):
+                self.reject(json.dumps({**self.obj,first:v}),allow_hash=True)
+
+    def test_invalid_json_and_constants(self):
+        self.reject(self.RAW[:-1],allow_hash=True)
+        first=self.EXPECTED[0]
+        self.reject(json.dumps({**self.obj,first:{"verdict":"distinct","reason":float("nan")}}),allow_hash=True)
+
+    def test_uncertain_unchanged(self):
+        first=self.EXPECTED[0]
+        raw=json.dumps({**self.obj,first:{"verdict":"uncertain","reason":"ambiguous"}})
+        with patch("main_experiment.common.phase1_probe_texts.M017_RAW_SHA256",hashlib.sha256(raw.encode()).hexdigest()):
+            processed,_=m017_duplicate_response(raw,M017_REQUEST_ID,self.rows)
+        self.assertEqual(duplicate_results(processed,self.rows)[first]["verdict"],"uncertain")
+
+    def test_evidence_and_checkpoint_reuse(self):
+        p=Mock();stored={};p.get.side_effect=stored.get;p.result.return_value=self.RAW
+        p.put.side_effect=lambda key,data,**kwargs:stored.update({key:data})
+        args=(p,"quality",M017_REQUEST_ID,"prompt",duplicate_results,self.rows,4000)
+        result=collect_audit(*args)
+        extra=p.put.call_args.kwargs["extra"];h=json.loads(extra["audit_processing.json"])
+        self.assertEqual(extra["audit_response.txt"],self.RAW.encode())
+        self.assertEqual(h["raw_response_sha256"],M017_RAW_SHA256)
+        self.assertEqual(h["processed_response_sha256"],hashlib.sha256(extra["audit_processed_response.txt"]).hexdigest())
+        self.assertEqual(h["request_id"],M017_REQUEST_ID)
+        self.assertEqual(h["rule_version"],"M017-v1")
+        self.assertEqual(h["excluded_ids"],[])
+        self.assertTrue(h["reason"])
+        self.assertEqual(collect_audit(*args),result)
+        p.result.assert_called_once_with(M017_REQUEST_ID,"prompt",max_output=4000)
+        p.put.assert_called_once()
+
+    def test_real_phase_result_reuses_collected_job_without_queueing(self):
+        api=Mock();api.jobs={"job-1":{"step_id":"02_probe_text_generation","status":"collected",
+            "request_ids":[M017_REQUEST_ID],"parent_job":None}}
+        api.results.return_value=[{"custom_id":M017_REQUEST_ID,"status":"success","text":self.RAW}]
+        p=Phase1(Mock(),api,Mock(),"02_probe_text_generation","background")
+        p.refresh_index()
+        with patch.object(p,"get",return_value=None),patch.object(p,"put") as put:
+            result=collect_audit(p,"quality",M017_REQUEST_ID,"prompt",duplicate_results,self.rows,4000)
+        self.assertEqual(len(result),12)
+        self.assertEqual(p.wanted,{})
+        api.results.assert_called_once_with("job-1")
+        put.assert_called_once()
+
+    def test_quality_audit_does_not_use_exception(self):
+        p=Mock();p.get.return_value=None;p.result.return_value=self.RAW
+        with self.assertRaises(ValueError):
+            collect_audit(p,"quality",M017_REQUEST_ID,"prompt",audit_results,self.rows,4000)
+        p.put.assert_not_called()

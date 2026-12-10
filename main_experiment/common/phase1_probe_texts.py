@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import io
+import json
 import re
 import random
 from collections import Counter,defaultdict
@@ -122,6 +123,49 @@ def m015_duplicate_response(text,request_id):
              "processed_response_sha256":sha256(processed.encode("utf-8"))}
     return processed,history
 
+M017_REQUEST_ID="pt-explore-c01-02-10-r0-dup-0021"
+M017_RAW_SHA256="ccee194dd36497dd2b4928b5a4a6f26a77328213db7a5a432f2b391de96f3661"
+
+def _m017_unique_object(pairs):
+    out={}
+    for key,value in pairs:
+        if key in out:
+            raise ValueError("M017 重複JSONキー: "+key)
+        out[key]=value
+    return out
+
+def _m017_reject_constant(value):
+    raise ValueError("M017 非標準JSON定数: "+value)
+
+def m017_duplicate_response(text,request_id,rows):
+    """M017承認済み原応答のみ、判定値を変えずIDキー形式から配列へ変換。"""
+    raw_hash=sha256(text.encode("utf-8"))
+    if request_id!=M017_REQUEST_ID or raw_hash!=M017_RAW_SHA256:
+        return text,None
+    obj=json.loads(text,object_pairs_hook=_m017_unique_object,
+                   parse_constant=_m017_reject_constant)
+    expected=[r["id"] for r in rows]
+    if (any(not isinstance(i,str) for i in expected) or
+            len(set(expected))!=len(expected) or not isinstance(obj,dict) or
+            len(obj)!=len(expected) or set(obj)!=set(expected)):
+        raise ValueError("M017 監査ID不一致")
+    records=[]
+    # 元オブジェクトの記載順を維持。判定・理由の文字列は加工しない。
+    for rid,value in obj.items():
+        if (not isinstance(value,dict) or set(value)!={"verdict","reason"} or
+                not isinstance(value["verdict"],str) or
+                value["verdict"] not in {"distinct","duplicate","uncertain"} or
+                not isinstance(value["reason"],str)):
+            raise ValueError("M017 監査形式不備: "+rid)
+        records.append({"id":rid,"verdict":value["verdict"],"reason":value["reason"]})
+    processed=json_bytes({"decisions":records}).decode("utf-8")
+    history={"rule_version":"M017-v1","request_id":request_id,
+             "reason":"approved_id_keyed_object_to_decisions_array",
+             "transformation":"id_keyed_object_to_decisions_array",
+             "raw_response_sha256":raw_hash,
+             "processed_response_sha256":sha256(processed.encode("utf-8"))}
+    return processed,history
+
 def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
     """同じrequest IDの保存済み応答を検証し、新規成果物へ証拠を併記。"""
     saved=p.get(key)
@@ -132,6 +176,8 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
         return None
     try:
         processed,history=m015_duplicate_response(text,request_id) if parser is duplicate_results else (text,None)
+        if parser is duplicate_results and history is None:
+            processed,history=m017_duplicate_response(text,request_id,rows)
         result=parser(processed,rows)
     except (ValueError,TypeError,KeyError) as exc:
         raise ValueError(f"{request_id}: {exc}; raw_response_sha256={sha256(text.encode('utf-8'))}") from exc
