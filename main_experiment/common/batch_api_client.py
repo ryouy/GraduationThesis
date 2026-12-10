@@ -7,6 +7,7 @@ from copy import deepcopy
 from .validation import config, safe_id, sha256, json_bytes
 from .logging_utils import utc_now
 from .api_client import BudgetExceeded
+from .structured_outputs import checked_descriptor,provider_text,upper_bound,validate_intent,check_policy
 
 TERMINAL = {"completed","failed","expired","cancelled"}
 COLLECTED = "collected"
@@ -21,7 +22,7 @@ def api_mode(step_id, override=None):
         raise ValueError("API_MODE must be standard, batch or v0.100 background")
     return mode
 
-def make_request(custom_id, prompt, *, max_output_tokens, input_token_upper_bound):
+def make_request(custom_id, prompt, *, max_output_tokens, input_token_upper_bound, structured=None):
     safe_id(custom_id)
     if not isinstance(prompt,str) or not prompt.strip():
         raise ValueError("空のプロンプト")
@@ -31,9 +32,14 @@ def make_request(custom_id, prompt, *, max_output_tokens, input_token_upper_boun
         raise ValueError("保守的な入力トークン上限が必要")
     # 短いテキスト専用。UTF-8バイト数＋余裕を下限とする見積りで、厳密な請求額ではない。
     upper=max(input_token_upper_bound,len(prompt.encode("utf-8"))+256)
+    if structured is not None:
+        structured=checked_descriptor(structured)
+        upper=max(upper,upper_bound(prompt,structured))
     if upper>272000:
         raise ValueError("長文追加料金の対象となり得る入力は別途検証")
-    return {"custom_id":custom_id,"prompt":prompt,"max_output_tokens":max_output_tokens,"input_upper":upper}
+    out={"custom_id":custom_id,"prompt":prompt,"max_output_tokens":max_output_tokens,"input_upper":upper}
+    if structured is not None: out["structured"]=structured
+    return out
 
 def _jsonl(rows):
     return b"".join((json.dumps(r,ensure_ascii=False,sort_keys=True,allow_nan=False,separators=(",",":"))+"\n").encode("utf-8") for r in rows)
@@ -97,9 +103,11 @@ class ManagedAPI:
         return deepcopy(self.cp.manifest["api_jobs"][safe_id(job_id)])
 
     def _body(self,r):
-        return {"model":self.settings["model"],"input":r["prompt"],
+        body={"model":self.settings["model"],"input":r["prompt"],
                 "reasoning":{"effort":self.settings["reasoning_effort"]},
                 "max_output_tokens":r["max_output_tokens"],"store":False}
+        if r.get("structured") is not None: body["text"]=provider_text(r["structured"])
+        return body
 
     def _event(self, job, artifacts=None):
         job=deepcopy(job)
@@ -114,6 +122,14 @@ class ManagedAPI:
             raise RuntimeError("APIジョブ成果物のハッシュ不一致")
         return data
 
+    def _check_saved_schema(self,job,row):
+        meta=job.get("structured",{}).get(row["custom_id"])
+        if meta is not None:
+            if not check_policy(self.cp): raise RuntimeError("structured policy not pinned")
+            validate_intent(meta,row["body"])
+        elif "text" in row["body"] or check_policy(self.cp):
+            raise RuntimeError("saved schema intent missing")
+
     def _request_body(self,r,mode):
         body=self._body(r)
         if mode=="background":
@@ -126,7 +142,7 @@ class ManagedAPI:
             raise ValueError("job_idは110文字以内")
         mode=api_mode(step_id,mode)
         req=[make_request(r["custom_id"],r["prompt"],max_output_tokens=r["max_output_tokens"],
-                          input_token_upper_bound=r["input_upper"]) for r in requests]
+                          input_token_upper_bound=r["input_upper"],structured=r.get("structured")) for r in requests]
         ids=[r["custom_id"] for r in req]
         if not ids or len(ids)!=len(set(ids)) or len(ids)>self.settings["batch"]["max_requests"]:
             raise ValueError("空・重複ID・バッチ件数上限超過")
@@ -138,8 +154,15 @@ class ManagedAPI:
         input_sha=sha256(payload)
         prices=self.settings["prices_per_million"][mode]
         bounds={r["custom_id"]:{"input":r["input_upper"],"output":r["max_output_tokens"]} for r in req}
+        structured={r["custom_id"]:r["structured"] for r in req if "structured" in r}
+        if structured and len(structured)!=len(req): raise RuntimeError("mixed schema intent")
+        if structured and not check_policy(self.cp):
+            raise RuntimeError("structured output policy not pinned")
+        if not structured and check_policy(self.cp):
+            raise RuntimeError("structured output policy requires schema")
         existing=self.cp.manifest.get("api_jobs",{}).get(job_id)
         if existing:
+            if existing.get("structured",{})!=structured: raise RuntimeError("schema intent changed")
             if (existing["input_sha256"],existing["mode"],existing["step_id"],existing["parent_job"],existing["bounds"],existing["prices"])!=(input_sha,mode,step_id,parent_job,bounds,prices):
                 raise RuntimeError("既存job_idの入力・条件変更は禁止")
             return deepcopy(existing)
@@ -172,6 +195,7 @@ class ManagedAPI:
              "endpoint":self.settings["endpoint"],"pricing_as_of":self.settings["background"]["pricing_verified_on"] if mode=="background" else self.settings["pricing_as_of"],
              "reserved_usd":reserve,"estimated_usd":0.0,"input_tokens":0,"output_tokens":0,
              "retryable_ids":[],"unknown_ids":[],"successful_ids":[]}
+        if structured: job["structured"]=structured
         if mode=="background":
             job["reserve_prices"]=reserve_prices
             job["input_count_details"]={r["custom_id"]:{"official":r.get("official_input_tokens"),"reservation_upper":bounds[r["custom_id"]]["input"]} for r in requests}
@@ -197,6 +221,8 @@ class ManagedAPI:
         if job["status"]=="prepared":
             self._ensure_capacity()
             payload=self._read_artifact(job["input_path"],job["input_sha256"])
+            for row in _rows(payload):
+                self._check_saved_schema(job,row)
             job["status"]="uploading"
             job=self._event(job)
             try:
@@ -279,6 +305,7 @@ class ManagedAPI:
             raise RuntimeError("通常API応答の確定状況が不明。自動再送しない")
         self._ensure_capacity()
         row=_rows(self._read_artifact(job["input_path"],job["input_sha256"]))[0]
+        if row["custom_id"] in job.get("structured",{}): validate_intent(job["structured"][row["custom_id"]],row["body"])
         # 送信前の永続記録。失敗・中断時も予約を保持する。
         if self.standard_limiter is None:
             raise RuntimeError("通常APIには永続StandardLimiterが必要")
@@ -329,9 +356,12 @@ class ManagedAPI:
             else:
                 # 不明な課金は最大見積りを保持し、再処理でも二重に予算を使わない扱いにはしない。
                 reserve+=_cost(bounds["input"],bounds["output"],job.get("reserve_prices",job["prices"]))
-            ok=bool(row and not row.get("error") and response.get("status_code")==200 and body.get("status")=="completed" and usage is not None and _output_text(body))
+            refusal=any(c.get("type")=="refusal" for item in body.get("output",[]) if item.get("type")=="message" for c in item.get("content",[]))
+            ok=bool((not refusal or cid not in job.get("structured",{})) and row and not row.get("error") and response.get("status_code")==200 and body.get("status")=="completed" and usage is not None and _output_text(body))
             if ok:
                 success.append(cid)
+            elif cid in job.get("structured",{}):
+                unknown.append(cid)
             elif row and (row.get("error") or response.get("status_code",0)>=400 or body.get("status") in {"incomplete","failed"}):
                 retryable.append(cid)
             else:
@@ -379,6 +409,6 @@ class ManagedAPI:
             cid=row["custom_id"]
             if cid in chosen:
                 req.append(make_request(cid,row["body"]["input"],max_output_tokens=row["body"]["max_output_tokens"],
-                                        input_token_upper_bound=parent["bounds"][cid]["input"]))
+                                        input_token_upper_bound=parent["bounds"][cid]["input"],structured=parent.get("structured",{}).get(cid)))
         return self.prepare(new_job_id,parent["step_id"],req,mode=mode or parent["mode"],parent_job=parent_job)
 

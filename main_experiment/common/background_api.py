@@ -3,6 +3,7 @@ import math
 import time
 from .batch_api_client import ManagedAPI, _rows, _dump, _jsonl, COLLECTED, BudgetExceeded
 from .validation import sha256, json_bytes
+from .structured_outputs import provider_text,validate_intent
 
 ACTIVE={"queued","in_progress"}
 TERMINAL={"completed","failed","incomplete","cancelled","expired"}
@@ -14,7 +15,9 @@ class BackgroundAPI(ManagedAPI):
         # Official count is attempted for identical model/input. Until verified
         # against actual provider usage, retain the larger conservative bound.
         try:
-            n=self.client.responses.input_tokens.count(model=self.settings["model"],input=r["prompt"]).input_tokens
+            kwargs={"model":self.settings["model"],"input":r["prompt"]}
+            if r.get("structured") is not None: kwargs["text"]=provider_text(r["structured"])
+            n=self.client.responses.input_tokens.count(**kwargs).input_tokens
             if isinstance(n,bool) or not isinstance(n,int) or n<=0:
                 raise ValueError("invalid input count")
             r["official_input_tokens"]=n
@@ -65,6 +68,7 @@ class BackgroundAPI(ManagedAPI):
         self._ensure_capacity()
         row=_rows(self._read_artifact(job["input_path"],job["input_sha256"]))[0]
         body=dict(row["body"])
+        self._check_saved_schema(job,row)
         # SDK compatibility: use extra_body for recently introduced field.
         options=body.pop("background_options")
         job["status"]="submitting"
