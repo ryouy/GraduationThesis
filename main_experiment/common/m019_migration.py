@@ -21,6 +21,8 @@ STEP="02_probe_text_generation"
 EVENT="transport-policy-0005"
 REGISTRY="recovery-registry-1"
 ACTIVATION="m019-recovery-activation"
+RECOVERY="m019-recovery-result"
+EXECUTION="m020-execution-approval"
 CONFIG="ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f"
 
 def require(ok, reason):
@@ -95,7 +97,7 @@ def verify(cp,raw):
     return {"jobs":len(jobs),"artifacts":sum(len(c["artifacts"]) for c in m["chunks"].values()),"registry_entries":len(INITIAL["entries"])}
 
 def activation(target):
-    return {"approval_id":"M019","target_code":target,"revision":1,"registry_sha256":digest(INITIAL),"registry_approval":"M018","structured_outputs":False,"saved_only":True,"source":SOURCE}
+    return {"approval_id":"M019","target_code":target,"revision":1,"registry_sha256":digest(INITIAL),"registry_approval":"M018","structured_outputs":False,"saved_only":True,"elapsed_time_gate":"disabled-M020","source":SOURCE}
 
 def resume(phase,target):
     cp=phase.cp
@@ -131,3 +133,40 @@ class SavedOnlyClient:
 
     def __getattr__(self, name):
         raise RuntimeError("M019 provider access forbidden: "+name)
+
+def record_recovery(phase,result):
+    """Record a successful offline tick at the new-request boundary, not a blanket approval."""
+    cp=phase.cp
+    require(phase.saved_only and phase.api.saved_only,"offline recovery required")
+    require(not phase.staged and not phase.wanted,"uncommitted recovery")
+    blocked=list(phase.blocked)
+    require(bool(blocked) and all(x.startswith("M019 new response required: ") for x in blocked),"not a clean new-request boundary")
+    require(result.get("api",{}).get("submitted")==[],"unexpected submission")
+    require(result["progress"]["status"]=="running","recovery paused or awaiting review")
+    require(not any(k.startswith("quarantine-") and k not in json.loads(phase.cp.storage.read_bytes(cp.root+"/checkpoints/"+EVENT+"/previous_manifest.json",ref=cp.head))["chunks"] for k in cp.manifest["chunks"]),"new quarantine requires review")
+    require(sha256(json_bytes(cp.manifest["api_jobs"]))==cp.manifest["transport_history"][-1]["api_jobs_sha256"],"jobs changed during recovery")
+    data={"target_code":cp.manifest["code_commit"],"registry_sha256":digest(INITIAL),
+          "api_jobs_sha256":sha256(json_bytes(cp.manifest["api_jobs"])),
+          "created_at":cp.manifest["created_at"],"new_requests":sorted(set(blocked)),
+          "api_submissions":0}
+    if phase.exists(RECOVERY):
+        require(phase.get(RECOVERY)==data,"recovery boundary changed")
+    else:
+        phase.put(RECOVERY,data);phase.flush()
+    return data
+
+def authorize_execution(phase,target,*,approval):
+    """Separate MASTER decision, only after durable offline recovery evidence."""
+    require(approval=="M020-EXECUTE","execution approval required")
+    resume(phase,target)
+    cp=phase.cp
+    require(cp.verify(RECOVERY),"offline recovery not recorded")
+    rec=phase.get(RECOVERY)
+    require(rec["target_code"]==target and rec["registry_sha256"]==digest(INITIAL) and rec["created_at"]==cp.manifest["created_at"] and rec["api_submissions"]==0 and bool(rec["new_requests"]),"recovery evidence mismatch")
+    data={"approval_id":approval,"target_code":target,"recovery_sha256":sha256(json_bytes(rec)),"elapsed_time_gate":"disabled-M020"}
+    if phase.exists(EXECUTION):
+        require(cp.verify(EXECUTION) and phase.get(EXECUTION)==data,"execution approval mismatch")
+    else:
+        require(rec["api_jobs_sha256"]==sha256(json_bytes(cp.manifest["api_jobs"])),"job ledger changed before execution")
+        phase.put(EXECUTION,data);phase.flush()
+    return data
