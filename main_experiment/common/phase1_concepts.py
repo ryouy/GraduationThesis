@@ -47,21 +47,37 @@ def candidates(text,n,prefix,category):
     return out
 
 def audit_prompt(rows,x=None):
-    return ("Independently audit the following fixed English concept definitions without rewriting them. "
+    target_rule = "" if x is None else "X is context only: never audit X or include its ID. Audit exactly the IDs in Candidates, once each. "
+    return (target_rule+"Independently audit the following fixed English concept definitions without rewriting them. "
             "Check general familiarity, clarity, definition accuracy, ambiguity, alternative names and part of speech. "
             "For Y also check same part of speech and absence of synonym, alias, direct hypernym/hyponym relation to X. "
             "Return JSON object audits array, exactly one object per id: id, verdict (pass/fail/uncertain), reason, "
             "missing_aliases (list of obvious English alternate names). Uncertain is not pass. "
             "Do not infer or estimate distances or probe performance. X="+json_bytes(x).decode()+"\nCandidates="+json_bytes(rows).decode())
 
-def audits(text,rows):
+def audits(text,rows,*,x_id=None,history=None):
     data=parse_json(text)["audits"]
-    if not isinstance(data,list) or len(data)!=len(rows) or {r["id"] for r in data}!={r["id"] for r in rows}:
+    expected=Counter(r["id"] for r in rows)
+    if (not isinstance(data,list) or any(not isinstance(r,dict) or
+            not isinstance(r.get("id"),str) for r in data) or
+            any(n!=1 for n in expected.values())):
         raise ValueError("監査ID不一致")
+    actual=Counter(r["id"] for r in data)
+    excluded=[]
+    if actual!=expected:
+        if (x_id is None or x_id in expected or history is None or
+                actual!=expected+Counter({x_id:1})):
+            raise ValueError("監査ID不一致")
+        data=[r for r in data if r["id"]!=x_id]
+        excluded=[x_id]
     out={r["id"]:r for r in data}
     for r in data:
         if r.get("verdict") not in {"pass","fail","uncertain"} or not isinstance(r.get("reason"),str) or not isinstance(r.get("missing_aliases"),list) or any(not isinstance(a,str) or not norm(a) for a in r["missing_aliases"]):
             raise ValueError("監査形式不備")
+    if history is not None:
+        history.update(rule_version="M013-v1",excluded_ids=excluded,
+                       reason="X_context_only" if excluded else "exact_Y_ids",
+                       raw_response_sha256=sha256(text.encode("utf-8")))
     return out
 
 def with_audit(r,a):
@@ -89,7 +105,8 @@ def rank_pairs(x,ys,embedding,tokenizer):
         yn={norm(t) for t in [y["name"],*y["aliases"]]}
         if xn&yn: reasons.append("alias_overlap_X")
         if norm(y["name"]) in used: reasons.append("duplicate_Y_name")
-        used.add(norm(y["name"]))
+        elif yn & used: reasons.append("duplicate_Y_alias")
+        used.update(yn)
         if norm(x["pos"])!=norm(y["pos"]): reasons.append("part_of_speech")
         if not tx or not ty or abs(tx-ty)>1: reasons.append("token_difference")
         out.append({**y,"x_id":x["id"],"pair_id":x["id"]+"-"+y["id"].split("-")[-1],
@@ -149,7 +166,7 @@ def concept_tick(p,scope,embedding,tokenizer):
     ranked=[]
     initial=config("experiment").get("initial_x_per_category")
     eligible_x=[x for x in x_fixed if initial is None or x["generation_rank"]<=initial]
-    if x_fixed is not None:
+    if all_fixed:
         for x in eligible_x:
             xid=x["id"];key="rank-"+xid
             done=p.get(key)
@@ -165,7 +182,10 @@ def concept_tick(p,scope,embedding,tokenizer):
             if aa is None:
                 txt=p.result(ak,audit_prompt(ys,x))
                 if txt is None: continue
-                aa=audits(txt,ys);p.put(ak,aa)
+                history={}
+                aa=audits(txt,ys,x_id=xid,history=history)
+                p.put(ak,aa,extra={"audit_processing.json":json_bytes(history),
+                                  "audit_response.txt":txt.encode("utf-8")})
             ys=[with_audit(y,aa[y["id"]]) for y in ys]
             result={"x":x,"y_candidates":rank_pairs(x,ys,embedding,tokenizer),"models":config("models")}
             p.put(key,result,units=1,extra={"pairs.csv":csv_bytes(result["y_candidates"])})
@@ -179,8 +199,8 @@ def concept_tick(p,scope,embedding,tokenizer):
                 "x_ranked":sum(r["x"]["category"]==cat for r in ranked),
                 "y_ranked":sum(len(r["y_candidates"]) for r in ranked if r["x"]["category"]==cat)}
                 for cid,cat,n in categories}}
-    progress={"status":"completed" if len(ranked)==count else "running","target":count,
-              "counts":counts,"resume_from":"all ranked" if len(ranked)==count else "candidate generation/audit/ranking",
+    progress={"status":"completed" if all_fixed and len(ranked)==count else "running","target":count,
+              "counts":counts,"resume_from":"all ranked" if all_fixed and len(ranked)==count else "candidate generation/audit/ranking",
               "errors":p.blocked,"message":"候補順位のみ。Probe/Cue探索・正式採択は未実施"}
     if ranked:
         from .dashboard import _svg_chart
