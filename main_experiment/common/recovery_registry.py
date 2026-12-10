@@ -111,8 +111,14 @@ def recover_for_phase(phase,request_id,text,kind,ids):
     """No automatic activation: explicit pinned registry supplied by MASTER."""
     registry=getattr(phase,"recovery_registry",None)
     if registry is None: fail("registry","no approved registry loaded")
+    pin=getattr(phase,"recovery_registry_pin",None)
+    if pin!=(registry["revision"],digest(registry),registry["approval_id"]):
+        fail("registry","active registry differs from approved pin")
+    if load_registry(phase,approved_revision=pin[0],approved_sha256=pin[1],approval_id=pin[2])!=registry:
+        fail("registry","checkpoint registry mismatch")
     return recover(registry,run_id=phase.cp.manifest["run_id"],request_id=request_id,text=text,kind=kind,ids=ids)
 
 def activate_registry(phase,*,approved_revision,approved_sha256,approval_id):
     phase.recovery_registry=load_registry(phase,approved_revision=approved_revision,
         approved_sha256=approved_sha256,approval_id=approval_id)
+    phase.recovery_registry_pin=(approved_revision,approved_sha256,approval_id)
