@@ -47,3 +47,6 @@ run_id・protocol/schema/code SHA・model/tokenizer/embedding revision、候補/
 | 08入力・09内部指標・10原回答 | 未確定 | |
 | 11採点・12分析・図表 | 未確定 | |
 | API/保存/進捗 | 暫定・未検証 | 既存Batch scheduler、GitHub直接保存（github-checkpoint-v1）または旧SQLite/native Git、v0100独立progress.md。Background・全工程契約未実装 |
+
+## 2026-12-10 後任MASTER契約整理（設計案・未凍結）
+生成系はローカルSQLite/native Git、GPU系はColab/GitHub Release + Git manifest。既存 phase1-v0.1 / manifest schema 1 を保持。Background暫定実装済み、実環境未検証。03→04は既存 hidden.npz を基礎に features float32 (N,24,896)、文ID、pair_id、split、token位置、revision、最大128入力/チャンク、SHA-256・件数・順序照合。04→05/09は probe.npz と層別診断JSONを基礎とする。独立確認は凍結後かつ再fit禁止。物理パス・全必須型・後続run移行は未確定で、本番利用禁止。親run、入力コミット/manifest hash、工程コードSHAを別記する案を検討し、既存固定SHAを変更しない。
