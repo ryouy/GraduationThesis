@@ -45,9 +45,16 @@ python -m main_experiment.run_v0100_phase1 --step 02 --paid --budget 20 --confir
 | 01 概念候補 | [01 local](notebooks/phase_01_preparation/01_concept_candidates_v0100_local.ipynb) |
 | 02 Probe説明文 | [02 local](notebooks/phase_01_preparation/02_probe_text_generation_v0100_local.ipynb) |
 
-- リポジトリを `git pull` してVS Code/JupyterLabで開く。Pythonカーネルはローカル。APIキーは既存の `~/.graduation_thesis/.env`（または環境変数）。CPU可。固定コード `dc1ee2cdc97aa312654ead404b2fb60509b43370` はNotebookが別checkoutに取得する。
+- リポジトリを `git pull` してVS Code/JupyterLabで開く。Pythonカーネルはローカル。APIキーは既存の `~/.graduation_thesis/.env`（または環境変数）。CPU可。固定コード `39c18be410369d2aa29a5599a079e1d06f811d6f` はNotebookが別checkoutに取得する。
 - 初期設定は統合試験（2 X・1 USD以下・run `v0100-bg-integration-001`）。01→02、人手監査、送信済みIDの復元、実枠・料金を確認する。独立無料試験は省略。レビュー後に両方の `INTEGRATION_TEST=False` と `BACKGROUND_INTEGRATION_REVIEWED=True` に変更し、別run `v0100-bg-local-001`・20 USD以内で本準備を開始する。未確認なら本準備を始めない。
 - `background=true`、`background_options.completion_window=2h`、`service_tier=default`、非streaming、GPT-6 Luna medium。公式価格30%引きの見積もり $0.07/$0.35 per million tokens、予約はStandard $0.10/$0.50。実請求は管理画面で確認。公式計数を試みるが未検証なのでUTF-8バイト+256との最大値で予約。APIの拒否時は自動fallback/再送しない。
 - 共有200,000・ローカル180,000から外部枠40,000（暫定）を差し引き、既送信・送信不明を予約。実アカウントの枠が低ければ設定を下げる。30秒以上の巡回、各巡回最大10投入・100照会、SQLiteのintent・response ID・原応答・使用量保存、約5分ごとGitHub非force同期。ローカルのDBとGit保存領域を削除しない。他writerとの同時実行禁止。
 - Notebook表示は01の順位計算済みX/目標50（統合試験2）、02の現在対象ペア×96に対する承認文数。対象追加に伴い分母が変動する。残時間は参考、正式採択ではない。GitHub同期後はrunのprogress.mdも参照。
 - response ID不明は管理画面で対応IDを照合し、RECOVER_JOB_ID / RECOVER_RESPONSE_ID を設定して同一runで再開。metadata照合に成功した場合のみ復旧。自動再送禁止。実API、枠、料金、復元、24h達成は未検証。
+
+
+## 2026-12-10 JST — MASTER: SQLite claim順序修正（PR #10）
+- 修正済み固定実行SHA: `39c18be410369d2aa29a5599a079e1d06f811d6f`（01/02共通）。旧固定SHA `dc1ee2cdc97aa312654ead404b2fb60509b43370` は履歴として保持。
+- PR #10のPhase 1 CI [48502405542](https://github.com/ryouy/GraduationThesis/actions/runs/48502405542) 成功。新規run、所有権のみの再開、manifest保存後の復元・追加保存を実SQLite/テスト用Git・モックAPIで確認。実API・実請求・研究者PCの状態は未確認。
+- v0100-bg-integration-001 は修正マージ時のGitHub上ではwriter.jsonのみ。ローカルSQLiteにmanifest/API intentが存在しないこと、同一owner・同一保存先、旧writer停止・実API状態を研究者/01担当が確認した場合のみ、新SHAで同じrunの初期化を許容。manifestが存在する場合は旧SHAを変更せず停止してMASTERへ報告。DB/guard削除・強制再送禁止。
+- Notebookの有料実行ゲートを安全側に戻す（DRY_RUN=True、ALLOW_PAID/CONFIRM_PRICES/OTHER_WRITERS_STOPPED=False）。研究者の明示許可と事実確認後のみ設定を変更。統合試験1 USD、本準備20 USD、品質・条件不変。01/02担当成果の正式承認とは別。
