@@ -2,7 +2,7 @@
 
 **本実験・準備：v0100-bg-integration-001**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-10T08:41:14.389610+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-integration-001/manifest.json)
+最終保存：2026-12-10T08:48:39.743691+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-integration-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -98,33 +98,35 @@
 | Cue充足ペア | — |
 | 人手監査済み | — |
 | GitHub API残り枠（保存前の記録） | 500 / 500 |
-| API使用トークン | 1222 |
-| API費用 USD | 0.0002989 |
+| API使用トークン | 6235 |
+| API費用 USD | 0.0018633299999999998 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 60634 |
+| 保存容量（bytes） | 170873 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
 </details>
 
 <details>
-<summary>OpenAI API・Batch処理状況（4ジョブ）</summary>
+<summary>OpenAI API・Batch処理状況（6ジョブ）</summary>
 
 | API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
 |---|---:|---:|---:|---:|
 | standard | 0 | 0 | 0.000000 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
-| background | 460 | 762 | 0.000299 | 0.009328 |
+| background | 1,139 | 5,096 | 0.001863 | 0.007830 |
 
-**Batch / Background：実行・送信確認中 2 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 2**
+**Batch / Background：実行・送信確認中 2 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 4**
 
 
 run予算：1.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
-| 01&#95;concept&#95;candidates / bg-85eed540ac142a26b50654e4f8325560 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0dcb6ca705e960cd006b1a65a8480087d090bf9ce705260380 |
-| 01&#95;concept&#95;candidates / bg-f9b3a6ded3c8984a9d5b88d8093b4add | background | queued | 1 | 0 / 0 / 0 | resp&#95;0de03362af2f1c51006b1a65a59a5887d0b30f6faea68bd638 |
+| 01&#95;concept&#95;candidates / bg-6c033b969c438c75ace5e4c1188535af | background | queued | 1 | 0 / 0 / 0 | resp&#95;0c7926f20b4bf9fd006b1a67662fcc87d08c9969baca864fb5 |
+| 01&#95;concept&#95;candidates / bg-f9b3a6ded3c8984a9d5b88d8093b4add | background | collected | 1 | 1 / 0 / 0 | resp&#95;0de03362af2f1c51006b1a65a59a5887d0b30f6faea68bd638 |
+| 01&#95;concept&#95;candidates / bg-9ef29406ee2124e5037d9e3a70f49105 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0383130bdc733d64006b1a67049bbc87d0af3f724bb314bb27 |
+| 01&#95;concept&#95;candidates / bg-85eed540ac142a26b50654e4f8325560 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0dcb6ca705e960cd006b1a65a8480087d090bf9ce705260380 |
 | 01&#95;concept&#95;candidates / bg-2a2a00ff2a7b70f1ce1dba5b1025417e | background | collected | 1 | 1 / 0 / 0 | resp&#95;0ca2f7ea0ffdd3da006b1a644ccda887d0951f3e2fddfc536f |
 | 01&#95;concept&#95;candidates / bg-c480dfb952bc5e41d6c22271bceb3483 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0884e8eba4f221ee006b1a62f46fb887d0910d5c6c18b40275 |
 
