@@ -123,3 +123,11 @@ def migrate(phase,target,*,approval,approved_target,raw):
     cp.save_batch(chunks,transport_event=event)
     resume(phase,target)
     return True
+
+class SavedOnlyClient:
+    """No provider transport or credential; all provider operations fail closed."""
+    def with_options(self, **kwargs):
+        return self
+
+    def __getattr__(self, name):
+        raise RuntimeError("M019 provider access forbidden: "+name)
