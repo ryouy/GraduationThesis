@@ -127,3 +127,41 @@ class LocalStorageTests(unittest.TestCase):
         c.save("data","01_concept_candidates",{"data.json":b"{}"})
         self.assertFalse(s.sync())
         self.assertTrue(s.sync(force=True))
+
+    def test_open_phase_background_claim_and_resume(self):
+        from unittest.mock import patch
+        from main_experiment.common import phase1_runtime as runtime
+        from main_experiment.common.validation import select_config_profile
+        select_config_profile("v0100")
+        self.addCleanup(select_config_profile,"legacy")
+        for claimed in (False,True):
+            with self.subTest(claimed=claimed):
+                run_id="v0100-claim-regression-"+str(int(claimed))
+                ledger=self.root/run_id
+                opened=[]
+                def local(*args,**kwargs):
+                    s=LocalStorage(*args,**kwargs,remote=str(self.remote))
+                    opened.append(s)
+                    self.addCleanup(s.close)
+                    return s
+                if claimed:
+                    s=local(ledger/"storage"/run_id,"example/repo",None,self.limiter,run_id)
+                    s.claim()
+                    self.assertIsNone(s.read_bytes(s.manifest_path,missing_ok=True))
+                kwargs=dict(run_id=run_id,code_commit="a"*40,step="01_concept_candidates",
+                            mode="background",model_size="0.5B",resume=False,scope="test",
+                            api_budget=1,max_active_batches=1,queue_limit=200000,
+                            external_tokens=40000,confirmed_idle=True,ledger_dir=ledger,
+                            github_token=None,api_key="test",storage_mode="sqlite-git-v1")
+                with patch.object(runtime,"LocalStorage",side_effect=local), patch.object(runtime,"is_colab",return_value=False), patch("openai.OpenAI") as provider:
+                    p=runtime.open_phase(**kwargs)
+                    self.assertEqual(p.cp.head,opened[-1].head())
+                    self.assertTrue(p.cp.verify("phase1-run-settings"))
+                    p.cp.save("regression-data","01_concept_candidates",{"data.json":b"{}"})
+                    q=runtime.open_phase(**{**kwargs,"resume":True})
+                    self.assertEqual(q.cp.head,opened[-1].head())
+                    self.assertTrue(q.cp.verify("regression-data"))
+                    q.cp.save("after-resume","01_concept_candidates",{"data.json":b"{}"})
+                    self.assertTrue(q.cp.verify("after-resume"))
+                    provider.return_value.responses.create.assert_not_called()
+                    self.assertFalse(q.cp.manifest.get("api_jobs"))
