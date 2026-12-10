@@ -63,7 +63,7 @@ def generation_prompt(pair,group):
             f"Fixed definition: {target['definition']}. Dataset part: {split}. {instructions[split]} "
             f"Style: {style}: {STYLES[style]} Each description is a self-contained natural English sentence of 10–24 words. "
             "Describe the target without mentioning either concept, obvious aliases or inflections. Avoid same facts rephrased, unsupported claims, filler, templates, numbered lists and questions. "
-            "Forbidden lexical forms: "+str(forbidden_forms(pair))+". Return JSON object with sentences array of strings, exactly the requested count, no extra prose.")
+            "Forbidden lexical forms: "+str(forbidden_forms(pair))+". Return only a JSON object with a sentences array of strings, exactly the requested count. Do not include context, labels, examples or extra items.")
 
 def concept_for_audit(c):
     return {k:c[k] for k in ("name","definition","aliases")}
@@ -71,20 +71,61 @@ def concept_for_audit(c):
 def quality_prompt(pair,rows):
     data=[{"id":r["id"],"sentence":r["text"],"label":r["label"],"style":r["style"]} for r in rows]
     return ("Independently audit each English description for the fixed concepts below, with no knowledge of generation results, distance or Probe scores. "
-            "Naturalness 1–5; facts, form, style, discriminative (describes its target and distinguishes X/Y), exposure (true means neither name, obvious alias nor inflection appears). "
+            "Audit only the supplied description IDs, exactly once each. X and Y are context only, not audit records. "
+            "Naturalness 1–5; facts, form, style, discriminative (describes its target and distinguishes X/Y), exposure (pass means neither name, obvious alias nor inflection appears). "
             "Return JSON object audits, exactly one record per id: id, naturalness (integer), facts, form, style, discriminative, exposure "
             "(each pass/fail/uncertain as a string), reason. Use uncertain rather than guessing. No extra prose. "
             "X="+json_bytes(concept_for_audit(pair["x"])).decode()+" Y="+json_bytes(concept_for_audit(pair["y"])).decode()+"\n"+json_bytes(data).decode())
 
+AUDIT_RULE_VERSION="02-strict-id-v1"
+
+def audit_records(text,rows,field,kind):
+    """監査対象以外は許容しない。API原応答は共通基盤に保持される。"""
+    try:
+        data=parse_json(text)[field]
+    except (ValueError,KeyError,TypeError) as exc:
+        raise ValueError(kind+" JSON形式不備: "+type(exc).__name__) from exc
+    expected=Counter(r["id"] for r in rows)
+    if (not isinstance(data,list) or
+            any(not isinstance(r,dict) or not isinstance(r.get("id"),str) for r in data)):
+        raise ValueError(kind+" ID形式不備")
+    actual=Counter(r["id"] for r in data)
+    if actual!=expected or any(n!=1 for n in expected.values()):
+        raise ValueError(f"{kind}ID不一致: expected={sum(expected.values())}, actual={sum(actual.values())}, "
+                         f"missing={sorted(expected.keys()-actual.keys())}, "
+                         f"extra={sorted(actual.keys()-expected.keys())}, "
+                         f"duplicate={sorted(k for k,n in actual.items() if n>1)}")
+    return data
+
+def audit_evidence(text,request_id,expected_ids,status):
+    return {"audit_response.txt":text.encode("utf-8"),
+            "audit_processing.json":json_bytes({"rule_version":AUDIT_RULE_VERSION,
+                "request_id":request_id,"expected_count":len(expected_ids),
+                "expected_ids":list(expected_ids),"excluded_ids":[],"status":status,
+                "raw_response_sha256":sha256(text.encode("utf-8"))})}
+
+def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
+    """同じrequest IDの保存済み応答を検証し、新規成果物へ証拠を併記。"""
+    saved=p.get(key)
+    if saved is not None:
+        return saved
+    text=p.result(request_id,prompt,max_output=max_output)
+    if text is None:
+        return None
+    try:
+        result=parser(text,rows)
+    except (ValueError,TypeError,KeyError) as exc:
+        raise ValueError(f"{request_id}: {exc}; raw_response_sha256={sha256(text.encode('utf-8'))}") from exc
+    p.put(key,result,extra=audit_evidence(text,request_id,[r["id"] for r in rows],"validated"))
+    return result
+
 def audit_results(text,rows):
-    data=parse_json(text)["audits"]
-    if not isinstance(data,list) or len(data)!=len(rows) or {a["id"] for a in data}!={r["id"] for r in rows}:
-        raise ValueError("品質監査ID不一致")
+    data=audit_records(text,rows,"audits","品質監査")
     out={}
     for a in data:
         vals=[a.get(k) for k in ("facts","form","style","discriminative","exposure")]
         n=a.get("naturalness")
-        if type(n)!=int or not 1<=n<=5 or any(v not in {"pass","fail","uncertain"} for v in vals) or not isinstance(a.get("reason"),str):
+        if type(n)!=int or not 1<=n<=5 or any(not isinstance(v,str) or v not in {"pass","fail","uncertain"} for v in vals) or not isinstance(a.get("reason"),str):
             raise ValueError("品質監査形式不備")
         status="fail" if n<4 or "fail" in vals else "uncertain" if "uncertain" in vals else "pass"
         out[a["id"]]={**a,"status":status}
@@ -128,14 +169,12 @@ def duplicate_prompt(edges):
     # 類似度や距離を提示しない。
     rows=[{"id":e["id"],"a":e["a"],"b":e["b"]} for e in edges]
     return ("Judge whether each pair of English sentences expresses substantively the same information, fact, function, context or explanation merely rephrased. "
-            "General knowledge about a shared topic alone is not duplication. Return JSON object decisions, exactly one per id with id, verdict (duplicate/distinct/uncertain), reason. "
+            "General knowledge about a shared topic alone is not duplication. Judge only the supplied pair IDs, once each; no context or sentence IDs. Return JSON object decisions, exactly one per id with id, verdict (duplicate/distinct/uncertain), reason. "
             "No extra prose. "+json_bytes(rows).decode())
 
 def duplicate_results(text,edges):
-    ds=parse_json(text)["decisions"]
-    if not isinstance(ds,list) or len(ds)!=len(edges) or {d["id"] for d in ds}!={e["id"] for e in edges}:
-        raise ValueError("意味重複監査ID不一致")
-    if any(d.get("verdict") not in {"duplicate","distinct","uncertain"} or not isinstance(d.get("reason"),str) for d in ds):
+    ds=audit_records(text,edges,"decisions","意味重複監査")
+    if any(not isinstance(d.get("verdict"),str) or d["verdict"] not in {"duplicate","distinct","uncertain"} or not isinstance(d.get("reason"),str) for d in ds):
         raise ValueError("意味重複監査形式不備")
     return {d["id"]:d for d in ds}
 
@@ -336,7 +375,12 @@ def process_pair(p,pair,mode,embedding,tokenizer,folder,external=()):
                                  "text":t if isinstance(t,str) else None,"machine_reason":reason,
                                  "word_count":len(t.split()) if isinstance(t,str) else None,
                                  "token_count":len(tokenizer.encode(t,add_special_tokens=False)) if isinstance(t,str) else None})
-                p.put(key+"-generated",part)
+                p.put(key+"-generated",part,extra={"generation_response.txt":text.encode("utf-8"),
+                    "generation_processing.json":json_bytes({"rule_version":AUDIT_RULE_VERSION,
+                        "request_id":key+"-gen","expected_count":len(group),
+                        "actual_count":len(arr) if isinstance(arr,list) else None,
+                        "status":"count_valid" if valid else "malformed_generation_or_count",
+                        "raw_response_sha256":sha256(text.encode("utf-8"))})})
             generated.extend(part)
         counts["generated"]+=len(generated)
         if round_no: counts["regenerated"]+=len(generated)
@@ -346,11 +390,8 @@ def process_pair(p,pair,mode,embedding,tokenizer,folder,external=()):
             key=group[0]["generation_group"]
             clean=[r for r in group if not r["machine_reason"]]
             if not clean: continue
-            q=p.get(key+"-quality")
-            if q is None:
-                text=p.result(key+"-audit",quality_prompt(pair,clean),max_output=6000)
-                if text is None: quality_ready=False;continue
-                q=audit_results(text,clean);p.put(key+"-quality",q)
+            q=collect_audit(p,key+"-quality",key+"-audit",quality_prompt(pair,clean),audit_results,clean,6000)
+            if q is None: quality_ready=False;continue
             quality.update(q)
         counts["audited"]+=len(quality)
         counts["rejected"]+=sum(bool(r["machine_reason"]) or quality.get(r["id"],{}).get("status")=="fail" for r in generated)
@@ -365,11 +406,8 @@ def process_pair(p,pair,mode,embedding,tokenizer,folder,external=()):
         dup_audits={};dup_ready=True
         for offset in range(0,len(edges),12):
             batch=edges[offset:offset+12];key=f"{tag}-dup-{offset//12:04d}"
-            d=p.get(key+"-quality")
-            if d is None:
-                text=p.result(key,duplicate_prompt(batch),max_output=4000)
-                if text is None: dup_ready=False;continue
-                d=duplicate_results(text,batch);p.put(key+"-quality",d)
+            d=collect_audit(p,key+"-quality",key,duplicate_prompt(batch),duplicate_results,batch,4000)
+            if d is None: dup_ready=False;continue
             dup_audits.update(d)
         if not dup_ready: return {"status":"running",**counts}
         rejected=dict((r["id"],r["machine_reason"]) for r in generated if r["machine_reason"])

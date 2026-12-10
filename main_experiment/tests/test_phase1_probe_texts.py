@@ -1,6 +1,9 @@
 import unittest
+import json
+import hashlib
+from unittest.mock import Mock
 from collections import Counter
-from main_experiment.common.phase1_probe_texts import slots,machine_reason,sample_rows,audit_results,forbidden_forms,MAX_REGEN
+from main_experiment.common.phase1_probe_texts import slots,machine_reason,sample_rows,audit_results,forbidden_forms,MAX_REGEN,duplicate_results,collect_audit,quality_prompt,duplicate_prompt
 
 PAIR={"pair_id":"c01-01-01","x":{"name":"piano","aliases":["pianoforte"]},"y":{"name":"violin","aliases":["fiddle"]}}
 class ProbeTextTests(unittest.TestCase):
@@ -24,3 +27,90 @@ class ProbeTextTests(unittest.TestCase):
         row={"id":"r1"}
         s='{"audits":[{"id":"r1","naturalness":4,"facts":"pass","form":"pass","style":"pass","discriminative":"pass","exposure":"uncertain","reason":"check"}]}'
         self.assertEqual(audit_results(s,[row])["r1"]["status"],"uncertain")
+
+class ProbeAuditHardeningTests(unittest.TestCase):
+    def setUp(self):
+        self.rows=[{"id":"r1"},{"id":"r2"}]
+        self.good=[dict(id=r["id"],naturalness=4,facts="pass",form="pass",
+            style="pass",discriminative="pass",exposure="pass",reason="ok") for r in self.rows]
+        self.edges=[{"id":"dup-1","a":"first","b":"second"},{"id":"dup-2","a":"third","b":"fourth"}]
+        self.decisions=[dict(id=r["id"],verdict="distinct",reason="ok") for r in self.edges]
+
+    def test_exact_ids_order_independent(self):
+        self.assertEqual(set(audit_results(json.dumps({"audits":self.good[::-1]}),self.rows)),{"r1","r2"})
+        self.assertEqual(set(duplicate_results(json.dumps({"decisions":self.decisions[::-1]}),self.edges)),{"dup-1","dup-2"})
+
+    def test_missing_duplicate_extra_ids(self):
+        for field,parser,rows,records in [("audits",audit_results,self.rows,self.good),
+                ("decisions",duplicate_results,self.edges,self.decisions)]:
+            for bad,needle in [(records[:1],"missing="),(records[:1]*2,"duplicate="),
+                    (records+[dict(records[0],id="X")],"extra=")]:
+                with self.subTest(field=field,needle=needle):
+                    with self.assertRaisesRegex(ValueError,needle):
+                        parser(json.dumps({field:bad}),rows)
+
+    def test_malformed_records(self):
+        for field,parser,rows,records in [("audits",audit_results,self.rows,self.good),
+                ("decisions",duplicate_results,self.edges,self.decisions)]:
+            for bad in ["not json","{}",json.dumps({field:[None,records[1]]}),
+                        json.dumps({field:[dict(records[0],id=[]),records[1]]})]:
+                with self.subTest(field=field,bad=bad):
+                    with self.assertRaises(ValueError): parser(bad,rows)
+
+    def test_quality_threshold_and_uncertain_unchanged(self):
+        for changes,status in [({"naturalness":3},"fail"),({"facts":"fail"},"fail"),
+                ({"exposure":"uncertain"},"uncertain"),({},"pass")]:
+            out=audit_results(json.dumps({"audits":[dict(self.good[0],**changes),self.good[1]]}),self.rows)
+            self.assertEqual(out["r1"]["status"],status)
+        for changes in [{"naturalness":True},{"exposure":[]},{"facts":"maybe"},{"reason":None}]:
+            with self.assertRaises(ValueError):
+                audit_results(json.dumps({"audits":[dict(self.good[0],**changes),self.good[1]]}),self.rows)
+
+    def test_duplicate_verdicts_unchanged(self):
+        for verdict in ("duplicate","distinct","uncertain"):
+            out=duplicate_results(json.dumps({"decisions":[dict(self.decisions[0],verdict=verdict),self.decisions[1]]}),self.edges)
+            self.assertEqual(out["dup-1"]["verdict"],verdict)
+        for verdict in ("maybe",[]):
+            with self.assertRaises(ValueError):
+                duplicate_results(json.dumps({"decisions":[dict(self.decisions[0],verdict=verdict),self.decisions[1]]}),self.edges)
+
+    def test_reuse_collected_response_and_saved_checkpoint(self):
+        raw=json.dumps({"audits":self.good})
+        p=Mock();stored={}
+        p.get.side_effect=stored.get
+        p.result.return_value=raw
+        def put(key,data,**kwargs): stored[key]=data
+        p.put.side_effect=put
+        args=(p,"quality","audit-id","prompt",audit_results,self.rows,6000)
+        result=collect_audit(*args)
+        p.result.assert_called_once_with("audit-id","prompt",max_output=6000)
+        evidence=p.put.call_args.kwargs["extra"]
+        self.assertEqual(evidence["audit_response.txt"],raw.encode())
+        h=json.loads(evidence["audit_processing.json"])
+        self.assertEqual(h["raw_response_sha256"],hashlib.sha256(raw.encode()).hexdigest())
+        self.assertEqual(h["excluded_ids"],[])
+        self.assertEqual(h["request_id"],"audit-id")
+        self.assertEqual(collect_audit(*args),result)
+        p.result.assert_called_once()
+        p.put.assert_called_once()
+
+    def test_invalid_collected_response_does_not_save_or_retry(self):
+        raw=json.dumps({"audits":self.good+[dict(self.good[0],id="X")]})
+        p=Mock();p.get.return_value=None;p.result.return_value=raw
+        with self.assertRaisesRegex(ValueError,"audit-id:.*extra=.*raw_response_sha256="):
+            collect_audit(p,"quality","audit-id","prompt",audit_results,self.rows,6000)
+        p.result.assert_called_once()
+        p.put.assert_not_called()
+
+    def test_pending_response_does_not_save(self):
+        p=Mock();p.get.return_value=None;p.result.return_value=None
+        self.assertIsNone(collect_audit(p,"quality","audit-id","prompt",audit_results,self.rows,6000))
+        p.put.assert_not_called()
+
+    def test_context_is_not_an_audit_target(self):
+        pair={"x":dict(name="piano",definition="A musical instrument.",aliases=[]),
+              "y":dict(name="violin",definition="A string instrument.",aliases=[])}
+        rows=[dict(id="r1",text="A wooden body resonates.",label="X",style="structure")]
+        self.assertIn("context only",quality_prompt(pair,rows))
+        self.assertIn("pass means neither name",quality_prompt(pair,rows))
+        self.assertIn("only the supplied pair IDs",duplicate_prompt(self.edges))
