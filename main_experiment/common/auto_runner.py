@@ -48,8 +48,6 @@ def stop_reason(phase,result):
         if getattr(phase,"mode","batch")=="background" and (q["active"] or q["terminal_uncollected"]):
             return None
         return "API失敗・未確定結果。保存済みIDとエラーを確認してください: "+str(p.get("errors") or phase.blocked)
-    if getattr(phase,"preparation_stop",False) and (q["active"] or q["terminal_uncollected"]):
-        return None
     if getattr(phase,"mode","batch")=="background" and (q["active"] or q["terminal_uncollected"]):
         return None
     if p["status"] in {"completed","paused","audit_wait","error","rejected"}:
