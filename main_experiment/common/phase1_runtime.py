@@ -189,13 +189,7 @@ class Phase1:
             return {"route":"saved_only","blocked":list(self.blocked),"submitted":[],"preparation_stopped":True}
         # 入力は保存済み依存成果物からのみ作成される。全件を一括投入せず空き枠を補充。
         reqs=[r for _,r in sorted(self.wanted.items()) if r["custom_id"] not in self.index]
-        if config("experiment")["protocol"]=="0.100":
-            from datetime import datetime, timezone
-            started=datetime.fromisoformat(self.cp.manifest["created_at"].replace("Z","+00:00"))
-            elapsed=(datetime.now(timezone.utc)-started).total_seconds()/3600
-            if elapsed>=24 or (elapsed>=20 and not getattr(self,"allow_after_20h",False)):
-                self.preparation_stop=True
-                return {"blocked":["20h review / 24h new submissions stopped"],"queue":self.scheduler.snapshot()}
+        # M020: elapsed time is telemetry only; all other gates remain.
         if not submit or self.blocked:
             return {"blocked":list(self.blocked),"queue":self.scheduler.snapshot()}
         if self.scheduler.snapshot()["ambiguous_ids"]:
@@ -256,10 +250,11 @@ def p_mode_mismatch(cp,mode):
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
                github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
-               storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None,m015_approval=None,m019_approval=None,m019_target=None,saved_only=False):
+               storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None,m015_approval=None,m019_approval=None,m019_target=None,saved_only=False,m020_execution_approval=None):
     from .m019_migration import RUN as M019_RUN, STEP as M019_STEP, EVENT as M019_EVENT
-    if m019_approval is not None or saved_only:
-        if (m019_approval!="M019" or m019_target!=code_commit or not saved_only or
+    if m019_approval is not None or saved_only or m020_execution_approval is not None:
+        if (m019_approval!="M019" or m019_target!=code_commit or (saved_only==(m020_execution_approval is not None)) or
+            (m020_execution_approval is not None and m020_execution_approval!="M020-EXECUTE") or
             run_id!=M019_RUN or step!=M019_STEP or mode!="background" or run_mode!="test" or
             storage_mode!="sqlite-git-v1" or not confirm_single_writer or resume is not True or
             allow_transport_upgrade or any(x is not None for x in (m013_approval,m014_approval,m015_approval)) or api_budget!=1):
@@ -304,8 +299,10 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         raise ValueError("unknown storage mode")
     stored=json.loads(raw_manifest) if raw_manifest is not None else None
     prior_code=stored["code_commit"] if stored else code_commit
-    if (stored and M019_EVENT in stored.get("chunks",{})) and not saved_only:
+    if (stored and M019_EVENT in stored.get("chunks",{})) and not saved_only and m020_execution_approval is None:
         raise RuntimeError("M019 migrated run requires saved-only recovery")
+    if m020_execution_approval is not None and (not stored or M019_EVENT not in stored.get("chunks",{})):
+        raise RuntimeError("M020 execution requires completed M019 migration")
     if saved_only and stored is None:
         raise RuntimeError("M019 existing run required")
     if m013_approval is not None:
@@ -352,13 +349,13 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         if existing and p_mode_mismatch(cp,mode):
             raise RuntimeError("既存runの方式変更禁止")
         from .background_api import BackgroundAPI, BackgroundScheduler
-        if saved_only:
+        if saved_only or m020_execution_approval is not None:
             from .m019_migration import SavedOnlyClient
             client=SavedOnlyClient()
         else:
             client=OpenAI(api_key=api_key,max_retries=0,timeout=60)
         api=BackgroundAPI(client,cp,budget_usd=api_budget,standard_limiter=std)
-        api.saved_only=saved_only
+        api.saved_only=saved_only or m020_execution_approval is not None
         scheduler=BackgroundScheduler(api,queued_input_token_limit=queue_limit,external_queued_tokens=external_tokens)
     else:
         api=ManagedAPI(OpenAI(api_key=api_key,max_retries=0),cp,budget_usd=api_budget,standard_limiter=std)
@@ -380,7 +377,15 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             history=cp.manifest.get("transport_history",[])
             if not history or history[0]["from_code"]!=original["code_commit"] or history[-1]["to_code"]!=prior_code:
                 raise RuntimeError("コード移行履歴の不一致")
-        if saved_only:
+        if m020_execution_approval is not None:
+            from .m019_migration import authorize_execution
+            authorize_execution(p,code_commit,approval=m020_execution_approval)
+            storage.sync(force=True)
+            api.client=OpenAI(api_key=api_key,max_retries=0,timeout=60)
+            api.saved_only=False
+            p.saved_only=False
+            changed=False
+        elif saved_only:
             from .m019_migration import migrate, resume as resume_m019
             if M019_EVENT in cp.manifest["chunks"]:
                 resume_m019(p,code_commit)
