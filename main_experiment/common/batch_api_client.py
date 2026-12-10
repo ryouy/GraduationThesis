@@ -7,7 +7,7 @@ from copy import deepcopy
 from .validation import config, safe_id, sha256, json_bytes
 from .logging_utils import utc_now
 from .api_client import BudgetExceeded
-from .structured_outputs import checked_descriptor,provider_text,upper_bound,validate_intent
+from .structured_outputs import checked_descriptor,provider_text,upper_bound,validate_intent,check_policy
 
 TERMINAL = {"completed","failed","expired","cancelled"}
 COLLECTED = "collected"
@@ -122,6 +122,14 @@ class ManagedAPI:
             raise RuntimeError("APIジョブ成果物のハッシュ不一致")
         return data
 
+    def _check_saved_schema(self,job,row):
+        meta=job.get("structured",{}).get(row["custom_id"])
+        if meta is not None:
+            if not check_policy(self.cp): raise RuntimeError("structured policy not pinned")
+            validate_intent(meta,row["body"])
+        elif "text" in row["body"] or check_policy(self.cp):
+            raise RuntimeError("saved schema intent missing")
+
     def _request_body(self,r,mode):
         body=self._body(r)
         if mode=="background":
@@ -148,8 +156,10 @@ class ManagedAPI:
         bounds={r["custom_id"]:{"input":r["input_upper"],"output":r["max_output_tokens"]} for r in req}
         structured={r["custom_id"]:r["structured"] for r in req if "structured" in r}
         if structured and len(structured)!=len(req): raise RuntimeError("mixed schema intent")
-        if structured and "structured-output-policy-v1" not in self.cp.manifest.get("chunks",{}):
+        if structured and not check_policy(self.cp):
             raise RuntimeError("structured output policy not pinned")
+        if not structured and check_policy(self.cp):
+            raise RuntimeError("structured output policy requires schema")
         existing=self.cp.manifest.get("api_jobs",{}).get(job_id)
         if existing:
             if existing.get("structured",{})!=structured: raise RuntimeError("schema intent changed")
@@ -212,7 +222,7 @@ class ManagedAPI:
             self._ensure_capacity()
             payload=self._read_artifact(job["input_path"],job["input_sha256"])
             for row in _rows(payload):
-                if row["custom_id"] in job.get("structured",{}): validate_intent(job["structured"][row["custom_id"]],row["body"])
+                self._check_saved_schema(job,row)
             job["status"]="uploading"
             job=self._event(job)
             try:
