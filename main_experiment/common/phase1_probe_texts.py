@@ -11,6 +11,7 @@ from pathlib import Path
 from .phase1_concepts import norm
 from .phase1_runtime import csv_bytes,parse_json
 from .validation import config,json_bytes,sha256
+from .response_validation import validate_response,quality_status,ResponseValidationError
 
 STEP="02_probe_text_generation"
 STYLES={"structure":"Concrete physical appearance, observable components, composition and construction.",
@@ -82,21 +83,8 @@ AUDIT_RULE_VERSION="02-strict-id-v1"
 
 def audit_records(text,rows,field,kind):
     """監査対象以外は許容しない。API原応答は共通基盤に保持される。"""
-    try:
-        data=parse_json(text)[field]
-    except (ValueError,KeyError,TypeError) as exc:
-        raise ValueError(kind+" JSON形式不備: "+type(exc).__name__) from exc
-    expected=Counter(r["id"] for r in rows)
-    if (not isinstance(data,list) or
-            any(not isinstance(r,dict) or not isinstance(r.get("id"),str) for r in data)):
-        raise ValueError(kind+" ID形式不備")
-    actual=Counter(r["id"] for r in data)
-    if actual!=expected or any(n!=1 for n in expected.values()):
-        raise ValueError(f"{kind}ID不一致: expected={sum(expected.values())}, actual={sum(actual.values())}, "
-                         f"missing={sorted(expected.keys()-actual.keys())}, "
-                         f"extra={sorted(actual.keys()-expected.keys())}, "
-                         f"duplicate={sorted(k for k,n in actual.items() if n>1)}")
-    return data
+    return validate_response(text,"duplicate_audit" if field=="decisions" else "probe_quality",
+                             ids=[r["id"] for r in rows])[0][field]
 
 def audit_evidence(text,request_id,expected_ids,status):
     return {"audit_response.txt":text.encode("utf-8"),
@@ -180,6 +168,7 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
             processed,history=m017_duplicate_response(text,request_id,rows)
         result=parser(processed,rows)
     except (ValueError,TypeError,KeyError) as exc:
+        if hasattr(p,"quarantine"): p.quarantine(request_id,text,exc,kind="duplicate_audit" if parser is duplicate_results else "probe_quality")
         raise ValueError(f"{request_id}: {exc}; raw_response_sha256={sha256(text.encode('utf-8'))}") from exc
     evidence=audit_evidence(text,request_id,[r["id"] for r in rows],"validated")
     if history is not None:
@@ -197,7 +186,7 @@ def audit_results(text,rows):
         n=a.get("naturalness")
         if type(n)!=int or not 1<=n<=5 or any(not isinstance(v,str) or v not in {"pass","fail","uncertain"} for v in vals) or not isinstance(a.get("reason"),str):
             raise ValueError("品質監査形式不備")
-        status="fail" if n<4 or "fail" in vals else "uncertain" if "uncertain" in vals else "pass"
+        status=quality_status(a)
         out[a["id"]]={**a,"status":status}
     return out
 

@@ -16,6 +16,7 @@ from .execution_env import is_colab
 from .rate_limit import RateLimiter, RateLimitError
 from .standard_limit import StandardLimiter, StandardLimitError
 from .transport_policy import record_transport,select_route,convert_unsent_standard
+from .response_validation import strict_json,quarantine_record,ResponseValidationError
 
 def csv_bytes(rows):
     rows=list(rows)
@@ -30,11 +31,7 @@ def csv_bytes(rows):
     return buf.getvalue().encode("utf-8")
 
 def parse_json(text):
-    # コードフェンスのみ許容。説明文から恣意的にJSONを抽出しない。
-    s=text.strip()
-    if s.startswith("\x60\x60\x60json\n") and s.endswith("\x60\x60\x60"):
-        s=s[8:-3].strip()
-    return json.loads(s)
+    return strict_json(text)
 
 def request(cid,prompt,max_output=6000):
     return make_request(cid,prompt,max_output_tokens=max_output,input_token_upper_bound=len(prompt.encode())+256)
@@ -92,6 +89,17 @@ class Phase1:
             self.blocked.append(row["status"]+": "+cid+" / "+jid)
             return None
         return row["text"]
+
+    def quarantine(self,cid,text,error,*,kind=None):
+        """Append immutable diagnostic; do not queue or resend the request."""
+        record=quarantine_record(cid,text,error,kind=kind)
+        key="quarantine-"+sha256(json_bytes([cid,record["raw_response_sha256"],record["validation_version"]]))[:32]
+        if not self.exists(key):
+            self.put(key,record,extra={"raw_response.txt":text.encode("utf-8")})
+        # Preserve staged valid results and the diagnostic before stopping.
+        self.flush()
+        self.blocked.append("semantic quarantine: "+cid)
+        return key
 
     def get(self,cid,name="data.json"):
         key=(cid,name)
