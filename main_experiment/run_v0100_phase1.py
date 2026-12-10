@@ -32,6 +32,7 @@ def parser():
     p.add_argument("--allow-transport-upgrade",action="store_true")
     p.add_argument("--m013-approval",choices=["M013"],help="MASTER承認済み統合試験のみの一回限り移行")
     p.add_argument("--m014-approval",choices=["M014"],help="01完了・02未開始の承認済み統合試験移行")
+    p.add_argument("--m015-approval",choices=["M015"],help="02実行途中の承認済み限定復旧")
     p.add_argument("--text-mode",choices=["explore","confirm"],default="explore")
     p.add_argument("--pair-window",type=int,default=40)
     p.add_argument("--once",action="store_true")
@@ -50,6 +51,8 @@ def main(argv=None):
         raise ValueError("M013承認対象外")
     if a.m014_approval and (not a.integration_test or a.run_id!="v0100-bg-integration-001" or a.step!="02" or a.mode!="background" or a.storage!="local" or not a.confirm_single_writer or a.m013_approval):
         raise ValueError("M014承認対象外")
+    if a.m015_approval and (not a.integration_test or a.run_id!="v0100-bg-integration-001" or a.step!="02" or a.mode!="background" or a.storage!="local" or not a.confirm_single_writer or a.m013_approval or a.m014_approval):
+        raise ValueError("M015承認対象外")
     scope={"categories":[[f"c{i:02d}",cat,20] for i,cat in enumerate(config("experiment")["categories"],1)],"target_concepts":25}
     if a.integration_test:
         if a.mode!="background" or not a.run_id.startswith("v0100-bg-integration-"):
@@ -101,7 +104,7 @@ def main(argv=None):
                         github_token=secrets["GITHUB_RESULTS_TOKEN"],api_key=secrets["OPENAI_API_KEY"],
                         run_mode="test" if a.integration_test else "main",exclusive_standard=a.exclusive_standard,allow_transport_upgrade=a.allow_transport_upgrade,
                         storage_mode="github-checkpoint-v1" if a.storage=="github" else "sqlite-git-v1",
-                        confirm_single_writer=a.confirm_single_writer,m013_approval=a.m013_approval,m014_approval=a.m014_approval)
+                        confirm_single_writer=a.confirm_single_writer,m013_approval=a.m013_approval,m014_approval=a.m014_approval,m015_approval=a.m015_approval)
         folder=root/a.run_id/"human_audit"
         tick=(lambda:concept_tick(phase,scope,embedding,tokenizer)) if a.step=="01" else (lambda:probe_tick(phase,a.text_mode,embedding,tokenizer,folder,a.pair_window))
         phase.allow_after_20h=a.allow_after_20h
