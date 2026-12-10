@@ -12,6 +12,7 @@ from .phase1_concepts import norm
 from .phase1_runtime import csv_bytes,parse_json,Phase1
 from .validation import config,json_bytes,sha256
 from .response_validation import validate_response,quality_status,ResponseValidationError
+from .recovery_registry import recover_for_phase
 
 STEP="02_probe_text_generation"
 STYLES={"structure":"Concrete physical appearance, observable components, composition and construction.",
@@ -163,9 +164,16 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
     if text is None:
         return None
     try:
-        processed,history=m015_duplicate_response(text,request_id) if parser is duplicate_results else (text,None)
-        if parser is duplicate_results and history is None:
-            processed,history=m017_duplicate_response(text,request_id,rows)
+        processed,history=text,None
+        if parser is duplicate_results:
+            try: parser(text,rows)
+            except (ValueError,TypeError,KeyError):
+                if isinstance(p,Phase1) and getattr(p,"recovery_registry",None) is not None:
+                    processed,history=recover_for_phase(p,request_id,text,"duplicate_audit",[r["id"] for r in rows])
+                else:
+                    # Preserve existing explicitly approved legacy behavior until MASTER migration.
+                    processed,history=m015_duplicate_response(text,request_id)
+                    if history is None: processed,history=m017_duplicate_response(text,request_id,rows)
         result=parser(processed,rows)
     except (ValueError,TypeError,KeyError) as exc:
         if isinstance(p,Phase1): p.quarantine(request_id,text,exc,kind="duplicate_audit" if parser is duplicate_results else "probe_quality")

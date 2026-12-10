@@ -6,6 +6,7 @@ from collections import Counter
 from .validation import config,json_bytes,sha256
 from .phase1_runtime import parse_json,csv_bytes,Phase1
 from .response_validation import validate_response,ResponseValidationError
+from .recovery_registry import recover_for_phase
 
 STEP="01_concept_candidates"
 def norm(s):
@@ -185,12 +186,20 @@ def concept_tick(p,scope,embedding,tokenizer):
                 txt=p.result(ak,audit_prompt(ys,x))
                 if txt is None: continue
                 history={}
-                try: aa=audits(txt,ys,x_id=xid,history=history)
+                processed=txt
+                try:
+                    if isinstance(p,Phase1) and getattr(p,"recovery_registry",None) is not None:
+                        try: aa=audits(txt,ys)
+                        except (ValueError,TypeError,KeyError):
+                            processed,history=recover_for_phase(p,ak,txt,"concept_audit",[r["id"] for r in ys])
+                            aa=audits(processed,ys)
+                    else: aa=audits(txt,ys,x_id=xid,history=history)
                 except (ValueError,TypeError,KeyError) as exc:
                     if isinstance(p,Phase1): p.quarantine(ak,txt,exc,kind="concept_audit")
                     raise
-                p.put(ak,aa,extra={"audit_processing.json":json_bytes(history),
-                                  "audit_response.txt":txt.encode("utf-8")})
+                evidence={"audit_processing.json":json_bytes(history),"audit_response.txt":txt.encode("utf-8")}
+                if processed!=txt: evidence["audit_processed_response.txt"]=processed.encode("utf-8")
+                p.put(ak,aa,extra=evidence)
             ys=[with_audit(y,aa[y["id"]]) for y in ys]
             result={"x":x,"y_candidates":rank_pairs(x,ys,embedding,tokenizer),"models":config("models")}
             p.put(key,result,units=1,extra={"pairs.csv":csv_bytes(result["y_candidates"])})
