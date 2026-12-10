@@ -21536,6 +21536,20 @@
       "step_id": "01_concept_candidates",
       "units": 0
     },
+    "m019-recovery-activation": {
+      "artifacts": [
+        {
+          "bytes": 375,
+          "git_blob_sha": "731e5491db702c4494d2e70816beda781ac9c583",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-integration-001/checkpoints/m019-recovery-activation/data.json",
+          "sha256": "a72e9007b3e734ab22c7f3c0860112de6489813719ebef3a3da9948778a107d9"
+        }
+      ],
+      "saved_at": "2026-12-10T16:39:19.959560+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "phase1-run-settings": {
       "artifacts": [
         {
@@ -24399,6 +24413,20 @@
       "step_id": "01_concept_candidates",
       "units": 1
     },
+    "recovery-registry-1": {
+      "artifacts": [
+        {
+          "bytes": 1890,
+          "git_blob_sha": "fc439c4c674ce08f2b830d51d6050aff45bc1033",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-integration-001/checkpoints/recovery-registry-1/data.json",
+          "sha256": "f33a03c47c87ad47f3a5cac6482abd7367e360ee569a03ec96b6cacf97e7f145"
+        }
+      ],
+      "saved_at": "2026-12-10T16:39:19.959548+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "transport-policy-0001": {
       "artifacts": [
         {
@@ -24473,6 +24501,27 @@
         }
       ],
       "saved_at": "2026-12-10T15:02:32.836871+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
+    "transport-policy-0005": {
+      "artifacts": [
+        {
+          "bytes": 721,
+          "git_blob_sha": "11adc5fb340b611110314ed72421203589882af1",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-integration-001/checkpoints/transport-policy-0005/data.json",
+          "sha256": "57f299f5b953db69beebeeba943c43bc44bf47729448cb9e990b43ab333df892"
+        },
+        {
+          "bytes": 1045122,
+          "git_blob_sha": "79aa3077f909dc9b695b588ba5695a2d39a18589",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-integration-001/checkpoints/transport-policy-0005/previous_manifest.json",
+          "sha256": "f2a18619fdca485e3679c05a2fc0faad3be515ffe70a213d3b46b33e2c213ea0"
+        }
+      ],
+      "saved_at": "2026-12-10T16:39:19.959518+00:00",
       "step_id": "02_probe_text_generation",
       "units": 0
     },
@@ -24624,7 +24673,7 @@
       "units": 0
     }
   },
-  "code_commit": "bfc1845ae58d6ffefdf29411f8c99af4ab89764c",
+  "code_commit": "433ff02a9d8fb2f570901124378693c723ef4c13",
   "config_sha256": "ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f",
   "contract_version": "phase1-v0.1",
   "created_at": "2026-12-10T08:29:31.295731+00:00",
@@ -24670,11 +24719,11 @@
       "used_last_hour": 0
     },
     "local_storage": {
-      "native_git_fetches": 41,
-      "native_git_pushes": 17,
-      "pending_files": 57,
+      "native_git_fetches": 44,
+      "native_git_pushes": 18,
+      "pending_files": 0,
       "rest_calls": 0,
-      "synced_batches": 17
+      "synced_batches": 18
     }
   },
   "mode": "test",
@@ -24810,11 +24859,27 @@
       "step": "02_probe_text_generation",
       "to_code": "bfc1845ae58d6ffefdf29411f8c99af4ab89764c",
       "to_mode": "background"
+    },
+    {
+      "api_jobs_sha256": "20d4ff4b6143cf88f9a26c05af55dc0adf8be937c62ad7545bbabd5f22561056",
+      "approval": "M019",
+      "approved_snapshot_commit": "eca78f721c8af6709ca52313a4a69b60d0ea3992",
+      "at": "2026-12-10T16:39:19.940908+00:00",
+      "config_sha256": "ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f",
+      "from_code": "bfc1845ae58d6ffefdf29411f8c99af4ab89764c",
+      "from_mode": "background",
+      "jobs_before": 123,
+      "previous_manifest_sha256": "f2a18619fdca485e3679c05a2fc0faad3be515ffe70a213d3b46b33e2c213ea0",
+      "reason": "M019 integrated saved-response recovery",
+      "sequence": 5,
+      "step": "02_probe_text_generation",
+      "to_code": "433ff02a9d8fb2f570901124378693c723ef4c13",
+      "to_mode": "background"
     }
   ],
   "transport_policy": {
     "01_concept_candidates": "background",
     "02_probe_text_generation": "background"
   },
-  "updated_at": "2026-12-10T15:02:48.097174+00:00"
+  "updated_at": "2026-12-10T16:39:19.959628+00:00"
 }
