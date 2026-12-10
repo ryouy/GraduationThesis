@@ -108,7 +108,7 @@ async function runAudit(tools,lo,hi) {
              let valid=arr;const ids=arr.map(x=>x.id);const missing=expected.filter(x=>!ids.includes(x)),extra=ids.filter(x=>!expected.includes(x)),duplicates=ids.filter((x,i)=>ids.indexOf(x)!==i);
              if(missing.length||extra.length||duplicates.length||ids.length!==n){
                format.push("id_mismatch");notes.push("missing="+missing.join(";")+" extra="+extra.join(";")+" duplicate="+duplicates.join(";"));
-               if(id==="yaudit-c01-02"&&missing.length===0&&duplicates.length===0&&extra.length===1&&extra[0]==="c01-02"&&ids.length===n+1){approved="M013";valid=arr.filter(x=>x.id!=="c01-02")}
+               if(id.startsWith("yaudit-")&&missing.length===0&&duplicates.length===0&&extra.length===1&&extra[0]===id.slice(7)&&ids.length===n+1){approved="M013";valid=arr.filter(x=>x.id!==id.slice(7))}
              }
              for(const x of valid){
                let ok;
@@ -125,7 +125,7 @@ async function runAudit(tools,lo,hi) {
      }
      if(approved==="M013"){
        const h=JSON.parse(await get(saved.artifacts.find(x=>x.path.endsWith("/audit_processing.json")).path));
-       if(h.rule_version!=="M013-v1"||h.raw_response_sha256!==digest||JSON.stringify(h.excluded_ids)!=='["c01-02"]')issues.push("M013_history_mismatch");
+       if(h.rule_version!=="M013-v1"||h.raw_response_sha256!==digest||JSON.stringify(h.excluded_ids)!==JSON.stringify([id.slice(7)]))issues.push("M013_history_mismatch");
      }
      if(approved==="M015"&&saved){
        const h=JSON.parse(await get(saved.artifacts.find(x=>x.path.endsWith("/audit_processing.json")).path));
@@ -149,3 +149,11 @@ async function runAudit(tools,lo,hi) {
 }
 
 ```
+
+## 検証結果
+
+- 固定スナップショット: `90f010109e23a59f4f2499940dd56fc76a612223`、実行固定SHA `bfc1845ae58d6ffefdf29411f8c99af4ab89764c`。
+- 全123件取得、通常形式119件、形式異常4件、取得・整合性エラー0件。保存済み確定チャンク105件、未確定18件（すべて意味重複監査、うち通常形式16件、M015/M017各1件）。API終了状態は123件 completed。研究上の合否とは区別する。
+- M013は2件（yaudit-c01-01/02）。いずれも既存の処理履歴で原応答ハッシュ・X除外ID・規則版を照合した。c01-01は初回集計で未承認と仮分類したが履歴を独立確認しCSVを訂正。追加復旧ルール不要。M015は1件（dup-0015）、M017は1件（dup-0021）。両方の確定チャンクは当該snapshotでは未保存。
+- 詳細CSV: [02_m017_audit.csv](02_m017_audit.csv)。原応答、要求、正規化応答の保存ファイルSHA-256、response ID、usage、原文一致を全件照合した。JSON重複キーは構文走査で確認。特殊文字列は `<|...|>` と `</|...|>` 型を検出対象とした。検証はGitHub同期済みの固定snapshotのみ。ローカル未同期内容は対象外。
+- 検証コードは記録用であり、共通基盤・既存runに変更なし。CSVは初回検証とc01-01の独立履歴確認を合わせた結果。
