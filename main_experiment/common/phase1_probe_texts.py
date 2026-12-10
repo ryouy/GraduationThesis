@@ -104,6 +104,24 @@ def audit_evidence(text,request_id,expected_ids,status):
                 "expected_ids":list(expected_ids),"excluded_ids":[],"status":status,
                 "raw_response_sha256":sha256(text.encode("utf-8"))})}
 
+M015_REQUEST_ID="pt-explore-c01-02-10-r0-dup-0015"
+M015_RAW_SHA256="eb5ca2bd4863fec7d064efb7a5c518f40fbf1000c8741c753498d1067c887bbb"
+M015_SUFFIX="</|fim_suffix|>"
+
+def m015_duplicate_response(text,request_id):
+    """M015: 承認済みの単一原応答だけに適用する。内部文字列は変更しない。"""
+    if not text.endswith(M015_SUFFIX):
+        return text,None
+    if (request_id!=M015_REQUEST_ID or sha256(text.encode("utf-8"))!=M015_RAW_SHA256
+            or text.count(M015_SUFFIX)!=1):
+        raise ValueError("M015承認対象外の末尾文字列")
+    processed=text[:-len(M015_SUFFIX)]
+    history={"rule_version":"M015-v1","request_id":request_id,
+             "removed_suffix":M015_SUFFIX,"reason":"approved_exact_trailing_fim_suffix",
+             "raw_response_sha256":sha256(text.encode("utf-8")),
+             "processed_response_sha256":sha256(processed.encode("utf-8"))}
+    return processed,history
+
 def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
     """同じrequest IDの保存済み応答を検証し、新規成果物へ証拠を併記。"""
     saved=p.get(key)
@@ -113,10 +131,16 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
     if text is None:
         return None
     try:
-        result=parser(text,rows)
+        processed,history=m015_duplicate_response(text,request_id) if parser is duplicate_results else (text,None)
+        result=parser(processed,rows)
     except (ValueError,TypeError,KeyError) as exc:
         raise ValueError(f"{request_id}: {exc}; raw_response_sha256={sha256(text.encode('utf-8'))}") from exc
-    p.put(key,result,extra=audit_evidence(text,request_id,[r["id"] for r in rows],"validated"))
+    evidence=audit_evidence(text,request_id,[r["id"] for r in rows],"validated")
+    if history is not None:
+        evidence["audit_processed_response.txt"]=processed.encode("utf-8")
+        evidence["audit_processing.json"]=json_bytes({"expected_count":len(rows),
+            "expected_ids":[r["id"] for r in rows],"excluded_ids":[],"status":"validated",**history})
+    p.put(key,result,extra=evidence)
     return result
 
 def audit_results(text,rows):

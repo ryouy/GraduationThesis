@@ -114,3 +114,99 @@ class ProbeAuditHardeningTests(unittest.TestCase):
         self.assertIn("context only",quality_prompt(pair,rows))
         self.assertIn("pass means neither name",quality_prompt(pair,rows))
         self.assertIn("only the supplied pair IDs",duplicate_prompt(self.edges))
+
+
+from unittest.mock import patch
+from main_experiment.common.phase1_probe_texts import (M015_REQUEST_ID,M015_RAW_SHA256,M015_SUFFIX,
+    m015_duplicate_response)
+
+class M015RecoveryTests(unittest.TestCase):
+    # 同期済み原応答の文字列そのもの。ハッシュ・要求IDは独立照合済み。
+    RAW="{\"decisions\":[{\"id\":\"dup-8e73feaba1dbaa00cfb1f3ed\",\"verdict\":\"distinct\",\"reason\":\"One describes exercise and travel between destinations; the other describes family outings in parks.\"},{\"id\":\"dup-8f10507f36d82fac63ac5535\",\"verdict\":\"distinct\",\"reason\":\"The sentences describe different activities, locations, and equipment checks.\"},{\"id\":\"dup-8f851aaf38d0b6b10da1faed\",\"verdict\":\"distinct\",\"reason\":\"One describes mounting and setting off; the other describes briefly standing while accelerating.\"},{\"id\":\"dup-903b09132fa034e7d96f5602\",\"verdict\":\"distinct\",\"reason\":\"They describe different bicycle components and their locations.\"},{\"id\":\"dup-906a169498abcc9c261aa39d\",\"verdict\":\"duplicate\",\"reason\":\"Both describe a rider pedaling to propel a bicycle along a road; one adds commute context and the other explains the chain mechanism.\"},{\"id\":\"dup-91649ae43910bc3789e6ffd1\",\"verdict\":\"distinct\",\"reason\":\"They share the placement of brake levers but otherwise describe different components: a front lamp versus the fork and wheel.\"},{\"id\":\"dup-9205b754da2773720429e632\",\"verdict\":\"distinct\",\"reason\":\"One describes braking to stop; the other describes pedaling to propel the bicycle.\"},{\"id\":\"dup-9254bfac4b6a53aaaaebf221\",\"verdict\":\"duplicate\",\"reason\":\"Both describe a rider pedaling a two-wheeled bicycle to travel, with only the setting and wording differing.\"},{\"id\":\"dup-9305b2a65e06b6ec5e337b8a\",\"verdict\":\"distinct\",\"reason\":\"They describe different bicycle features: handlebar and spokes versus fork, wheel, and brake-lever placement.\"},{\"id\":\"dup-94a9a926066587422a74db49\",\"verdict\":\"duplicate\",\"reason\":\"Both describe a rider pedaling to move the bicycle; one gives the chain-driven mechanism.\"},{\"id\":\"dup-94e24a756620104ffcb92e22\",\"verdict\":\"distinct\",\"reason\":\"One describes the saddle and its post; the other describes the frame, tires, handlebar, and seat.\"},{\"id\":\"dup-9511a761c6885e8af1b204f4\",\"verdict\":\"distinct\",\"reason\":\"One describes mounting and starting to ride; the other describes pedaling while already riding along a park path.\"}]}</|fim_suffix|>"
+    EXPECTED=["dup-8e73feaba1dbaa00cfb1f3ed","dup-8f10507f36d82fac63ac5535","dup-8f851aaf38d0b6b10da1faed","dup-903b09132fa034e7d96f5602","dup-906a169498abcc9c261aa39d","dup-91649ae43910bc3789e6ffd1","dup-9205b754da2773720429e632","dup-9254bfac4b6a53aaaaebf221","dup-9305b2a65e06b6ec5e337b8a","dup-94a9a926066587422a74db49","dup-94e24a756620104ffcb92e22","dup-9511a761c6885e8af1b204f4"]
+    def setUp(self):
+        self.rows=[{"id":v} for v in self.EXPECTED]
+        self.clean=self.RAW[:-len(M015_SUFFIX)]
+        self.records=json.loads(self.clean)["decisions"]
+
+    def test_normal_json_unchanged(self):
+        self.assertEqual(m015_duplicate_response(self.clean,"other"),(self.clean,None))
+        self.assertEqual(len(duplicate_results(self.clean,self.rows)),12)
+
+    def test_exact_approved_response(self):
+        self.assertEqual(hashlib.sha256(self.RAW.encode()).hexdigest(),M015_RAW_SHA256)
+        clean,h=m015_duplicate_response(self.RAW,M015_REQUEST_ID)
+        self.assertEqual(clean,self.clean)
+        self.assertEqual(h["rule_version"],"M015-v1")
+        self.assertEqual(len(duplicate_results(clean,self.rows)),12)
+
+    def test_internal_marker_preserved_in_valid_json(self):
+        raw=json.dumps({"decisions":[dict(self.records[0],reason=M015_SUFFIX)]+self.records[1:]})
+        self.assertEqual(m015_duplicate_response(raw,M015_REQUEST_ID),(raw,None))
+        self.assertEqual(duplicate_results(raw,self.rows)[self.EXPECTED[0]]["reason"],M015_SUFFIX)
+
+    def run_bad(self,raw,rows=None,request_id=M015_REQUEST_ID,allow_hash=False):
+        p=Mock();p.get.return_value=None;p.result.return_value=raw
+        args=(p,"quality",request_id,"prompt",duplicate_results,self.rows if rows is None else rows,4000)
+        if allow_hash:
+            # テスト専用でハッシュを差替え、ハッシュゲート後の検査も独立して検証する。
+            with patch("main_experiment.common.phase1_probe_texts.M015_RAW_SHA256",hashlib.sha256(raw.encode()).hexdigest()):
+                with self.assertRaises(ValueError): collect_audit(*args)
+        else:
+            with self.assertRaises(ValueError): collect_audit(*args)
+        p.put.assert_not_called();p.result.assert_called_once()
+
+    def test_unknown_suffix(self):
+        self.run_bad(self.clean+"unknown",allow_hash=True)
+
+    def test_multiple_suffixes(self):
+        self.run_bad(self.RAW+M015_SUFFIX,allow_hash=True)
+        raw=json.dumps({"decisions":[dict(self.records[0],reason=M015_SUFFIX)]+self.records[1:]})+M015_SUFFIX
+        self.run_bad(raw,allow_hash=True)
+
+    def test_invalid_json_after_removal(self):
+        self.run_bad(self.clean[:-1]+M015_SUFFIX,allow_hash=True)
+
+    def test_id_mismatch_after_removal(self):
+        for records in (self.records[:-1],self.records+[dict(self.records[0],id="unknown")],self.records+[self.records[0]]):
+            self.run_bad(json.dumps({"decisions":records})+M015_SUFFIX,allow_hash=True)
+
+    def test_invalid_fields_after_removal(self):
+        for changes in ({"verdict":"maybe"},{"reason":None}):
+            self.run_bad(json.dumps({"decisions":[dict(self.records[0],**changes)]+self.records[1:]})+M015_SUFFIX,allow_hash=True)
+
+    def test_verdicts_unchanged(self):
+        clean,_=m015_duplicate_response(self.RAW,M015_REQUEST_ID)
+        out=duplicate_results(clean,self.rows)
+        self.assertEqual(Counter(v["verdict"] for v in out.values()),Counter(distinct=9,duplicate=3))
+        for verdict in ("distinct","duplicate","uncertain"):
+            raw=json.dumps({"decisions":[dict(self.records[0],verdict=verdict)]+self.records[1:]})
+            self.assertEqual(duplicate_results(raw,self.rows)[self.EXPECTED[0]]["verdict"],verdict)
+
+    def test_evidence_and_saved_response_reuse(self):
+        p=Mock();stored={};p.get.side_effect=stored.get;p.result.return_value=self.RAW
+        p.put.side_effect=lambda key,data,**kwargs:stored.update({key:data})
+        args=(p,"quality",M015_REQUEST_ID,"prompt",duplicate_results,self.rows,4000)
+        result=collect_audit(*args)
+        extra=p.put.call_args.kwargs["extra"];h=json.loads(extra["audit_processing.json"])
+        self.assertEqual(extra["audit_response.txt"],self.RAW.encode())
+        self.assertEqual(extra["audit_processed_response.txt"],self.clean.encode())
+        self.assertEqual(h["raw_response_sha256"],M015_RAW_SHA256)
+        self.assertEqual(h["processed_response_sha256"],hashlib.sha256(self.clean.encode()).hexdigest())
+        self.assertEqual(h["removed_suffix"],M015_SUFFIX)
+        self.assertEqual(h["request_id"],M015_REQUEST_ID)
+        self.assertEqual(h["rule_version"],"M015-v1")
+        self.assertTrue(h["reason"])
+        self.assertEqual(collect_audit(*args),result)
+        p.result.assert_called_once_with(M015_REQUEST_ID,"prompt",max_output=4000)
+        p.put.assert_called_once()
+
+    def test_unapproved_request_and_hash(self):
+        self.run_bad(self.RAW,request_id="other")
+        self.run_bad(" "+self.RAW)
+
+    def test_quality_audit_does_not_use_exception(self):
+        p=Mock();p.get.return_value=None;p.result.return_value=self.RAW
+        with self.assertRaises(ValueError):
+            collect_audit(p,"quality",M015_REQUEST_ID,"prompt",audit_results,self.rows,4000)
+        p.put.assert_not_called()
