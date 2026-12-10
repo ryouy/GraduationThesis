@@ -263,6 +263,12 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     prior_code=stored["code_commit"] if stored else code_commit
     if prior_code!=code_commit and not allow_transport_upgrade:
         raise RuntimeError("固定コードcommitが不一致。承認済み移行設定を確認")
+    # Validate resume intent before claiming; claim may advance the local revision.
+    has_settings=bool(stored and stored.get("chunks",{}).get("phase1-run-settings"))
+    if resume is not None and has_settings!=bool(resume):
+        raise RuntimeError("RESUMEと保存済みrunの有無が不一致")
+    if storage_mode=="sqlite-git-v1":
+        storage.claim()
     cp=Checkpoint(storage,run_id,code_commit=prior_code,config_sha256=config_digest(),mode=run_mode)
     if mode in {"standard","auto"}:
         if not exclusive_standard:
@@ -273,8 +279,6 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     existing=cp.manifest["chunks"].get("phase1-run-settings")
     if resume is not None and bool(existing)!=bool(resume):
         raise RuntimeError("RESUMEと保存済みrunの有無が不一致")
-    if storage_mode=="sqlite-git-v1":
-        storage.claim()
     if (storage_mode=="github-checkpoint-v1" or mode=="background") and step=="02_probe_text_generation" and cp.manifest.get("steps",{}).get("01_concept_candidates",{}).get("status")!="completed":
         raise RuntimeError("01の完了・GitHub保存が必要")
     if mode=="background":
