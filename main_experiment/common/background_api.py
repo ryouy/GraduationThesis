@@ -11,6 +11,8 @@ AMBIGUOUS={"submitting","creating","uploading"}
 
 class BackgroundAPI(ManagedAPI):
     def prepare_one(self,job_id,step,request):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API operation forbidden")
         r=dict(request)
         # Official count is attempted for identical model/input. Until verified
         # against actual provider usage, retain the larger conservative bound.
@@ -62,6 +64,8 @@ class BackgroundAPI(ManagedAPI):
         return done
 
     def submit(self,job_id):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API operation forbidden")
         job=self._job(job_id)
         if job["mode"]!="background" or job["status"]!="prepared":
             raise RuntimeError("未送信Background以外は送信しない")
@@ -85,6 +89,8 @@ class BackgroundAPI(ManagedAPI):
         return self._attach(job,obj)
 
     def poll(self,job_id):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API operation forbidden")
         job=self._job(job_id)
         if job["status"]==COLLECTED: return job
         if job["status"] not in ACTIVE|TERMINAL or not job.get("response_id"):
@@ -93,9 +99,13 @@ class BackgroundAPI(ManagedAPI):
         return self._attach(job,obj)
 
     def collect(self,job_id):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API operation forbidden")
         return self.poll(job_id)
 
     def attach_response(self,job_id,response_id):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API operation forbidden")
         job=self._job(job_id)
         if job["mode"]!="background" or job["status"]!="submitting" or job.get("response_id"):
             raise RuntimeError("送信結果不明のBackgroundジョブのみ復旧可能")

@@ -57,7 +57,7 @@ class Phase1:
         self.wanted={}
         self.staged={}
         self.blocked=[]
-        actions=self.scheduler.tick(submit=False)
+        actions={} if getattr(self,"saved_only",False) else self.scheduler.tick(submit=False)
         self.refresh_index()
         return actions
 
@@ -75,6 +75,9 @@ class Phase1:
         req=request(cid,prompt,max_output,structured=enabled)
         jobs=self.index.get(cid,[])
         if not jobs:
+            if getattr(self,"saved_only",False):
+                self.blocked.append("M019 new response required: "+cid)
+                return None
             self.wanted[cid]=req
             return None
         # 最新の再試行のみ評価。既存IDの条件変更はコードcommitと設定で禁止。
@@ -83,6 +86,11 @@ class Phase1:
             raise RuntimeError("requestの再試行系統が不正")
         jid=leaves[0]
         j=self.api.jobs[jid]
+        if getattr(self,"saved_only",False):
+            from .batch_api_client import _rows
+            saved=_rows(self.api._read_artifact(j["input_path"],j["input_sha256"]))
+            if len(saved)!=1 or saved[0]["custom_id"]!=cid or saved[0]["body"]!=self.api._request_body(req,j["mode"]) or j["status"]!=COLLECTED or enabled or j.get("structured"):
+                raise RuntimeError("M019 saved request intent mismatch")
         if enabled or j.get("structured"):
             if j.get("structured",{}).get(cid)!=req.get("structured") or not enabled:
                 raise RuntimeError("saved schema intent mismatch")
@@ -177,15 +185,11 @@ class Phase1:
         self.staged={}
 
     def dispatch(self, *, submit=True):
+        if getattr(self,"saved_only",False):
+            return {"route":"saved_only","blocked":list(self.blocked),"submitted":[],"preparation_stopped":True}
         # 入力は保存済み依存成果物からのみ作成される。全件を一括投入せず空き枠を補充。
         reqs=[r for _,r in sorted(self.wanted.items()) if r["custom_id"] not in self.index]
-        if config("experiment")["protocol"]=="0.100":
-            from datetime import datetime, timezone
-            started=datetime.fromisoformat(self.cp.manifest["created_at"].replace("Z","+00:00"))
-            elapsed=(datetime.now(timezone.utc)-started).total_seconds()/3600
-            if elapsed>=24 or (elapsed>=20 and not getattr(self,"allow_after_20h",False)):
-                self.preparation_stop=True
-                return {"blocked":["20h review / 24h new submissions stopped"],"queue":self.scheduler.snapshot()}
+        # M020: elapsed time is telemetry only; all other gates remain.
         if not submit or self.blocked:
             return {"blocked":list(self.blocked),"queue":self.scheduler.snapshot()}
         if self.scheduler.snapshot()["ambiguous_ids"]:
@@ -246,7 +250,15 @@ def p_mode_mismatch(cp,mode):
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
                github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
-               storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None,m015_approval=None):
+               storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None,m015_approval=None,m019_approval=None,m019_target=None,saved_only=False,m020_execution_approval=None):
+    from .m019_migration import RUN as M019_RUN, STEP as M019_STEP, EVENT as M019_EVENT
+    if m019_approval is not None or saved_only or m020_execution_approval is not None:
+        if (m019_approval!="M019" or m019_target!=code_commit or (saved_only==(m020_execution_approval is not None)) or
+            (m020_execution_approval is not None and m020_execution_approval!="M020-EXECUTE") or
+            run_id!=M019_RUN or step!=M019_STEP or mode!="background" or run_mode!="test" or
+            storage_mode!="sqlite-git-v1" or not confirm_single_writer or resume is not True or
+            allow_transport_upgrade or any(x is not None for x in (m013_approval,m014_approval,m015_approval)) or api_budget!=1):
+            raise RuntimeError("M019 approval/recovery settings mismatch")
     from openai import OpenAI
     root=Path(ledger_dir)
     if not re.fullmatch(r"[a-f0-9]{40}",code_commit):
@@ -287,6 +299,12 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         raise ValueError("unknown storage mode")
     stored=json.loads(raw_manifest) if raw_manifest is not None else None
     prior_code=stored["code_commit"] if stored else code_commit
+    if (stored and M019_EVENT in stored.get("chunks",{})) and not saved_only and m020_execution_approval is None:
+        raise RuntimeError("M019 migrated run requires saved-only recovery")
+    if m020_execution_approval is not None and (not stored or M019_EVENT not in stored.get("chunks",{})):
+        raise RuntimeError("M020 execution requires completed M019 migration")
+    if saved_only and stored is None:
+        raise RuntimeError("M019 existing run required")
     if m013_approval is not None:
         from .m013_migration import RUN, DECISION
         if (m013_approval!=DECISION or run_id!=RUN or mode!="background" or run_mode!="test" or
@@ -305,7 +323,7 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             step!=STEP or storage_mode!="sqlite-git-v1" or not confirm_single_writer or
             allow_transport_upgrade or m013_approval is not None or m014_approval is not None or stored is None):
             raise RuntimeError("M015承認対象外")
-    if prior_code!=code_commit and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None:
+    if prior_code!=code_commit and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
         raise RuntimeError("固定コードcommitが不一致。承認済み移行設定を確認")
     # Validate resume intent before claiming; claim may advance the local revision.
     has_settings=bool(stored and stored.get("chunks",{}).get("phase1-run-settings"))
@@ -331,7 +349,13 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         if existing and p_mode_mismatch(cp,mode):
             raise RuntimeError("既存runの方式変更禁止")
         from .background_api import BackgroundAPI, BackgroundScheduler
-        api=BackgroundAPI(OpenAI(api_key=api_key,max_retries=0,timeout=60),cp,budget_usd=api_budget,standard_limiter=std)
+        if saved_only or m020_execution_approval is not None:
+            from .m019_migration import SavedOnlyClient
+            client=SavedOnlyClient()
+        else:
+            client=OpenAI(api_key=api_key,max_retries=0,timeout=60)
+        api=BackgroundAPI(client,cp,budget_usd=api_budget,standard_limiter=std)
+        api.saved_only=saved_only or m020_execution_approval is not None
         scheduler=BackgroundScheduler(api,queued_input_token_limit=queue_limit,external_queued_tokens=external_tokens)
     else:
         api=ManagedAPI(OpenAI(api_key=api_key,max_retries=0),cp,budget_usd=api_budget,standard_limiter=std)
@@ -353,7 +377,23 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             history=cp.manifest.get("transport_history",[])
             if not history or history[0]["from_code"]!=original["code_commit"] or history[-1]["to_code"]!=prior_code:
                 raise RuntimeError("コード移行履歴の不一致")
-        if m013_approval is not None and prior_code!=code_commit:
+        if m020_execution_approval is not None:
+            from .m019_migration import authorize_execution
+            authorize_execution(p,code_commit,approval=m020_execution_approval)
+            storage.sync(force=True)
+            api.client=OpenAI(api_key=api_key,max_retries=0,timeout=60)
+            api.saved_only=False
+            p.saved_only=False
+            changed=False
+        elif saved_only:
+            from .m019_migration import migrate, resume as resume_m019
+            if M019_EVENT in cp.manifest["chunks"]:
+                resume_m019(p,code_commit)
+                changed=False
+            else:
+                changed=migrate(p,code_commit,approval=m019_approval,approved_target=m019_target,raw=raw_manifest)
+            storage.sync(force=True)
+        elif m013_approval is not None and prior_code!=code_commit:
             from .m013_migration import migrate
             changed=migrate(cp,code_commit,approval=m013_approval,original=original)
         elif m014_approval is not None and prior_code!=code_commit:
