@@ -304,7 +304,8 @@ class M017RecoveryTests(unittest.TestCase):
         api=Mock();api.jobs={"job-1":{"step_id":"02_probe_text_generation","status":"collected",
             "request_ids":[M017_REQUEST_ID],"parent_job":None}}
         api.results.return_value=[{"custom_id":M017_REQUEST_ID,"status":"success","text":self.RAW}]
-        p=Phase1(Mock(),api,Mock(),"02_probe_text_generation","background")
+        cp=Mock();cp.manifest={"chunks":{}}
+        p=Phase1(cp,api,Mock(),"02_probe_text_generation","background")
         p.refresh_index()
         with patch.object(p,"get",return_value=None),patch.object(p,"put") as put:
             result=collect_audit(p,"quality",M017_REQUEST_ID,"prompt",duplicate_results,self.rows,4000)
