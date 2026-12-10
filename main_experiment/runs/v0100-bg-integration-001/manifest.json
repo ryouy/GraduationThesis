@@ -1201,6 +1201,27 @@
       "step_id": "01_concept_candidates",
       "units": 0
     },
+    "transport-policy-0003": {
+      "artifacts": [
+        {
+          "bytes": 642,
+          "git_blob_sha": "07ae0077f35d0debfb0cea383ebf9066a63453f9",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-integration-001/checkpoints/transport-policy-0003/data.json",
+          "sha256": "d146ad84964f6f563625e5e336abb236d37693fbafd514c833100e81fea9f475"
+        },
+        {
+          "bytes": 58178,
+          "git_blob_sha": "c1874ded07ba423d375118d32a9d26816f531432",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-integration-001/checkpoints/transport-policy-0003/previous_manifest.json",
+          "sha256": "bd3a6288e3cca0265f507ace8a7bda7d53ad7ac85c97bbbb8792dfebfb786a90"
+        }
+      ],
+      "saved_at": "2026-12-10T14:01:16.282776+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "x-fixed": {
       "artifacts": [
         {
@@ -1349,7 +1370,7 @@
       "units": 0
     }
   },
-  "code_commit": "acd719e9e380a566301e59ce70166c1a8d6a0ac6",
+  "code_commit": "71416993cffa6882e25bb405d4b88624cc259082",
   "config_sha256": "ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f",
   "contract_version": "phase1-v0.1",
   "created_at": "2026-12-10T08:29:31.295731+00:00",
@@ -1395,11 +1416,11 @@
       "used_last_hour": 0
     },
     "local_storage": {
-      "native_git_fetches": 23,
-      "native_git_pushes": 9,
+      "native_git_fetches": 26,
+      "native_git_pushes": 10,
       "pending_files": 0,
       "rest_calls": 0,
-      "synced_batches": 9
+      "synced_batches": 10
     }
   },
   "mode": "test",
@@ -1456,10 +1477,26 @@
       "step": "01_concept_candidates",
       "to_code": "acd719e9e380a566301e59ce70166c1a8d6a0ac6",
       "to_mode": "background"
+    },
+    {
+      "api_jobs_sha256": "efc305cf6499c420b2617f5dc7eebc29e44e62aeb1175658453c59c186b44326",
+      "approval": "M014",
+      "at": "2026-12-10T14:01:16.281873+00:00",
+      "config_sha256": "ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f",
+      "from_code": "acd719e9e380a566301e59ce70166c1a8d6a0ac6",
+      "from_mode": "background",
+      "jobs_before": 6,
+      "previous_manifest_sha256": "bd3a6288e3cca0265f507ace8a7bda7d53ad7ac85c97bbbb8792dfebfb786a90",
+      "reason": "M014 approved 02 pre-start hardening",
+      "sequence": 3,
+      "step": "02_probe_text_generation",
+      "to_code": "71416993cffa6882e25bb405d4b88624cc259082",
+      "to_mode": "background"
     }
   ],
   "transport_policy": {
-    "01_concept_candidates": "background"
+    "01_concept_candidates": "background",
+    "02_probe_text_generation": "background"
   },
-  "updated_at": "2026-12-10T09:40:02.063253+00:00"
+  "updated_at": "2026-12-10T14:01:16.282785+00:00"
 }
