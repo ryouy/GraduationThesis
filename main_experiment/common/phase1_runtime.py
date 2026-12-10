@@ -57,7 +57,7 @@ class Phase1:
         self.wanted={}
         self.staged={}
         self.blocked=[]
-        actions=self.scheduler.tick(submit=False)
+        actions={} if getattr(self,"saved_only",False) else self.scheduler.tick(submit=False)
         self.refresh_index()
         return actions
 
@@ -75,6 +75,9 @@ class Phase1:
         req=request(cid,prompt,max_output,structured=enabled)
         jobs=self.index.get(cid,[])
         if not jobs:
+            if getattr(self,"saved_only",False):
+                self.blocked.append("M019 new response required: "+cid)
+                return None
             self.wanted[cid]=req
             return None
         # 最新の再試行のみ評価。既存IDの条件変更はコードcommitと設定で禁止。
@@ -83,6 +86,11 @@ class Phase1:
             raise RuntimeError("requestの再試行系統が不正")
         jid=leaves[0]
         j=self.api.jobs[jid]
+        if getattr(self,"saved_only",False):
+            from .batch_api_client import _rows
+            saved=_rows(self.api._read_artifact(j["input_path"],j["input_sha256"]))
+            if len(saved)!=1 or saved[0]["custom_id"]!=cid or saved[0]["body"]!=self.api._request_body(req,j["mode"]) or j["status"]!=COLLECTED or enabled or j.get("structured"):
+                raise RuntimeError("M019 saved request intent mismatch")
         if enabled or j.get("structured"):
             if j.get("structured",{}).get(cid)!=req.get("structured") or not enabled:
                 raise RuntimeError("saved schema intent mismatch")
@@ -177,6 +185,8 @@ class Phase1:
         self.staged={}
 
     def dispatch(self, *, submit=True):
+        if getattr(self,"saved_only",False):
+            return {"route":"saved_only","blocked":list(self.blocked),"submitted":[],"preparation_stopped":True}
         # 入力は保存済み依存成果物からのみ作成される。全件を一括投入せず空き枠を補充。
         reqs=[r for _,r in sorted(self.wanted.items()) if r["custom_id"] not in self.index]
         if config("experiment")["protocol"]=="0.100":
