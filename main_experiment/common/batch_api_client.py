@@ -110,6 +110,8 @@ class ManagedAPI:
         return body
 
     def _event(self, job, artifacts=None):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         job=deepcopy(job)
         job["event"]=job.get("event",0)+1
         job["updated_at"]=utc_now()
@@ -137,6 +139,8 @@ class ManagedAPI:
         return body
 
     def prepare(self, job_id, step_id, requests, *, mode=None, parent_job=None):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         safe_id(job_id);safe_id(step_id)
         if len(job_id)>110:
             raise ValueError("job_idは110文字以内")
@@ -206,6 +210,8 @@ class ManagedAPI:
         self.cp.storage.limiter.require_capacity(30,reserve=False)
 
     def submit(self, job_id):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         job=self._job(job_id)
         if job["status"]==COLLECTED:
             return job
@@ -246,6 +252,8 @@ class ManagedAPI:
         return self._attach_batch(job,_dump(obj))
 
     def attach_file(self,job_id,file_id):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         """upload応答喪失時のみ、人手で確認したfile IDを内容照合して復旧。"""
         job=self._job(job_id)
         if job["status"]!="uploading":
@@ -268,6 +276,8 @@ class ManagedAPI:
         return self._event(job)
 
     def recover_submission(self,job_id,batch_id=None):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         """同じメタデータの既存Batchを復旧。見つからない場合も新規作成しない。"""
         job=self._job(job_id)
         if job["status"]!="creating":
@@ -286,6 +296,8 @@ class ManagedAPI:
         return self._attach_batch(job,matches[0])
 
     def poll(self,job_id):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         job=self._job(job_id)
         if job["status"]==COLLECTED or job["status"] in TERMINAL:
             return job
@@ -299,6 +311,8 @@ class ManagedAPI:
         return self._attach_batch(job,obj)
 
     def _standard(self,job):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         if job["status"]==COLLECTED:
             return job
         if job["status"]!="prepared":
@@ -327,6 +341,8 @@ class ManagedAPI:
         return self._finish(job,raw,b"")
 
     def collect(self,job_id):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         job=self._job(job_id)
         if job["status"]==COLLECTED:
             return job
@@ -398,6 +414,8 @@ class ManagedAPI:
         return rows
 
     def retry_failed(self,parent_job,new_job_id,*,ids=None,mode=None):
+        if getattr(self,"saved_only",False) is True:
+            raise RuntimeError("M019 saved-only: API mutation forbidden")
         parent=self._job(parent_job)
         if parent["status"]!=COLLECTED:
             raise RuntimeError("先に結果を保存")
