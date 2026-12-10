@@ -9,11 +9,11 @@ from main_experiment.common.batch_api_client import ManagedAPI,make_request,_jso
 from main_experiment.common.phase1_runtime import Phase1,request
 from main_experiment.common.api_client import BudgetExceeded
 from main_experiment.common.response_validation import ResponseValidationError
-from test_batch_api import BatchTests as _BatchFixture
+import test_batch_api
 
 class StructuredOutputTests(unittest.TestCase):
     def setUp(self):
-        self.fixture=_BatchFixture()
+        self.fixture=test_batch_api.BatchTests()
         self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
         self.m=self.fixture.manager()
