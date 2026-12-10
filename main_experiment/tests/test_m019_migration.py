@@ -144,7 +144,7 @@ class M019Tests(unittest.TestCase):
             m.authorize_execution(self.p,TARGET,approval="M020-EXECUTE")
         self.p.start()
         self.p.result("new-request","new input")
-        result={"api":self.p.dispatch(),"progress":{"status":"running"}}
+        result={"api":self.p.dispatch(),"progress":{"status":"running","errors":list(self.p.blocked)}}
         m.record_recovery(self.p,result)
         with self.assertRaises(RuntimeError):
             m.authorize_execution(self.p,TARGET,approval="M020")
@@ -172,3 +172,43 @@ class M019Tests(unittest.TestCase):
         p.blocked=["quality stop"]
         p.dispatch()
         p.scheduler.fill.assert_not_called()
+
+    def test_human_audit_boundary_from_actual_post_recovery_snapshot(self):
+        raw=self.storage._read_git(m.REPAIR_SOURCE,self.cp.path)
+        old=json.loads(raw)
+        # Same temporary transactional adapter; read baseline artifacts from the
+        # actual post-recovery Git snapshot rather than the pre-M019 snapshot.
+        original_read=self.storage._read_git
+        self.storage._read_git=lambda ref,path: original_read(m.REPAIR_SOURCE,path)
+        self.cp.manifest=deepcopy(old)
+        self.assertTrue(m.repair_migrated_run(self.p,TARGET,approved_target=TARGET,raw=raw))
+        self.assertEqual(self.cp.manifest["api_jobs"],old["api_jobs"])
+        self.assertEqual(self.cp.manifest["created_at"],old["created_at"])
+        self.assertTrue(all(self.cp.manifest["chunks"][k]==v for k,v in old["chunks"].items()))
+        self.assertEqual(len(self.cp.manifest["transport_history"]),6)
+        self.assertFalse(m.repair_migrated_run(self.p,TARGET,approved_target=TARGET,raw=raw))
+        self.p.start()
+        progress=deepcopy(old["steps"][m.STEP])
+        result={"api":self.p.dispatch(),"progress":progress}
+        rec=m.record_recovery(self.p,result)
+        self.assertEqual(rec["boundary"],"human_audit")
+        self.assertEqual(rec["human_wait"],13)
+        self.assertEqual(rec["new_requests"],[])
+        self.assertEqual(m.record_recovery(self.p,result),rec)
+        self.assertEqual(m.authorize_execution(self.p,TARGET,approval="M020-EXECUTE")["approval_id"],"M020-EXECUTE")
+        self.assertTrue(self.api.saved_only)
+        self.p.scheduler.tick.assert_not_called()
+
+    def test_human_audit_boundary_rejects_error_or_uncommitted_progress(self):
+        self.assertTrue(self.migrate())
+        self.p.start()
+        progress={"status":"audit_wait","counts":{"human_wait":1,"pair_counts":{"p":{"status":"audit_wait"}}},"errors":[]}
+        result={"api":self.p.dispatch(),"progress":progress}
+        with self.assertRaises(RuntimeError):
+            m.record_recovery(self.p,result)
+        self.cp.manifest["steps"][m.STEP]=progress
+        self.p.blocked=["semantic quarantine: unexpected"]
+        progress["errors"]=list(self.p.blocked)
+        with self.assertRaises(RuntimeError):
+            m.record_recovery(self.p,result)
+        self.assertNotIn(m.RECOVERY,self.cp.manifest["chunks"])
