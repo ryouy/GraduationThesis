@@ -171,6 +171,9 @@ class LocalStorageTests(unittest.TestCase):
         from main_experiment.common import phase1_runtime as runtime
         from main_experiment.common.m013_migration import RUN,OLD,STEP,REQUESTS
         from main_experiment.common.m014_migration import PREVIOUS,STEP as STEP02
+        from main_experiment.common import m015_migration as m015
+        from main_experiment.common.phase1_probe_texts import collect_audit,duplicate_results,M015_REQUEST_ID
+        from test_phase1_probe_texts import M015RecoveryTests
         from main_experiment.common.validation import select_config_profile,json_bytes,sha256
         from test_background_api import Provider
         select_config_profile("v0100")
@@ -235,7 +238,7 @@ class LocalStorageTests(unittest.TestCase):
                 runtime.open_phase(**kwargs)
 
             # M014 is rejected before 01 completion; no code or request state changes.
-            handoff={**new,"code_commit":"c"*40,"step":STEP02,"resume":True}
+            handoff={**new,"code_commit":m015.PREVIOUS,"step":STEP02,"resume":True}
             with self.assertRaises(RuntimeError):
                 runtime.open_phase(**{**handoff,"m014_approval":"M014"})
             self.assertEqual(provider.sent,6)
@@ -251,7 +254,7 @@ class LocalStorageTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,"M014"):
                 runtime.open_phase(**{**handoff,"m014_approval":"invalid"})
             h=runtime.open_phase(**{**handoff,"m014_approval":"M014"})
-            self.assertEqual(h.cp.manifest["code_commit"],"c"*40)
+            self.assertEqual(h.cp.manifest["code_commit"],m015.PREVIOUS)
             self.assertEqual(json_bytes(h.api.jobs),jobs)
             self.assertEqual({k:h.cp.manifest["chunks"][k] for k in chunks},chunks)
             event=h.cp.manifest["transport_history"][-1]
@@ -265,3 +268,55 @@ class LocalStorageTests(unittest.TestCase):
             self.assertEqual(provider.sent,6)
             with self.assertRaisesRegex(RuntimeError,"固定コード"):
                 runtime.open_phase(**new)
+
+            # M015: a collected malformed audit plus a still-active request.
+            h=again
+            for jid,cid in (("bg-m015-target",M015_REQUEST_ID),("bg-m015-active","pt-explore-other")):
+                h.api.prepare_one(jid,STEP02,make_request(cid,"original prompt",max_output_tokens=4000,input_token_upper_bound=100))
+                job=h.api.submit(jid)
+                if cid==M015_REQUEST_ID:
+                    provider.finish(job["response_id"])
+                    provider.objects[job["response_id"]]["output"]=[{"type":"message","content":[{"type":"output_text","text":M015RecoveryTests.RAW}]}]
+                    h.api.poll(jid)
+            h.cp.publish_progress(STEP02,{"status":"running","counts":{"mode":"explore","generated":192,"audited":192}})
+            h.cp.storage.sync(force=True)
+            baseline={"source_commit":"fixture","jobs":{jid:{k:j[k] for k in ("request_ids","response_id","input_sha256","step_id","status","event")} for jid,j in h.api.jobs.items()},
+                      "chunks":{cid:[[a["path"],a["sha256"]] for a in c["artifacts"]] for cid,c in h.cp.manifest["chunks"].items()}}
+            jobs=json_bytes(h.api.jobs)
+            chunks=dict(h.cp.manifest["chunks"])
+            previous=json_bytes(h.cp.manifest)
+            recovery={**handoff,"code_commit":"d"*40}
+            with patch.object(m015,"approved_snapshot",return_value=baseline):
+                with self.assertRaisesRegex(RuntimeError,"固定コード"):
+                    runtime.open_phase(**recovery)
+                with self.assertRaisesRegex(RuntimeError,"M015"):
+                    runtime.open_phase(**{**recovery,"m015_approval":"invalid"})
+                bad={**baseline,"jobs":{**baseline["jobs"],"bg-m015-active":{**baseline["jobs"]["bg-m015-active"],"response_id":"wrong"}}}
+                with patch.object(m015,"approved_snapshot",return_value=bad):
+                    with self.assertRaisesRegex(RuntimeError,"M015"):
+                        runtime.open_phase(**{**recovery,"m015_approval":"M015"})
+                u=runtime.open_phase(**{**recovery,"m015_approval":"M015"})
+                self.assertEqual(json_bytes(u.api.jobs),jobs)
+                self.assertEqual({k:u.cp.manifest["chunks"][k] for k in chunks},chunks)
+                self.assertEqual(u.cp.manifest["code_commit"],"d"*40)
+                event=u.cp.manifest["transport_history"][-1]
+                self.assertEqual(event["previous_manifest_sha256"],sha256(previous))
+                self.assertEqual(event["api_jobs_sha256"],sha256(jobs))
+                self.assertTrue(u.cp.verify("transport-policy-0004"))
+                self.assertEqual(u.cp.storage.pending_count(),0)
+                u=runtime.open_phase(**{**recovery,"m015_approval":"M015"})
+                self.assertEqual(len(u.cp.manifest["transport_history"]),4)
+                u.start()
+                rows=[{"id":v} for v in M015RecoveryTests.EXPECTED]
+                key=M015_REQUEST_ID+"-quality"
+                out=collect_audit(u,key,M015_REQUEST_ID,"original prompt",duplicate_results,rows,4000)
+                self.assertEqual(len(out),12)
+                self.assertEqual(u.wanted,{})
+                self.assertEqual(u.staged[key]["artifacts"]["audit_response.txt"],M015RecoveryTests.RAW.encode())
+                self.assertEqual(provider.sent,8)
+                active=u.api.jobs["bg-m015-active"]
+                provider.finish(active["response_id"])
+                u.scheduler.last_poll.clear()
+                u.start()
+                self.assertEqual(u.result("pt-explore-other","original prompt",max_output=4000),"result")
+                self.assertEqual(provider.sent,8)
