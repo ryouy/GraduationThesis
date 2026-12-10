@@ -137,3 +137,38 @@ class M019Tests(unittest.TestCase):
         path=self.cp.root+"/checkpoints/"+m.REGISTRY+"/data.json"
         self.storage.tamper[path]=b"{}"
         with self.assertRaises(RuntimeError): m.resume(self.p,TARGET)
+
+    def test_m020_requires_offline_result_and_explicit_approval(self):
+        self.assertTrue(self.migrate())
+        with self.assertRaises(RuntimeError):
+            m.authorize_execution(self.p,TARGET,approval="M020-EXECUTE")
+        self.p.start()
+        self.p.result("new-request","new input")
+        result={"api":self.p.dispatch(),"progress":{"status":"running"}}
+        m.record_recovery(self.p,result)
+        with self.assertRaises(RuntimeError):
+            m.authorize_execution(self.p,TARGET,approval="M020")
+        self.assertEqual(m.authorize_execution(self.p,TARGET,approval="M020-EXECUTE")["approval_id"],"M020-EXECUTE")
+        self.assertTrue(self.api.saved_only)
+        self.assertEqual(self.cp.manifest["created_at"],self.old["created_at"])
+        self.assertEqual(self.cp.manifest["api_jobs"],self.old["api_jobs"])
+
+    def test_m020_elapsed_time_not_a_gate(self):
+        from datetime import datetime, timedelta, timezone
+        p=Phase1(self.cp,self.api,Mock(),m.STEP,"background")
+        p.scheduler.snapshot.return_value={"ambiguous_ids":[]}
+        p.scheduler.fill.return_value={"submitted":[]}
+        for hours in (19,20,24,48):
+            with self.subTest(hours=hours):
+                self.cp.manifest["created_at"]=(datetime.now(timezone.utc)-timedelta(hours=hours)).isoformat()
+                p.saved_only=False
+                p.dispatch()
+                p.scheduler.fill.assert_called_with(m.STEP,[])
+                p.scheduler.fill.reset_mock()
+                p.saved_only=True
+                self.assertEqual(p.dispatch()["submitted"],[])
+                p.scheduler.fill.assert_not_called()
+        p.saved_only=False
+        p.blocked=["quality stop"]
+        p.dispatch()
+        p.scheduler.fill.assert_not_called()
