@@ -1,0 +1,682 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [
+      "bike",
+      "cycle"
+    ],
+    "ambiguity": "Low",
+    "audit": {
+      "id": "c01-02",
+      "missing_aliases": [],
+      "reason": "“Bicycle” is a familiar noun, and the definition clearly and accurately describes the common pedal-powered, two-wheeled vehicle. No material ambiguity or part-of-speech issue. X is null, so the comparison criteria do not apply.",
+      "verdict": "pass"
+    },
+    "category": "乗り物",
+    "clarity": "Clear and specific",
+    "concreteness": "Highly concrete",
+    "definition": "A vehicle with two wheels that a person moves by turning pedals.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar",
+    "generation_rank": 2,
+    "id": "c01-02",
+    "name": "bicycle",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "automobile",
+        "motorcar"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-01",
+        "missing_aliases": [
+          "motorcar"
+        ],
+        "reason": "“Car” is a familiar noun, and the definition clearly describes a common car. It is accurate at this level and has no material ambiguity. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Automobile” is listed; “motorcar” is an obvious additional alternative.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A road vehicle with an engine and seats for a small number of people.",
+      "dxy": 0.4884195923805237,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 1,
+      "id": "c01-02-y-01",
+      "name": "car",
+      "pair_id": "c01-02-01",
+      "pos": "noun",
+      "rank": 17,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "motorbike"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-02",
+        "missing_aliases": [],
+        "reason": "“Motorcycle” is a familiar noun, and the definition clearly and accurately describes a common motorcycle. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Motorbike” is listed; no obvious alternative name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A road vehicle with two wheels and an engine, ridden by one or two people.",
+      "dxy": 0.2551707625389099,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 2,
+      "id": "c01-02-y-02",
+      "name": "motorcycle",
+      "pair_id": "c01-02-02",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-03",
+        "missing_aliases": [],
+        "reason": "“Bus” is a familiar noun, and the definition clearly describes the common passenger bus, including its typical route-based service. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A large road vehicle that carries many passengers along a set route.",
+      "dxy": 0.5396437048912048,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 3,
+      "id": "c01-02-y-03",
+      "name": "bus",
+      "pair_id": "c01-02-03",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-04",
+        "missing_aliases": [],
+        "reason": "“Train” is a familiar noun, but the definition is too restrictive: some trains are self-propelled multiple-unit sets rather than connected cars pulled by a separate engine, and a train can consist of a single rail vehicle. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "fail"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A series of connected railway cars pulled along tracks by an engine.",
+      "dxy": 0.5926555395126343,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 4,
+      "id": "c01-02-y-04",
+      "name": "train",
+      "pair_id": "c01-02-04",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "aeroplane",
+        "plane"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-05",
+        "missing_aliases": [],
+        "reason": "“Airplane” is a familiar noun, and the definition clearly and accurately describes a powered, winged aircraft. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Aeroplane” and “plane” are listed; no obvious alternative name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A powered aircraft with wings that carries people or goods through the air.",
+      "dxy": 0.617803156375885,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 5,
+      "id": "c01-02-y-05",
+      "name": "airplane",
+      "pair_id": "c01-02-05",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-06",
+        "missing_aliases": [],
+        "reason": "“Boat” is a familiar noun, and the definition is clear and broadly accurate for the common meaning. It has some ordinary vagueness around what counts as “small,” but no material ambiguity. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A small vessel that travels across water.",
+      "dxy": 0.6073144674301147,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 6,
+      "id": "c01-02-y-06",
+      "name": "boat",
+      "pair_id": "c01-02-06",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-07",
+        "missing_aliases": [],
+        "reason": "“Skateboard” is a familiar noun, and the definition clearly and accurately describes the common board ridden while standing. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A short board with four wheels that a person rides while standing.",
+      "dxy": 0.4466479420661926,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 7,
+      "id": "c01-02-y-07",
+      "name": "skateboard",
+      "pair_id": "c01-02-07",
+      "pos": "noun",
+      "rank": 19,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-08",
+        "missing_aliases": [],
+        "reason": "“Wheel” is a familiar noun, and the definition is clear and accurate for a common vehicle wheel. It describes a vehicle-use case rather than every kind of wheel, but that is not materially misleading. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A circular part that turns around an axle and helps a vehicle move.",
+      "dxy": 0.452178955078125,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 8,
+      "id": "c01-02-y-08",
+      "name": "wheel",
+      "pair_id": "c01-02-08",
+      "pos": "noun",
+      "rank": 18,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "foot pedal"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-09",
+        "missing_aliases": [
+          "foot pedal"
+        ],
+        "reason": "“Pedal” is a familiar noun, and the definition clearly and accurately describes a foot-operated machine control or power lever. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Foot pedal” is an obvious alternate form.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A foot-operated lever that controls or powers part of a machine.",
+      "dxy": 0.5711039900779724,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 9,
+      "id": "c01-02-y-09",
+      "name": "pedal",
+      "pair_id": "c01-02-09",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-10",
+        "missing_aliases": [],
+        "reason": "“Helmet” is a familiar noun, and the definition clearly and accurately captures its protective head covering function. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious general alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A hard protective covering worn on the head.",
+      "dxy": 0.8327970504760742,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 10,
+      "id": "c01-02-y-10",
+      "name": "helmet",
+      "pair_id": "c01-02-10",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "roadway"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-11",
+        "missing_aliases": [
+          "roadway"
+        ],
+        "reason": "“Road” is a familiar noun, and the definition clearly describes a prepared route for travel. It is accurate, though broad enough to include routes used by people as well as vehicles. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Roadway” is an obvious alternate name.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A prepared surface used by vehicles and people to travel between places.",
+      "dxy": 0.640098512172699,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 11,
+      "id": "c01-02-y-11",
+      "name": "road",
+      "pair_id": "c01-02-11",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "traffic signal"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-12",
+        "missing_aliases": [],
+        "reason": "“Traffic light” is a familiar noun, and the definition clearly and accurately describes the road-traffic signal. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Traffic signal” is listed; no obvious alternative name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A signal that uses colored lights to control road traffic.",
+      "dxy": 0.6405041813850403,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 12,
+      "id": "c01-02-y-12",
+      "name": "traffic light",
+      "pair_id": "c01-02-12",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-13",
+        "missing_aliases": [],
+        "reason": "“Garage” is a familiar noun, and the definition clearly describes a common building or room used to store or repair vehicles. It is accurate for this sense and has no material ambiguity. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A building or room used for storing or repairing vehicles.",
+      "dxy": 0.6934719681739807,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 13,
+      "id": "c01-02-y-13",
+      "name": "garage",
+      "pair_id": "c01-02-13",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-14",
+        "missing_aliases": [],
+        "reason": "“Map” is a familiar noun, and the definition clearly describes a common map. “Drawing” is somewhat narrow because maps may be digital, but it remains an understandable and generally accurate description. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Concrete",
+      "definition": "A drawing that shows the locations and layout of places.",
+      "dxy": 0.9092317819595337,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 14,
+      "id": "c01-02-y-14",
+      "name": "map",
+      "pair_id": "c01-02-14",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "knapsack",
+        "rucksack"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-15",
+        "missing_aliases": [
+          "knapsack"
+        ],
+        "reason": "“Backpack” is a familiar noun, and the definition clearly and accurately describes the bag. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Rucksack” is listed; “knapsack” is an obvious additional alternative.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A bag carried on the back with shoulder straps.",
+      "dxy": 0.7021431922912598,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 15,
+      "id": "c01-02-y-15",
+      "name": "backpack",
+      "pair_id": "c01-02-15",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "baby carriage",
+        "pram",
+        "pushchair"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-16",
+        "missing_aliases": [
+          "baby carriage",
+          "pram"
+        ],
+        "reason": "“Stroller” is a familiar noun, and the definition clearly describes a common wheeled seat pushed with a young child in it. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Pushchair” is listed; “baby carriage” and “pram” are obvious regional alternatives.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A small wheeled chair used to push a young child.",
+      "dxy": 0.4931129217147827,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 16,
+      "id": "c01-02-y-16",
+      "name": "stroller",
+      "pair_id": "c01-02-16",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "grocery cart",
+        "shopping trolley"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-17",
+        "missing_aliases": [
+          "grocery cart"
+        ],
+        "reason": "“Shopping cart” is a familiar noun, and the definition clearly and accurately describes the store basket on wheels. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Shopping trolley” is listed; “grocery cart” is an obvious alternate name.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A wheeled basket used for carrying goods in a store.",
+      "dxy": 0.5282935500144958,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 17,
+      "id": "c01-02-y-17",
+      "name": "shopping cart",
+      "pair_id": "c01-02-17",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "running machine"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-18",
+        "missing_aliases": [
+          "running machine"
+        ],
+        "reason": "“Treadmill” is a familiar noun, and the definition clearly and accurately describes the exercise machine. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” “Running machine” is an obvious alternate name.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "An exercise machine with a moving belt that a person walks or runs on.",
+      "dxy": 0.549703061580658,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 18,
+      "id": "c01-02-y-18",
+      "name": "treadmill",
+      "pair_id": "c01-02-18",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-19",
+        "missing_aliases": [],
+        "reason": "“Ladder” is a familiar noun, and the definition clearly and accurately describes a structure used for climbing. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A structure with rungs or steps used for climbing up or down.",
+      "dxy": 0.7586047649383545,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 19,
+      "id": "c01-02-y-19",
+      "name": "ladder",
+      "pair_id": "c01-02-19",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c01-02-y-20",
+        "missing_aliases": [],
+        "reason": "“Guitar” is a familiar noun, and the definition clearly and accurately describes a common stringed instrument. It is a noun like X and is neither synonymous with nor a direct hypernym or hyponym of “bicycle.” No obvious alternate name is missing.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific",
+      "concreteness": "Highly concrete",
+      "definition": "A musical instrument with strings that are plucked or strummed.",
+      "dxy": 0.7465200424194336,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 20,
+      "id": "c01-02-y-20",
+      "name": "guitar",
+      "pair_id": "c01-02-20",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c01-02",
+      "x_tokens": 2,
+      "y_tokens": 2
+    }
+  ]
+}
