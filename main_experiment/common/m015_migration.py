@@ -1,5 +1,6 @@
 """M015: one-time migration of the reviewed in-flight 02 integration run."""
 import json
+import math
 import re
 from pathlib import Path
 from .validation import config_digest,json_bytes,sha256
@@ -88,12 +89,24 @@ def migrate(cp,new_code,*,approval,original):
         raise RuntimeError("M015対象応答未回収")
     from .batch_api_client import usage_summary
     usage=usage_summary(jobs)
-    for key,value in (("api_usage_by_mode",usage),
-                      ("api_usd",sum(v["estimated_usd"] for v in usage.values())),
-                      ("api_reserved_usd",sum(v["reserved_usd"] for v in usage.values())),
-                      ("api_tokens",sum(v["input_tokens"]+v["output_tokens"] for v in usage.values()))):
-        if m["metrics"].get(key)!=value:
+    # JSON key sorting may change the addition order of binary floats on reopen.
+    # Only roundoff at 1e-12 USD is tolerated; the original ledger is not rewritten.
+    def same_cost(a,b):
+        return isinstance(a,(int,float)) and not isinstance(a,bool) and math.isclose(a,b,rel_tol=0,abs_tol=1e-12)
+    saved=m["metrics"].get("api_usage_by_mode",{})
+    if set(saved)!=set(usage):
+        raise RuntimeError("M015予算台帳mode不一致")
+    for mode,values in usage.items():
+        if set(saved[mode])!=set(values) or any(
+            not same_cost(saved[mode][k],v) if k in {"estimated_usd","reserved_usd"} else saved[mode][k]!=v
+            for k,v in values.items()):
+            raise RuntimeError("M015予算台帳mode集計不一致")
+    for key,value in (("api_usd",sum(v["estimated_usd"] for v in usage.values())),
+                      ("api_reserved_usd",sum(v["reserved_usd"] for v in usage.values()))):
+        if not same_cost(m["metrics"].get(key),value):
             raise RuntimeError("M015予算台帳不一致: "+key)
+    if m["metrics"].get("api_tokens")!=sum(v["input_tokens"]+v["output_tokens"] for v in usage.values()):
+        raise RuntimeError("M015 token台帳不一致")
     if m["metrics"]["api_usd"]+m["metrics"]["api_reserved_usd"]>1:
         raise RuntimeError("M015共有予算超過")
     latest="api-"+target["job_id"]+"-"+str(target["event"]).zfill(4)
