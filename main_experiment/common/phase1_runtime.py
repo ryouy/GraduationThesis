@@ -220,7 +220,7 @@ def p_mode_mismatch(cp,mode):
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
                github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
-               storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None):
+               storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None):
     from openai import OpenAI
     root=Path(ledger_dir)
     if not re.fullmatch(r"[a-f0-9]{40}",code_commit):
@@ -267,7 +267,13 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             step!="01_concept_candidates" or storage_mode!="sqlite-git-v1" or not confirm_single_writer or
             allow_transport_upgrade or stored is None):
             raise RuntimeError("M013承認対象外")
-    if prior_code!=code_commit and not allow_transport_upgrade and m013_approval is None:
+    if m014_approval is not None:
+        from .m014_migration import RUN, DECISION, STEP
+        if (m014_approval!=DECISION or run_id!=RUN or mode!="background" or run_mode!="test" or
+            step!=STEP or storage_mode!="sqlite-git-v1" or not confirm_single_writer or
+            allow_transport_upgrade or m013_approval is not None or stored is None):
+            raise RuntimeError("M014承認対象外")
+    if prior_code!=code_commit and not allow_transport_upgrade and m013_approval is None and m014_approval is None:
         raise RuntimeError("固定コードcommitが不一致。承認済み移行設定を確認")
     # Validate resume intent before claiming; claim may advance the local revision.
     has_settings=bool(stored and stored.get("chunks",{}).get("phase1-run-settings"))
@@ -318,14 +324,21 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         if m013_approval is not None and prior_code!=code_commit:
             from .m013_migration import migrate
             changed=migrate(cp,code_commit,approval=m013_approval,original=original)
+        elif m014_approval is not None and prior_code!=code_commit:
+            from .m014_migration import migrate
+            changed=migrate(cp,code_commit,approval=m014_approval,original=original)
         else:
+            if m014_approval is not None:
+                h=cp.manifest.get("transport_history",[])
+                if len(h)<3 or h[2].get("approval")!="M014" or h[2]["to_code"]!=code_commit:
+                    raise RuntimeError("M014移行済み履歴不一致")
             if m013_approval is not None:
                 h=cp.manifest.get("transport_history",[])
                 if len(h)!=2 or h[-1].get("approval")!="M013" or h[-1]["to_code"]!=code_commit:
                     raise RuntimeError("M013移行済み履歴不一致")
             changed=record_transport(cp,step=step,mode=mode,new_code=code_commit,
                                      allow_upgrade=allow_transport_upgrade,initial_mode=original["api_mode"])
-        if m013_approval is not None and getattr(storage,"buffered",False):
+        if (m013_approval is not None or m014_approval is not None) and getattr(storage,"buffered",False):
             storage.sync(force=True)
         if changed:
             if getattr(storage,"buffered",False): storage.sync(force=True)
