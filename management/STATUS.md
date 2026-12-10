@@ -33,3 +33,6 @@
 
 
 研究者の指示により生成・API監査はローカルJupyter優先。[新版ローカル実行ガイド](../main_experiment/V0100_START.md#推奨ローカルjupyter-notebook2h-background新版)。01/02用の実行入口は [01 local](../main_experiment/notebooks/phase_01_preparation/01_concept_candidates_v0100_local.ipynb)・[02 local](../main_experiment/notebooks/phase_01_preparation/02_probe_text_generation_v0100_local.ipynb)。統合試験待ち、正式採択なし。
+
+## 2026-12-10 後任MASTER監査
+確認main: `2eda84a61b6c5cef733bff47ce65ca8df60594ab`。01/02暫定、03/04移行待ち、他16未着手。担当正式報告・レビュー未完。PR #7/#8マージ済み。Colab run v0100-colab-001 manifestに01 Batch 5件送信、最終保存 in_progress、完了0、予約 $0.01143745。現在のAPI状態・課金は未確認。Background 2 runのmanifestはmainにない。旧run操作なし。01/02の着手指示は研究者経由、実際の委任・着手未確認。

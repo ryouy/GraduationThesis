@@ -20,3 +20,6 @@
 | 2026-12-09 | M010 | 新版01/02の GITHUB_IDLE_60M=True を事前設定 | 研究者明示指示。実際の60分未使用は実行者が確認。条件不成立時はFalse。500回/時制限・予算・固定SHAは不変。 |
 
 | 2026-12-09 | M011 | 生成・API監査はローカルJupyterを優先、2h Backgroundを別runで実装。既存Batch/Colabを保持 | 研究者指示。統合試験2 X・1 USD、本準備20 USD、固定コード dc1ee2cdc97aa312654ead404b2fb60509b43370。実API未実施。 |
+
+## 2026-12-10 後任MASTER
+- M012: 研究者の引き継ぎ指示によりMASTERは共通基盤・契約・レビューに専念。01/02のNotebookと phase1_concepts.py / phase1_probe_texts.py の工程専用ロジックは各担当へ引き継ぐ。実際の委任は研究者経由。既存成果物・旧runを保持。有料実行なし。独立無料試験は省略、既存CI維持。
