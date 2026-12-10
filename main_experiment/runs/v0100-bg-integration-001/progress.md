@@ -2,7 +2,7 @@
 
 **本実験・準備：v0100-bg-integration-001**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-10T08:52:52.475453+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-integration-001/manifest.json)
+最終保存：2026-12-10T09:35:27.570822+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-integration-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -98,10 +98,10 @@
 | Cue充足ペア | — |
 | 人手監査済み | — |
 | GitHub API残り枠（保存前の記録） | 500 / 500 |
-| API使用トークン | 12667 |
-| API費用 USD | 0.00339577 |
+| API使用トークン | 18377 |
+| API費用 USD | 0.00466935 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 210150 |
+| 保存容量（bytes） | 236722 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -114,17 +114,17 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 |---|---:|---:|---:|---:|
 | standard | 0 | 0 | 0.000000 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
-| background | 3,706 | 8,961 | 0.003396 | 0.003920 |
+| background | 6,295 | 12,082 | 0.004669 | 0.000000 |
 
-**Batch / Background：実行・送信確認中 1 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 5**
+**Batch / Background：実行・送信確認中 0 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 6**
 
 
 run予算：1.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
+| 01&#95;concept&#95;candidates / bg-6c033b969c438c75ace5e4c1188535af | background | collected | 1 | 1 / 0 / 0 | resp&#95;0c7926f20b4bf9fd006b1a67662fcc87d08c9969baca864fb5 |
 | 01&#95;concept&#95;candidates / bg-9ef29406ee2124e5037d9e3a70f49105 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0383130bdc733d64006b1a67049bbc87d0af3f724bb314bb27 |
-| 01&#95;concept&#95;candidates / bg-6c033b969c438c75ace5e4c1188535af | background | queued | 1 | 0 / 0 / 0 | resp&#95;0c7926f20b4bf9fd006b1a67662fcc87d08c9969baca864fb5 |
 | 01&#95;concept&#95;candidates / bg-f9b3a6ded3c8984a9d5b88d8093b4add | background | collected | 1 | 1 / 0 / 0 | resp&#95;0de03362af2f1c51006b1a65a59a5887d0b30f6faea68bd638 |
 | 01&#95;concept&#95;candidates / bg-85eed540ac142a26b50654e4f8325560 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0dcb6ca705e960cd006b1a65a8480087d090bf9ce705260380 |
 | 01&#95;concept&#95;candidates / bg-2a2a00ff2a7b70f1ce1dba5b1025417e | background | collected | 1 | 1 / 0 / 0 | resp&#95;0ca2f7ea0ffdd3da006b1a644ccda887d0951f3e2fddfc536f |
