@@ -187,8 +187,8 @@ def validate_bundle(bundle,rows=None):
 
 def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
     if mode not in ("explore","confirm"): raise ValueError("mode")
-    if not inputs: raise ValueError("no complete input pair")
     if mode=="confirm" and frozen is None: raise RuntimeError("05 freeze required")
+    if not inputs: raise ValueError("no complete input pair")
     total=len(inputs)*24; done=0; new=0; passed=0; begin=time.monotonic(); last_save=None
     def show(status,**extra):
         elapsed=time.monotonic()-begin
