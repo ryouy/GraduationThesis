@@ -86,7 +86,9 @@ def evaluate(a,rows,p,split,emit=lambda n:None):
     if split=="confirm":
         mu=float(s.mean()); sigma=float(s.std(ddof=0))
         result.update(mu=mu if np.isfinite(mu) else None,sigma=sigma if np.isfinite(sigma) else None,
-                      standardization_valid=bool(np.isfinite(mu) and np.isfinite(sigma) and sigma>0))
+                      standardization_valid=bool(np.isfinite(mu) and np.isfinite(sigma) and sigma>0),
+                      sigma_warning="very small positive sigma" if 0<sigma<1e-8 else None,
+                      missing_reason=None if np.isfinite(mu) and np.isfinite(sigma) and sigma>0 else "nonfinite or zero sigma")
     return result,dict(ids=np.array([r["id"] for r in rows]),labels=y,scores=s)
 
 def read(cp,key,name="data.json"):
@@ -122,9 +124,38 @@ def load_inputs(storage,gpu_run,gpu_ref,mode,p03):
         labels(rows,split)
         out.setdefault(pid,{})[split]=(rows,p03.read_features(gpu,key,rows),sha256(json_bytes(rec["artifacts"])))
     required={"train","explore"} if mode=="explore" else {"confirm"}
-    if not out or set(out)!={pid for pid,_,_ in groups} or any(set(v)!=required for v in out.values()):
-        raise RuntimeError("03 incomplete snapshot; wait for required features")
+    out={pid:v for pid,v in out.items() if set(v)==required}
+    if not out: raise RuntimeError("03: no complete pair in snapshot")
     return out,source
+
+def load_frozen(storage,source,inputs):
+    """Resolve only immutable references from 05's frozen source manifest."""
+    prior=snapshot(storage,source["source_run"],source["source_commit"])
+    freeze=json.loads(read(prior,"phase2-confirmation-freeze"))
+    entries=freeze.get("pairs")
+    if freeze.get("protocol")!="0.100" or freeze.get("complete") is not True or not entries or freeze.get("pairs_sha256")!=sha256(json_bytes(entries)):
+        raise ValueError("05 freeze missing or invalid")
+    if len({e["pair_id"] for e in entries})!=len(entries): raise ValueError("duplicate frozen pair")
+    out={}
+    for e in entries:
+        pid=e["pair_id"]
+        if pid not in inputs: continue
+        key=e["probe_chunk"]
+        rec=prior.manifest["chunks"][key]
+        if e["probe_chunk_sha256"]!=sha256(json_bytes(rec["artifacts"])):
+            raise ValueError("05 frozen probe reference mismatch")
+        # The 05 source manifest may reference a copied aggregate with explicit external immutable origin.
+        data=json.loads(read(prior,key))
+        if "probe_run" in data and "probe_commit" in data:
+            origin=snapshot(storage,data["probe_run"],data["probe_commit"])
+            key=data.get("probe_key","probe-explore-"+pid)
+            if data.get("probe_artifacts_sha256")!=sha256(json_bytes(origin.manifest["chunks"][key]["artifacts"])):
+                raise ValueError("external frozen probe mismatch")
+            out[pid]=(origin,key)
+        else:
+            out[pid]=(prior,key)
+    if set(out)!=set(inputs): raise ValueError("confirmation pair outside freeze")
+    return out
 
 def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
     if mode not in ("explore","confirm"): raise ValueError("mode")
@@ -150,7 +181,7 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
                 if old["probe_pass"] is not True or old["pair_id"]!=pid: raise ValueError("unpassed frozen probe")
                 train_hash=sha256(json_bytes(prior.manifest["chunks"][aggregate_key]["artifacts"]))
                 if set(old["train_ids"]+old["eval_ids"])&{r["id"] for r in rows}: raise ValueError("confirm ID leakage")
-            metrics=[]; layer_keys=[]
+            metrics=[]; layer_keys=[]; pending=[]; arrays=[]
             for layer in LAYERS:
                 key=f"probe-{mode}-{safe_id(pid)}-L{layer:02d}"
                 identity=dict(pair_id=pid,layer=layer,mode=mode,feature_sha256=feature_hash,train_sha256=train_hash)
@@ -174,11 +205,19 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
                     data=dict(identity=identity,metrics=stats,npz_sha256=sha256(raw))
                     show("saving / syncing",pair=pid,layer=layer,stage=mode,auc=stats["auc"])
                     # Small layer checkpoint in Git; pair-level model bundle in Release.
-                    cp.save(key,STEP,{"data.json":json_bytes(data),"probe.npz":raw},units=1)
-                    if read(cp,key,"probe.npz")!=raw or json.loads(read(cp,key))!=data: raise ValueError("save verification")
-                    done+=1;new+=1
-                    show("saved / synced",pair=pid,layer=layer,stage=mode,auc=stats["auc"])
-                metrics.append(dict(layer=layer,**data["metrics"]));layer_keys.append(key)
+                    pending.append(dict(chunk_id=key,step_id=STEP,artifacts={"data.json":json_bytes(data),"probe.npz":raw},units=1))
+                    show("computed / unsaved",pair=pid,layer=layer,stage=mode,auc=stats["auc"])
+                metrics.append(dict(layer=layer,**data["metrics"]));layer_keys.append(key);arrays.append(unpack(raw))
+            if pending:
+                show("saving / syncing pair",pair=pid,stage=mode)
+                if hasattr(cp,"save_batch"):
+                    cp.save_batch(pending)
+                else:
+                    for c in pending: cp.save(c["chunk_id"],c["step_id"],c["artifacts"],units=c["units"])
+                for c in pending:
+                    if hasattr(cp,"verify"): cp.verify(c["chunk_id"])
+                done+=len(pending);new+=len(pending)
+                show("saved / synced",pair=pid,stage=mode)
             last=metrics[-1]
             result=dict(pair_id=pid,mode=mode,layers=metrics,layer_keys=layer_keys,L24_auc=last["auc"],L24_p_uncorrected=last["p_uncorrected"],formal_adopted=False)
             if mode=="explore":
@@ -188,7 +227,6 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
             if key not in cp.manifest["chunks"]:
                 import csv
                 buf=io.StringIO(); w=csv.DictWriter(buf,fieldnames=list(metrics[0]));w.writeheader();w.writerows(metrics)
-                arrays=[unpack(read(cp,k,"probe.npz")) for k in layer_keys]
                 bundle=pack(**{k:np.stack([v[k] for v in arrays]) for k in ("mean","scale","variance","coef","intercept","classes","n_iter","scores")},layers=np.array(list(LAYERS)),eval_ids=arrays[0]["ids"])
                 cp.save(key,STEP,{"data.json":json_bytes(result),"layer_metrics.csv":buf.getvalue().encode()},
                         releases={"probe.npz":(cp.manifest["run_id"]+"-probe-models",bundle)},units=1)
