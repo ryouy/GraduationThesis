@@ -51,10 +51,43 @@ class Test04(unittest.TestCase):
         with patch.object(p,"fit_layer",side_effect=AssertionError("refit")):
             result=p.run(confirm,{"pair":{"confirm":fixture("confirm")}},"confirm",frozen={"pair":(cp,"probe-explore-pair")})
         self.assertEqual(len(result[0]["layers"]),24)
-        d=p.unpack(p.read(confirm,"probe-confirm-pair-L01","probe.npz"))
-        self.assertAlmostEqual(result[0]["layers"][0]["sigma"],d["scores"].std(ddof=0))
+        d=p.unpack(p.read(confirm,"probe-confirm-pair","probe.npz"))
+        self.assertAlmostEqual(result[0]["layers"][0]["sigma"],d["scores"][0].std(ddof=0))
     def test_gate_and_leakage(self):
         with self.assertRaises(RuntimeError): p.run(CP(),{},"confirm")
         t=fixture("train");e=fixture("explore");e[0][0]["id"]=t[0][0]["id"]
         with self.assertRaises(ValueError): p.run(CP(),{"pair":{"train":t,"explore":e}},"explore")
+    def test_frozen_reference(self):
+        cp=CP(); data={"pair_id":"pair","probe_pass":True}
+        cp.save("probe-explore-pair",p.STEP,{"data.json":p.json_bytes(data)})
+        e={"pair_id":"pair","probe_chunk":"probe-explore-pair","probe_chunk_sha256":p.sha256(p.json_bytes(cp.manifest["chunks"]["probe-explore-pair"]["artifacts"]))}
+        cp.save("phase2-confirmation-freeze","05",{"data.json":p.json_bytes(dict(protocol="0.100",complete=True,pairs=[e],pairs_sha256=p.sha256(p.json_bytes([e]))))})
+        with patch.object(p,"snapshot",return_value=cp):
+            self.assertEqual(p.load_frozen(cp.storage,{"source_run":"v0100-test","source_commit":"a"*40},{"pair":{}}),{"pair":(cp,"probe-explore-pair")})
+            with self.assertRaises(ValueError):
+                p.load_frozen(cp.storage,{"source_run":"v0100-test","source_commit":"a"*40},{"other":{}})
+    def test_ready_pair_selection_and_03_npz(self):
+        # Exercise actual 03 encoding/decoding when the pinned dependency is available.
+        try:
+            from main_experiment import phase03_v0100 as p03
+        except ImportError:
+            self.skipTest("03 dependency supplied by notebook before DRY_RUN")
+        cp=CP(); source=dict(source_run="v0100-test",source_commit="a"*40,source_manifest_sha256="digest",code_commit="b"*40)
+        cp.save("probe-hidden-source",p03.STEP,{"data.json":p.json_bytes(source)})
+        groups=[]
+        for pid in ("ready","waiting"):
+            for split in ("train","explore"):
+                rows,a,_=fixture(split)
+                groups.append((pid,split,rows))
+                if pid=="waiting" and split=="explore": continue
+                raw=p03.encode(rows,a)
+                tokens=[dict(input_ids=[1],last_index=0,last_token_id=1,text_sha256=p.sha256(r["text"].encode())) for r in rows]
+                meta=dict(source,pair_id=pid,split=split,shape=list(a.shape),dtype="float32",model_revision=p03.REV,tokenizer_revision=p03.REV,ids=[r["id"] for r in rows],rows_sha256=p.sha256(p.json_bytes(rows)),npz_sha256=p.sha256(raw),tokens=tokens)
+                cp.save(f"probe-hidden-{split}-{pid}-0000",p03.STEP,{"data.json":p.json_bytes(meta)},releases={"hidden.npz":("fixture",raw)},units=len(rows))
+        with patch.object(p,"snapshot",return_value=cp),patch.object(p03,"load_source",return_value=(groups,"digest")):
+            out,_=p.load_inputs(cp.storage,"v0100-gpu","c"*40,"explore",p03)
+        self.assertEqual(set(out),{"ready"})
+        self.assertEqual(out["ready"]["train"][1].shape,(64,24,896))
+        result=p.run(CP(),out,"explore")
+        self.assertEqual(len(result[0]["layers"]),24)
 if __name__=="__main__": unittest.main()
