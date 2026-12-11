@@ -181,6 +181,7 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
                 if old["probe_pass"] is not True or old["pair_id"]!=pid: raise ValueError("unpassed frozen probe")
                 train_hash=sha256(json_bytes(prior.manifest["chunks"][aggregate_key]["artifacts"]))
                 if set(old["train_ids"]+old["eval_ids"])&{r["id"] for r in rows}: raise ValueError("confirm ID leakage")
+                if set(old.get("text_sha256",[]))&{sha256(r["text"].strip().casefold().encode()) for r in rows}: raise ValueError("confirm text leakage")
             metrics=[]; layer_keys=[]; pending=[]; arrays=[]
             for layer in LAYERS:
                 key=f"probe-{mode}-{safe_id(pid)}-L{layer:02d}"
@@ -215,13 +216,15 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
                 else:
                     for c in pending: cp.save(c["chunk_id"],c["step_id"],c["artifacts"],units=c["units"])
                 for c in pending:
-                    if hasattr(cp,"verify"): cp.verify(c["chunk_id"])
+                    record=cp.manifest["chunks"][c["chunk_id"]]
+                    expected=sorted(sha256(v) for v in c["artifacts"].values())
+                    if sorted(a["sha256"] for a in record["artifacts"])!=expected: raise ValueError("committed layer manifest mismatch")
                 done+=len(pending);new+=len(pending)
                 show("saved / synced",pair=pid,stage=mode)
             last=metrics[-1]
-            result=dict(pair_id=pid,mode=mode,layers=metrics,layer_keys=layer_keys,L24_auc=last["auc"],L24_p_uncorrected=last["p_uncorrected"],formal_adopted=False)
+            result=dict(pair_id=pid,mode=mode,layers=metrics,layer_keys=layer_keys,L24_auc=last["auc"],L24_p_uncorrected=last["p_uncorrected"],formal_adopted=False,feature_sha256=feature_hash,train_sha256=train_hash)
             if mode=="explore":
-                result.update(probe_pass=last["threshold_pass"],train_ids=[r["id"] for r in tr],eval_ids=[r["id"] for r in rows])
+                result.update(probe_pass=last["threshold_pass"],train_ids=[r["id"] for r in tr],eval_ids=[r["id"] for r in rows],text_sha256=[sha256(r["text"].strip().casefold().encode()) for r in tr+rows])
             else: result.update(probe_pass=True,eval_ids=[r["id"] for r in rows],frozen_probe_sha256=train_hash)
             key=f"probe-{mode}-{pid}"
             if key not in cp.manifest["chunks"]:
