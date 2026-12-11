@@ -108,7 +108,7 @@ def snapshot(storage,run,ref):
     if manifest.get("run_id")!=run or manifest.get("protocol")!="0.100" or manifest.get("contract_version")!="phase1-v0.1": raise ValueError("manifest mismatch")
     return SimpleNamespace(storage=storage,head=ref,manifest=manifest)
 
-def load_inputs(storage,gpu_run,gpu_ref,mode,p03):
+def load_inputs(storage,gpu_run,gpu_ref,mode,p03,*,report=lambda d:None):
     gpu=snapshot(storage,gpu_run,gpu_ref)
     source=json.loads(read(gpu,"probe-hidden-source"))
     groups,digest=p03.load_source(storage,source["source_run"],source["source_commit"],mode)
@@ -117,7 +117,9 @@ def load_inputs(storage,gpu_run,gpu_ref,mode,p03):
     # Source snapshot is fixed; only complete pairs enter computation.
     available={k for k in gpu.manifest["chunks"]}
     required={"train","explore"} if mode=="explore" else {"confirm"}
-    ready={pid for pid,_,_ in groups if all(f"probe-hidden-{split}-{pid}-0000" in available for split in required)}
+    all_pairs={pid for pid,_,_ in groups}
+    ready={pid for pid in all_pairs if all(f"probe-hidden-{split}-{pid}-0000" in available for split in required)}
+    report(dict(source_pairs=len(all_pairs),ready_pairs=len(ready),waiting_pairs=len(all_pairs-ready)))
     for pid,split,rows in groups:
         if pid not in ready: continue
         key=f"probe-hidden-{split}-{pid}-0000"
@@ -185,7 +187,7 @@ def validate_bundle(bundle,rows=None):
         raise ValueError("pair bundle eval rows")
     return bundle
 
-def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
+def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
     if mode not in ("explore","confirm"): raise ValueError("mode")
     if mode=="confirm" and frozen is None: raise RuntimeError("05 freeze required")
     if not inputs: raise ValueError("no complete input pair")
@@ -248,7 +250,8 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
                         L24_auc=last["auc"],L24_p_uncorrected=last["p_uncorrected"],formal_adopted=False,
                         feature_sha256=feature_hash,train_sha256=train_hash,
                         environment=dict(numpy=np.__version__,sklearn=__import__("sklearn").__version__,scipy=__import__("scipy").__version__,python=__import__("platform").python_version()),
-                        settings=dict(C=.1,solver="liblinear",random_state=42,max_iter=2000,permutations=N))
+                        settings=dict(C=.1,solver="liblinear",random_state=42,max_iter=2000,permutations=N),
+                        input_snapshot=input_snapshot)
             if mode=="explore":
                 result.update(probe_pass=last["threshold_pass"],train_ids=[r["id"] for r in tr],eval_ids=[r["id"] for r in rows],
                               text_sha256=[sha256(r["text"].strip().casefold().encode()) for r in tr+rows])
