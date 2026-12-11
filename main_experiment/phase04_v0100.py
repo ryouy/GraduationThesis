@@ -151,9 +151,12 @@ def load_frozen(storage,source,inputs):
             raise ValueError("05 frozen probe reference mismatch")
         # The 05 source manifest may reference a copied aggregate with explicit external immutable origin.
         data=json.loads(read(prior,key))
-        if "probe_run" in data and "probe_commit" in data:
+        if any(k in data for k in ("probe_run","probe_commit","probe_artifacts_sha256")):
+            if not all(k in data for k in ("probe_run","probe_commit","probe_artifacts_sha256")):
+                raise ValueError("incomplete external freeze reference")
             origin=snapshot(storage,data["probe_run"],data["probe_commit"])
             key=data.get("probe_key","probe-explore-"+pid)
+            if origin.manifest.get("mode")!=prior.manifest.get("mode"): raise ValueError("frozen run mode mismatch")
             if data.get("probe_artifacts_sha256")!=sha256(json_bytes(origin.manifest["chunks"][key]["artifacts"])):
                 raise ValueError("external frozen probe mismatch")
             out[pid]=(origin,key)
@@ -162,8 +165,29 @@ def load_frozen(storage,source,inputs):
     if set(out)!=set(inputs): raise ValueError("confirmation pair outside freeze")
     return out
 
+PARAM_KEYS=("mean","scale","variance","coef","intercept","classes","n_iter")
+
+def validate_bundle(bundle,rows=None):
+    """Check a frozen or restored pair without fitting any parameters."""
+    n=len(bundle["eval_ids"])
+    shapes={"mean":(24,896),"scale":(24,896),"variance":(24,896),"coef":(24,896),
+            "intercept":(24,),"classes":(24,2),"n_iter":(24,),"scores":(24,n),
+            "eval_ids":(n,),"eval_labels":(n,),"layers":(24,)}
+    if any(bundle[k].shape!=shape for k,shape in shapes.items()):
+        raise ValueError("pair bundle shape")
+    if bundle["layers"].tolist()!=list(LAYERS) or not np.all(bundle["classes"]==[0,1]):
+        raise ValueError("pair bundle layer/class order")
+    if any(not np.isfinite(bundle[k]).all() for k in PARAM_KEYS+("scores",)) or np.any(bundle["scale"]<=0) or np.any(bundle["variance"]<0):
+        raise ValueError("pair bundle parameters")
+    if bundle["eval_ids"].dtype.kind!="U" or len(set(bundle["eval_ids"].tolist()))!=n or set(bundle["eval_labels"].tolist())!={0,1}:
+        raise ValueError("pair bundle eval IDs/labels")
+    if rows is not None and (bundle["eval_ids"].tolist()!=[r["id"] for r in rows] or bundle["eval_labels"].tolist()!=[int(r["label"]=="X") for r in rows]):
+        raise ValueError("pair bundle eval rows")
+    return bundle
+
 def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
     if mode not in ("explore","confirm"): raise ValueError("mode")
+    if not inputs: raise ValueError("no complete input pair")
     if mode=="confirm" and frozen is None: raise RuntimeError("05 freeze required")
     total=len(inputs)*24; done=0; new=0; passed=0; begin=time.monotonic(); last_save=None
     def show(status,**extra):
@@ -172,77 +196,81 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
         emit(dict(status=status,saved=done,total=total,passed=passed,elapsed=elapsed,speed=speed,
                   eta=(total-done)/speed if speed and status not in ("error","stopped") else None,
                   last_save=last_save,updated=time.strftime("%H:%M:%S"),**extra))
-    summaries=[]
+    summaries=[]; prepared=[]
     try:
+        show("restoring")
+        # Restore and verify all completed pairs before beginning any new training.
         for pid,blocks in sorted(inputs.items()):
-            split=mode
-            rows,a,feature_hash=blocks[split]; features(a,rows); labels(rows,split)
+            safe_id(pid)
+            rows,a,feature_hash=blocks[mode]; features(a,rows); labels(rows,mode)
+            tr=ta=y=frozen_arrays=None
             if mode=="explore":
                 tr,ta,train_hash=blocks["train"]; features(ta,tr); y,_=labels(tr,"train")
-                if {r["id"] for r in tr}&{r["id"] for r in rows} or {r["text"].strip().casefold() for r in tr}&{r["text"].strip().casefold() for r in rows}: raise ValueError("train/eval leakage")
+                if {r["id"] for r in tr}&{r["id"] for r in rows} or {r["text"].strip().casefold() for r in tr}&{r["text"].strip().casefold() for r in rows}:
+                    raise ValueError("train/eval leakage")
             else:
                 if pid not in frozen: raise ValueError("pair not frozen")
                 prior,aggregate_key=frozen[pid]
                 old=json.loads(read(prior,aggregate_key))
-                if old["probe_pass"] is not True or old["pair_id"]!=pid: raise ValueError("unpassed frozen probe")
+                if old["probe_pass"] is not True or old["pair_id"]!=pid or old["mode"]!="explore":
+                    raise ValueError("unpassed frozen probe")
                 train_hash=sha256(json_bytes(prior.manifest["chunks"][aggregate_key]["artifacts"]))
-                frozen_arrays=unpack(read(prior,aggregate_key,"probe.npz"))
-                if frozen_arrays["layers"].tolist()!=list(LAYERS) or not np.all(frozen_arrays["classes"]==[0,1]): raise ValueError("frozen model layout")
-                if set(old["train_ids"]+old["eval_ids"])&{r["id"] for r in rows}: raise ValueError("confirm ID leakage")
-                if set(old.get("text_sha256",[]))&{sha256(r["text"].strip().casefold().encode()) for r in rows}: raise ValueError("confirm text leakage")
-            aggregate=f"probe-{mode}-{pid}"
-            if aggregate in cp.manifest["chunks"]:
-                result=json.loads(read(cp,aggregate)); bundle=unpack(read(cp,aggregate,"probe.npz"))
-                if result["pair_id"]!=pid or result["mode"]!=mode or result["feature_sha256"]!=feature_hash or result["train_sha256"]!=train_hash or bundle["layers"].tolist()!=list(LAYERS) or bundle["eval_ids"].tolist()!=[r["id"] for r in rows]: raise ValueError("resume aggregate mismatch")
-                done+=24; passed+=int(result["layers"][-1]["threshold_pass"]); summaries.append(result)
-                show("restored pair",pair=pid,stage=mode,auc=result["L24_auc"])
-                continue
-            if hasattr(cp.storage,"limiter"): cp.storage.limiter.require_capacity(35)
-            metrics=[]; layer_keys=[]; pending=[]; arrays=[]
-            for layer in LAYERS:
-                key=f"probe-{mode}-{safe_id(pid)}-L{layer:02d}"
-                identity=dict(pair_id=pid,layer=layer,mode=mode,feature_sha256=feature_hash,train_sha256=train_hash)
-                if key in cp.manifest["chunks"]:
-                    data=json.loads(read(cp,key)); raw=read(cp,key,"probe.npz")
-                    if data["identity"]!=identity or data["npz_sha256"]!=sha256(raw): raise ValueError("resume identity")
-                    unpack(raw)
-                    done+=1
-                    show("restored",pair=pid,layer=layer,stage=mode,auc=data["metrics"]["auc"])
-                else:
-                    show("training" if mode=="explore" else "frozen probe",pair=pid,layer=layer,stage=mode)
-                    if mode=="explore": p=fit_layer(ta[:,layer-1],y)
-                    else:
-                        p={k:frozen_arrays[k][layer-1] for k in ("mean","scale","variance","coef","intercept","classes","n_iter")}
-                        if any(not np.isfinite(v).all() for v in p.values()) or np.any(p["scale"]<=0): raise ValueError("invalid frozen parameters")
-                    stats,sc=evaluate(a[:,layer-1],rows,p,split,lambda n:show("permutation",pair=pid,layer=layer,stage=mode,permutations=f"{n}/{N}"))
-                    raw=pack(**p,**sc)
-                    data=dict(identity=identity,metrics=stats,npz_sha256=sha256(raw))
-                    # Layer records remain individually addressable inside one atomic pair bundle.
-                    pending.append(dict(chunk_id=key,step_id=STEP,artifacts={"data.json":json_bytes(data)},units=1))
-                    show("computed / unsaved",pair=pid,layer=layer,stage=mode,auc=stats["auc"],unsaved_layers=len(pending))
-                metrics.append(dict(layer=layer,**data["metrics"]));layer_keys.append(key);arrays.append(unpack(raw))
-
-            last=metrics[-1]
-            result=dict(pair_id=pid,mode=mode,layers=metrics,layer_keys=layer_keys,L24_auc=last["auc"],L24_p_uncorrected=last["p_uncorrected"],formal_adopted=False,feature_sha256=feature_hash,train_sha256=train_hash,environment=dict(numpy=np.__version__,sklearn=__import__("sklearn").__version__,scipy=__import__("scipy").__version__,python=__import__("platform").python_version()),settings=dict(C=.1,solver="liblinear",random_state=42,max_iter=2000,permutations=N))
-            if mode=="explore":
-                result.update(probe_pass=last["threshold_pass"],train_ids=[r["id"] for r in tr],eval_ids=[r["id"] for r in rows],text_sha256=[sha256(r["text"].strip().casefold().encode()) for r in tr+rows])
-            else: result.update(probe_pass=True,eval_ids=[r["id"] for r in rows],frozen_probe_sha256=train_hash)
+                frozen_arrays=validate_bundle(unpack(read(prior,aggregate_key,"probe.npz")))
+                if old["eval_ids"]!=frozen_arrays["eval_ids"].tolist() or len(old["train_ids"])!=64 or len(old["eval_ids"])!=32 or len(old["text_sha256"])!=96:
+                    raise ValueError("frozen training/evaluation provenance")
+                if set(old["train_ids"]+old["eval_ids"])&{r["id"] for r in rows}:
+                    raise ValueError("confirm ID leakage")
+                if set(old["text_sha256"])&{sha256(r["text"].strip().casefold().encode()) for r in rows}:
+                    raise ValueError("confirm text leakage")
             key=f"probe-{mode}-{pid}"
-            if key not in cp.manifest["chunks"]:
-                import csv
-                buf=io.StringIO(); w=csv.DictWriter(buf,fieldnames=list(metrics[0]));w.writeheader();w.writerows(metrics)
-                bundle=pack(**{k:np.stack([v[k] for v in arrays]) for k in ("mean","scale","variance","coef","intercept","classes","n_iter","scores")},layers=np.array(list(LAYERS)),eval_ids=arrays[0]["ids"],eval_labels=arrays[0]["labels"])
-                # One pair-level commit avoids per-layer API traffic. Layer diagnostics are in CSV/JSON and parameters in NPZ.
-                show("saving / syncing pair",pair=pid,stage=mode,unsaved_layers=len(pending))
-                cp.save(key,STEP,{"data.json":json_bytes(result),"layer_metrics.csv":buf.getvalue().encode()},
-                        releases={"probe.npz":(cp.manifest["run_id"]+"-probe-models",bundle)},units=1)
-            if json.loads(read(cp,key))!=result: raise ValueError("pair checkpoint mismatch")
-            read(cp,key,"probe.npz")
-            done+=len(pending);new+=len(pending);last_save=time.strftime("%H:%M:%S")
-            passed+=int(last["threshold_pass"]);summaries.append(result)
+            if key in cp.manifest["chunks"]:
+                result=json.loads(read(cp,key))
+                validate_bundle(unpack(read(cp,key,"probe.npz")),rows)
+                if result["pair_id"]!=pid or result["mode"]!=mode or result["feature_sha256"]!=feature_hash or result["train_sha256"]!=train_hash or [v["layer"] for v in result["layers"]]!=list(LAYERS):
+                    raise ValueError("resume aggregate mismatch")
+                done+=24; passed+=int(result["layers"][-1]["threshold_pass"]); summaries.append(result)
+                last_save=cp.manifest["chunks"][key].get("saved_at",last_save)
+                show("restored pair",pair=pid,stage=mode,auc=result["L24_auc"])
+            else:
+                prepared.append((pid,key,rows,a,feature_hash,tr,ta,y,train_hash,frozen_arrays))
+        for pid,key,rows,a,feature_hash,tr,ta,y,train_hash,frozen_arrays in prepared:
+            if hasattr(cp.storage,"limiter"): cp.storage.limiter.require_capacity(35)
+            metrics=[]; arrays=[]
+            for layer in LAYERS:
+                show("training" if mode=="explore" else "frozen probe",pair=pid,layer=layer,stage=mode,unsaved_layers=len(metrics))
+                p=fit_layer(ta[:,layer-1],y) if mode=="explore" else {k:frozen_arrays[k][layer-1] for k in PARAM_KEYS}
+                stats,sc=evaluate(a[:,layer-1],rows,p,mode,
+                                  lambda n:show("permutation",pair=pid,layer=layer,stage=mode,permutations=f"{n}/{N}",unsaved_layers=len(metrics)))
+                metrics.append(dict(layer=layer,**stats)); arrays.append(dict(**p,**sc))
+                show("computed / unsaved",pair=pid,layer=layer,stage=mode,auc=stats["auc"],unsaved_layers=len(metrics))
+            last=metrics[-1]
+            result=dict(pair_id=pid,mode=mode,layers=metrics,layer_keys=[f"{key}-L{l:02d}" for l in LAYERS],
+                        L24_auc=last["auc"],L24_p_uncorrected=last["p_uncorrected"],formal_adopted=False,
+                        feature_sha256=feature_hash,train_sha256=train_hash,
+                        environment=dict(numpy=np.__version__,sklearn=__import__("sklearn").__version__,scipy=__import__("scipy").__version__,python=__import__("platform").python_version()),
+                        settings=dict(C=.1,solver="liblinear",random_state=42,max_iter=2000,permutations=N))
+            if mode=="explore":
+                result.update(probe_pass=last["threshold_pass"],train_ids=[r["id"] for r in tr],eval_ids=[r["id"] for r in rows],
+                              text_sha256=[sha256(r["text"].strip().casefold().encode()) for r in tr+rows])
+            else:
+                result.update(probe_pass=True,eval_ids=[r["id"] for r in rows],frozen_probe_sha256=train_hash)
+            import csv
+            buf=io.StringIO(); w=csv.DictWriter(buf,fieldnames=list(metrics[0])); w.writeheader(); w.writerows(metrics)
+            values={k:np.stack([v[k] for v in arrays]) for k in PARAM_KEYS+("scores",)}
+            values.update(layers=np.array(list(LAYERS)),eval_ids=arrays[0]["ids"],eval_labels=arrays[0]["labels"])
+            validate_bundle(values,rows)
+            bundle=pack(**values)
+            # Atomic per-pair save, with every layer independently indexed in the pair bundle.
+            show("saving / syncing pair",pair=pid,stage=mode,unsaved_layers=24)
+            cp.save(key,STEP,{"data.json":json_bytes(result),"layer_metrics.csv":buf.getvalue().encode()},
+                    releases={"probe.npz":(cp.manifest["run_id"]+"-probe-models",bundle)},units=1)
+            if json.loads(read(cp,key))!=result or read(cp,key,"probe.npz")!=bundle:
+                raise ValueError("pair checkpoint mismatch")
+            done+=24; new+=24; last_save=time.strftime("%H:%M:%S")
+            passed+=int(last["threshold_pass"]); summaries.append(result)
             show("pair saved",pair=pid,stage=mode,auc=last["auc"])
         show("completed")
     except BaseException as exc:
         show("stopped" if isinstance(exc,KeyboardInterrupt) else "error",error=type(exc).__name__)
         raise
-    return summaries
+    return sorted(summaries,key=lambda v:v["pair_id"])
