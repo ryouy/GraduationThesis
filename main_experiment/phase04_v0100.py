@@ -165,12 +165,13 @@ def load_frozen(storage,source,inputs):
 def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
     if mode not in ("explore","confirm"): raise ValueError("mode")
     if mode=="confirm" and frozen is None: raise RuntimeError("05 freeze required")
-    total=len(inputs)*24; done=0; new=0; passed=0; begin=time.monotonic()
+    total=len(inputs)*24; done=0; new=0; passed=0; begin=time.monotonic(); last_save=None
     def show(status,**extra):
         elapsed=time.monotonic()-begin
         speed=new/elapsed if new and elapsed else None
         emit(dict(status=status,saved=done,total=total,passed=passed,elapsed=elapsed,speed=speed,
-                  eta=(total-done)/speed if speed and status not in ("error","stopped") else None,**extra))
+                  eta=(total-done)/speed if speed and status not in ("error","stopped") else None,
+                  last_save=last_save,updated=time.strftime("%H:%M:%S"),**extra))
     summaries=[]
     try:
         for pid,blocks in sorted(inputs.items()):
@@ -196,6 +197,7 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
                 done+=24; passed+=int(result["layers"][-1]["threshold_pass"]); summaries.append(result)
                 show("restored pair",pair=pid,stage=mode,auc=result["L24_auc"])
                 continue
+            if hasattr(cp.storage,"limiter"): cp.storage.limiter.require_capacity(35)
             metrics=[]; layer_keys=[]; pending=[]; arrays=[]
             for layer in LAYERS:
                 key=f"probe-{mode}-{safe_id(pid)}-L{layer:02d}"
@@ -215,14 +217,13 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
                     stats,sc=evaluate(a[:,layer-1],rows,p,split,lambda n:show("permutation",pair=pid,layer=layer,stage=mode,permutations=f"{n}/{N}"))
                     raw=pack(**p,**sc)
                     data=dict(identity=identity,metrics=stats,npz_sha256=sha256(raw))
-                    show("saving / syncing",pair=pid,layer=layer,stage=mode,auc=stats["auc"])
                     # Layer records remain individually addressable inside one atomic pair bundle.
                     pending.append(dict(chunk_id=key,step_id=STEP,artifacts={"data.json":json_bytes(data)},units=1))
-                    show("computed / unsaved",pair=pid,layer=layer,stage=mode,auc=stats["auc"])
+                    show("computed / unsaved",pair=pid,layer=layer,stage=mode,auc=stats["auc"],unsaved_layers=len(pending))
                 metrics.append(dict(layer=layer,**data["metrics"]));layer_keys.append(key);arrays.append(unpack(raw))
 
             last=metrics[-1]
-            result=dict(pair_id=pid,mode=mode,layers=metrics,layer_keys=layer_keys,L24_auc=last["auc"],L24_p_uncorrected=last["p_uncorrected"],formal_adopted=False,feature_sha256=feature_hash,train_sha256=train_hash)
+            result=dict(pair_id=pid,mode=mode,layers=metrics,layer_keys=layer_keys,L24_auc=last["auc"],L24_p_uncorrected=last["p_uncorrected"],formal_adopted=False,feature_sha256=feature_hash,train_sha256=train_hash,environment=dict(numpy=np.__version__,sklearn=__import__("sklearn").__version__,scipy=__import__("scipy").__version__,python=__import__("platform").python_version()),settings=dict(C=.1,solver="liblinear",random_state=42,max_iter=2000,permutations=N))
             if mode=="explore":
                 result.update(probe_pass=last["threshold_pass"],train_ids=[r["id"] for r in tr],eval_ids=[r["id"] for r in rows],text_sha256=[sha256(r["text"].strip().casefold().encode()) for r in tr+rows])
             else: result.update(probe_pass=True,eval_ids=[r["id"] for r in rows],frozen_probe_sha256=train_hash)
@@ -232,11 +233,12 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None):
                 buf=io.StringIO(); w=csv.DictWriter(buf,fieldnames=list(metrics[0]));w.writeheader();w.writerows(metrics)
                 bundle=pack(**{k:np.stack([v[k] for v in arrays]) for k in ("mean","scale","variance","coef","intercept","classes","n_iter","scores")},layers=np.array(list(LAYERS)),eval_ids=arrays[0]["ids"],eval_labels=arrays[0]["labels"])
                 # One pair-level commit avoids per-layer API traffic. Layer diagnostics are in CSV/JSON and parameters in NPZ.
+                show("saving / syncing pair",pair=pid,stage=mode,unsaved_layers=len(pending))
                 cp.save(key,STEP,{"data.json":json_bytes(result),"layer_metrics.csv":buf.getvalue().encode()},
                         releases={"probe.npz":(cp.manifest["run_id"]+"-probe-models",bundle)},units=1)
-                done+=len(pending);new+=len(pending)
             if json.loads(read(cp,key))!=result: raise ValueError("pair checkpoint mismatch")
             read(cp,key,"probe.npz")
+            done+=len(pending);new+=len(pending);last_save=time.strftime("%H:%M:%S")
             passed+=int(last["threshold_pass"]);summaries.append(result)
             show("pair saved",pair=pid,stage=mode,auc=last["auc"])
         show("completed")
