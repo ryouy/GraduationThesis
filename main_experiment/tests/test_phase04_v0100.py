@@ -71,7 +71,16 @@ class Test04(unittest.TestCase):
         try:
             from main_experiment import phase03_v0100 as p03
         except ImportError:
-            self.skipTest("03 dependency supplied by notebook before DRY_RUN")
+            import subprocess, types
+            ref="679177b5971edc188655eeb940664cbcaa6310f1"
+            try:
+                raw=subprocess.check_output(["git","show",ref+":main_experiment/phase03_v0100.py"])
+            except subprocess.CalledProcessError:
+                subprocess.check_call(["git","fetch","--depth=1","https://github.com/ryouy/GraduationThesis.git",ref])
+                raw=subprocess.check_output(["git","show",ref+":main_experiment/phase03_v0100.py"])
+            p03=types.ModuleType("main_experiment.phase03_v0100")
+            p03.__package__="main_experiment"
+            exec(compile(raw,"pinned_phase03_v0100.py","exec"),p03.__dict__)
         cp=CP(); source=dict(source_run="v0100-test",source_commit="a"*40,source_manifest_sha256="digest",code_commit="b"*40)
         cp.save("probe-hidden-source",p03.STEP,{"data.json":p.json_bytes(source)})
         groups=[]
