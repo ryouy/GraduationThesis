@@ -85,6 +85,21 @@ def save(cp,key,data):
     cp.save(key,STEP,{"data.json":json_bytes(data)})
     if not cp.verify(key): raise RuntimeError("save verification")
 
+def verify_origin(remote,origin,meta,source_run,mode):
+    record=get(origin,"probe-cpu-source")
+    source=record["source"]
+    snap=meta["input_snapshot"]
+    if record["mode"]!=mode or source["source_run"]!=source_run or record["gpu_run"]!=snap["gpu_run"] or any(source[k]!=snap[k] for k in ("source_commit","source_manifest_sha256")):
+        raise ValueError("04 source metadata mismatch")
+    gpu=snapshot(remote,snap["gpu_run"],snap["gpu_commit"])
+    if gpu.manifest["mode"]!=origin.manifest["mode"] or get(gpu,"probe-hidden-source")!=source:
+        raise ValueError("03 source mismatch")
+    cp=snapshot(remote,source_run,source["source_commit"])
+    raw=remote.read_bytes("main_experiment/runs/"+source_run+"/manifest.json",ref=source["source_commit"])
+    if sha256(raw)!=source["source_manifest_sha256"] or cp.manifest["mode"]!=origin.manifest["mode"]:
+        raise ValueError("02 source manifest mismatch")
+    return cp
+
 def external_probe(cp,origin,pid):
     if origin.manifest["mode"]!=cp.manifest["mode"]: raise ValueError("run mode mismatch")
     key="probe-explore-"+pid
@@ -180,11 +195,8 @@ def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_or
                         if not approved or len(approved["rows"])!=96 or not cp.verify("probe-approved-explore-"+pid): raise ValueError("missing approved text")
                         meta=get(hits[0],ref["probe_key"])
                         if set(meta["train_ids"])!={r["id"] for r in approved["rows"] if r["split"]=="train"} or set(meta["eval_ids"])!={r["id"] for r in approved["rows"] if r["split"]=="explore"}: raise ValueError("04 text identity")
-                        source=meta["input_snapshot"]
-                        if source["source_run"]!=cp.manifest["run_id"]: raise ValueError("explore source run")
-                        source_cp=snapshot(remote_storage,source["source_run"],source["source_commit"])
-                        raw=remote_storage.read_bytes("main_experiment/runs/"+source["source_run"]+"/manifest.json",ref=source["source_commit"])
-                        if sha256(raw)!=source["source_manifest_sha256"] or get(source_cp,"probe-approved-explore-"+pid)!=approved: raise ValueError("explore source mismatch")
+                        source_cp=verify_origin(remote_storage,hits[0],meta,cp.manifest["run_id"],"explore")
+                        if get(source_cp,"probe-approved-explore-"+pid)!=approved: raise ValueError("explore source mismatch")
                         save(cp,key,ref);ready.add(pid);changed=True
                     if not cp.verify(key): raise ValueError("probe reference")
                     d.update(probe_chunk=key,probe_pass=ref["probe_pass"])
@@ -246,11 +258,7 @@ def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_or
             if not approved or len(approved["rows"])!=64 or not cp.verify("probe-approved-confirm-"+pid): raise ValueError("confirm texts not approved")
             ids=[v["id"] for v in approved["rows"]]
             if len(set(ids))!=64 or set(r["eval_ids"])!=set(ids): raise ValueError("confirm IDs mismatch")
-            source=r["input_snapshot"]
-            if source["source_run"]!=cp.manifest["run_id"]: raise ValueError("confirmation source run")
-            source_cp=snapshot(remote_storage,source["source_run"],source["source_commit"])
-            raw=remote_storage.read_bytes("main_experiment/runs/"+source["source_run"]+"/manifest.json",ref=source["source_commit"])
-            if sha256(raw)!=source["source_manifest_sha256"]: raise ValueError("confirmation source manifest hash")
+            source_cp=verify_origin(remote_storage,o,r,cp.manifest["run_id"],"confirm")
             if get(source_cp,"phase2-confirmation-freeze")!=frozen or get(source_cp,"probe-approved-confirm-"+pid)!=approved: raise ValueError("confirmation source freeze/text mismatch")
             if pid in results and results[pid]!=r: raise ValueError("conflicting confirmation")
             results[pid]=r
