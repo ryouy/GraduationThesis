@@ -4,7 +4,7 @@ from collections import Counter
 from .common.validation import json_bytes, sha256
 from .phase04_v0100 import read, snapshot
 
-STEP = "05"
+STEP = "05_concept_selection"
 def get(cp,key):
     return __import__("json").loads(read(cp,key)) if key in cp.manifest["chunks"] else None
 
@@ -50,12 +50,12 @@ def plan(xs,ranks,decisions,probe_ready=(),limit=8,strict=False):
         unresolved_initial=False
         pending=0
         for x in initial+reserve:
-            if count>=limit: break
+            if count+pending>=limit: break
             if x in reserve and unresolved_initial: break
             if x["excluded_reasons"]: continue
             xid=x["id"]
             if xid not in ranks:
-                missing.append(xid);complete=False
+                missing.append(xid);complete=False;pending+=1
                 if x in initial: unresolved_initial=True
                 continue
             record=ranks[xid]
@@ -71,9 +71,8 @@ def plan(xs,ranks,decisions,probe_ready=(),limit=8,strict=False):
                 if d is None:
                     complete=False
                     if x in initial: unresolved_initial=True
-                    if count+pending<limit:
-                        active.append(dict(pair,stage="cue" if pid in probe_ready else "probe"))
-                        pending+=1
+                    active.append(dict(pair,stage="cue" if pid in probe_ready else "probe"))
+                    pending+=1
                     break
                 if d["pair_id"]!=pid or d["decision"] not in ("pass","fail"): raise ValueError("decision")
                 if d["decision"]=="pass":
@@ -181,6 +180,11 @@ def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_or
                         if not approved or len(approved["rows"])!=96 or not cp.verify("probe-approved-explore-"+pid): raise ValueError("missing approved text")
                         meta=get(hits[0],ref["probe_key"])
                         if set(meta["train_ids"])!={r["id"] for r in approved["rows"] if r["split"]=="train"} or set(meta["eval_ids"])!={r["id"] for r in approved["rows"] if r["split"]=="explore"}: raise ValueError("04 text identity")
+                        source=meta["input_snapshot"]
+                        if source["source_run"]!=cp.manifest["run_id"]: raise ValueError("explore source run")
+                        source_cp=snapshot(remote_storage,source["source_run"],source["source_commit"])
+                        raw=remote_storage.read_bytes("main_experiment/runs/"+source["source_run"]+"/manifest.json",ref=source["source_commit"])
+                        if sha256(raw)!=source["source_manifest_sha256"] or get(source_cp,"probe-approved-explore-"+pid)!=approved: raise ValueError("explore source mismatch")
                         save(cp,key,ref);ready.add(pid);changed=True
                     if not cp.verify(key): raise ValueError("probe reference")
                     d.update(probe_chunk=key,probe_pass=ref["probe_pass"])
@@ -211,6 +215,7 @@ def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_or
         payload=dict(protocol="0.100",source_run=cp.manifest["run_id"],provisional=provisional,targets=handoff)
         save(cp,"05-cue-targets-"+sha256(json_bytes(payload))[:24],payload)
         state["cue_targets"]=handoff
+        state["cue_targets_chunk"]="05-cue-targets-"+sha256(json_bytes(payload))[:24]
         emit(dict(status="waiting" if not state["complete"] else "ready",**state))
         if not freeze: return state
         if not state["complete"] or not state["passed"]: raise ValueError("exploration incomplete")
@@ -254,6 +259,6 @@ def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_or
         return frozen
     rows=finalize(frozen["pairs"],results)
     out=dict(provisional=provisional,formal_adopted=not provisional,rows=rows,
-             selected=[r["pair_id"] for r in rows if r["selected"]],target=25,freeze_sha256=frozen["pairs_sha256"])
+             selected=[r["pair_id"] for r in rows if r["selected"]],target=25,shortfall=25-sum(r["selected"] for r in rows),freeze_sha256=frozen["pairs_sha256"])
     save(cp,"05-provisional-selection" if provisional else "05-formal-selection",out)
     return out
