@@ -1,5 +1,5 @@
 import unittest
-from main_experiment.phase05_v0100 import bh, plan, finalize
+from main_experiment.phase05_v0100 import bh, plan, finalize, validate_cue_slots
 
 def x(n):
     return dict(id=f"c01-{n:02}",category="cat",generation_rank=n,excluded_reasons=[])
@@ -36,3 +36,25 @@ class Phase05Tests(unittest.TestCase):
         e=[dict(pair_id=str(i),category="cat") for i in range(8)]
         r=finalize(e,{str(i):result(str(i),.001,.81+i*.01) for i in range(8)})
         self.assertEqual([v["pair_id"] for v in r if v["selected"]],list("01234"))
+
+    def test_unresolved_prior_rank_blocks_freeze(self):
+        xs=[x(i) for i in range(1,11)]
+        ranks={a["id"]:rank(a) for a in xs}
+        decisions={a["id"]+"-01":dict(pair_id=a["id"]+"-01",decision="pass",probe_pass=True,cue_pass=True) for a in xs[1:]}
+        state=plan(xs,ranks,decisions)
+        self.assertFalse(state["complete"])
+        self.assertEqual(len(state["passed"]),7)
+        self.assertEqual(state["active"][0]["x"],xs[0])
+    def test_reserve_rank_missing(self):
+        xs=[x(1),x(11)]
+        d={xs[0]["id"]+f"-{i:02}":dict(pair_id=xs[0]["id"]+f"-{i:02}",decision="fail") for i in range(1,6)}
+        state=plan(xs,{xs[0]["id"]:rank(xs[0])},d)
+        self.assertFalse(state["complete"])
+        self.assertEqual(state["missing_rank"],[xs[1]["id"]])
+    def test_cue_slots_and_audit(self):
+        rows=[dict(id=f"{b}-{t}",band=b,type=t) for b in (1,2,3,4,5,"unrelated") for t in "abcd"]
+        audits=[dict(id=f"{b}-a",decision="pass",reviewer="R",reason="valid",seed=42,timestamp="2026-12-12") for b in (1,2,3,4,5,"unrelated")]
+        cue=dict(rows=rows,human_audit=audits)
+        validate_cue_slots(cue)
+        with self.assertRaises(ValueError): validate_cue_slots(dict(cue,human_audit=audits[:-1]))
+        with self.assertRaises(ValueError): validate_cue_slots(dict(cue,rows=rows[:-1]+[rows[0]]))
