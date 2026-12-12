@@ -35,7 +35,7 @@ def metrics(data,pid,mode):
         raise ValueError("L24 mismatch")
     return layers
 
-def plan(xs,ranks,decisions,probe_ready=(),limit=8):
+def plan(xs,ranks,decisions,probe_ready=(),limit=8,strict=False):
     """Return first unresolved Y per X; reserve X only after initial exhaustion."""
     if len({x["id"] for x in xs})!=len(xs): raise ValueError("duplicate X")
     active=[]; passed=[]; missing=[]; exhausted=[]; complete=True
@@ -45,6 +45,7 @@ def plan(xs,ranks,decisions,probe_ready=(),limit=8):
         group=sorted((x for x in xs if x["category"]==cat),key=lambda x:(x["generation_rank"],x["id"]))
         initial=[x for x in group if x["generation_rank"]<=10]
         reserve=[x for x in group if 10<x["generation_rank"]<=20]
+        if strict and [x["generation_rank"] for x in group]!=list(range(1,21)): raise ValueError("incomplete X ranks")
         if len(group)>20 or any(not 1<=x["generation_rank"]<=20 for x in group): raise ValueError("X limit")
         unresolved_initial=False
         pending=0
@@ -60,6 +61,7 @@ def plan(xs,ranks,decisions,probe_ready=(),limit=8):
             record=ranks[xid]
             if record["x"]!=x: raise ValueError("fixed X mismatch")
             ys=sorted((y for y in record["y_candidates"] if y["exploration_allowed"] is True),key=lambda y:y["rank"])
+            if strict and (len(record["y_candidates"])!=20 or any(y["exploration_allowed"]!=(y["eligible"] and y["rank"]<=5) for y in record["y_candidates"])): raise ValueError("incomplete Y rank")
             if len(ys)>5 or len({y["pair_id"] for y in ys})!=len(ys) or [y["rank"] for y in ys]!=list(range(1,len(ys)+1)):
                 raise ValueError("Y rank limit")
             for y in ys:
@@ -95,6 +97,22 @@ def external_probe(cp,origin,pid):
              probe_key=key,probe_artifacts_sha256=digest(origin,key),probe_pass=passed)
     return ref
 
+def validate_cue_slots(cue):
+    # 07 must publish explicit actual band/type and human audit records.
+    rows=cue["rows"]
+    types={r["type"] for r in rows}
+    if len(types)!=4: raise ValueError("cue types")
+    expected={(b,t) for b in (1,2,3,4,5,"unrelated") for t in types}
+    if {(r["band"],r["type"]) for r in rows}!=expected: raise ValueError("cue slot coverage")
+    by_id={r["id"]:r for r in rows}
+    audits=cue["human_audit"]
+    covered=set()
+    for a in audits:
+        if a["id"] not in by_id or a["decision"]!="pass" or not a["reviewer"] or not a["reason"] or type(a["seed"])!=int or not a["timestamp"]:
+            raise ValueError("cue audit evidence")
+        covered.add(by_id[a["id"]]["band"])
+    if covered!=set((1,2,3,4,5,"unrelated")): raise ValueError("cue audit coverage")
+
 def finalize(entries,results):
     ids=[e["pair_id"] for e in entries]
     if not ids or len(set(ids))!=len(ids) or set(ids)!=set(results): raise ValueError("incomplete confirmation family")
@@ -114,8 +132,9 @@ def finalize(entries,results):
         out.append(dict(pair_id=ids[i],category=cat,layers=diagnostic,selected=selected))
     return out
 
-def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional=True,emit=print):
+def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_origins=(),provisional=True,emit=print):
     """Only a new test run may use provisional mode. Source writer must be stopped."""
+    remote_storage=remote_storage or cp.storage
     mode=cp.manifest["mode"]
     if mode not in ("main","test") or provisional!=(mode=="test"):
         raise ValueError("provisional/main separation")
@@ -142,7 +161,7 @@ def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional
                     decisions[pid]=d
                 if get(cp,"05-probe-"+pid): ready.add(pid)
         while True:
-            state=plan(xs,ranks,decisions,ready)
+            state=plan(xs,ranks,decisions,ready,strict=not provisional)
             changed=False
             for pair in state["active"]:
                 pid=pair["pair_id"];key="05-probe-"+pid
@@ -179,6 +198,7 @@ def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional
                             rows=cue["rows"]
                             if len(rows)!=24 or len({r["id"] for r in rows})!=24 or not all(r["quality_status"]=="pass" for r in rows) or not (abs(cue["spearman"])<=.30 and cue["spread"]<=.05) or cue["human_audit_pass"] is not True:
                                 raise ValueError("cue quality")
+                            validate_cue_slots(cue)
                         elif cue.get("generation_exhausted") is not True: raise ValueError("cue not terminal")
                         local="05-cue-"+pid
                         save(cp,local,dict(cue,source_run=cue_origin.manifest["run_id"],source_commit=cue_origin.head,source_artifacts_sha256=digest(cue_origin,ck)))
@@ -186,7 +206,11 @@ def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional
                 save(cp,"explore-decision-"+pid,d);decisions[pid]=d;changed=True
                 emit(dict(status="saved",pair_id=pid,decision=d["decision"],head=cp.head))
             if not changed: break
-        state=plan(xs,ranks,decisions,ready)
+        state=plan(xs,ranks,decisions,ready,strict=not provisional)
+        handoff=[dict(pair_id=p["pair_id"],x=p["x"],y=p["y"],stage="cue",probe_chunk="05-probe-"+p["pair_id"],probe_chunk_sha256=digest(cp,"05-probe-"+p["pair_id"])) for p in state["active"] if p["stage"]=="cue"]
+        payload=dict(protocol="0.100",source_run=cp.manifest["run_id"],provisional=provisional,targets=handoff)
+        save(cp,"05-cue-targets-"+sha256(json_bytes(payload))[:24],payload)
+        state["cue_targets"]=handoff
         emit(dict(status="waiting" if not state["complete"] else "ready",**state))
         if not freeze: return state
         if not state["complete"] or not state["passed"]: raise ValueError("exploration incomplete")
@@ -205,7 +229,7 @@ def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional
     for e in frozen["pairs"]:
         pid=e["pair_id"]
         ref=get(cp,e["probe_chunk"])
-        origin=snapshot(cp.storage,ref["probe_run"],ref["probe_commit"])
+        origin=snapshot(remote_storage,ref["probe_run"],ref["probe_commit"])
         if digest(origin,ref["probe_key"])!=ref["probe_artifacts_sha256"]: raise ValueError("frozen origin mismatch")
         read(origin,ref["probe_key"],"probe.npz")
         for o in confirm_origins:
@@ -213,6 +237,16 @@ def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional
             r=get(o,"probe-confirm-"+pid)
             if r is None: continue
             if r["frozen_probe_sha256"]!=ref["probe_artifacts_sha256"]: raise ValueError("frozen probe mismatch")
+            approved=get(cp,"probe-approved-confirm-"+pid)
+            if not approved or len(approved["rows"])!=64 or not cp.verify("probe-approved-confirm-"+pid): raise ValueError("confirm texts not approved")
+            ids=[v["id"] for v in approved["rows"]]
+            if len(set(ids))!=64 or set(r["eval_ids"])!=set(ids): raise ValueError("confirm IDs mismatch")
+            source=r["input_snapshot"]
+            if source["source_run"]!=cp.manifest["run_id"]: raise ValueError("confirmation source run")
+            source_cp=snapshot(remote_storage,source["source_run"],source["source_commit"])
+            raw=remote_storage.read_bytes("main_experiment/runs/"+source["source_run"]+"/manifest.json",ref=source["source_commit"])
+            if sha256(raw)!=source["source_manifest_sha256"]: raise ValueError("confirmation source manifest hash")
+            if get(source_cp,"phase2-confirmation-freeze")!=frozen or get(source_cp,"probe-approved-confirm-"+pid)!=approved: raise ValueError("confirmation source freeze/text mismatch")
             if pid in results and results[pid]!=r: raise ValueError("conflicting confirmation")
             results[pid]=r
     if len(results)!=len(frozen["pairs"]):
