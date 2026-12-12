@@ -124,7 +124,10 @@ def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional
     if not xs: raise ValueError("missing x-fixed")
     if not provisional and (len(xs)!=100 or len({x["category"] for x in xs})!=5):
         raise ValueError("incomplete fixed X scope")
-    ranks={x["id"]:get(cp,"rank-"+x["id"]) for x in xs if get(cp,"rank-"+x["id"]) is not None}
+    ranks={}
+    for x in xs:
+        rank=get(cp,"rank-"+x["id"])
+        if rank is not None: ranks[x["id"]]=rank
     decisions={}
     ready=set()
     frozen=get(cp,"phase2-confirmation-freeze")
@@ -155,7 +158,10 @@ def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional
                         ref=external_probe(cp,hits[0],pid)
                         if any(external_probe(cp,o,pid)["probe_artifacts_sha256"]!=ref["probe_artifacts_sha256"] for o in hits[1:]):
                             raise ValueError("conflicting probe results")
-                        if not get(cp,"probe-approved-explore-"+pid): raise ValueError("missing approved text")
+                        approved=get(cp,"probe-approved-explore-"+pid)
+                        if not approved or len(approved["rows"])!=96 or not cp.verify("probe-approved-explore-"+pid): raise ValueError("missing approved text")
+                        meta=get(hits[0],ref["probe_key"])
+                        if set(meta["train_ids"])!={r["id"] for r in approved["rows"] if r["split"]=="train"} or set(meta["eval_ids"])!={r["id"] for r in approved["rows"] if r["split"]=="explore"}: raise ValueError("04 text identity")
                         save(cp,key,ref);ready.add(pid);changed=True
                     if not cp.verify(key): raise ValueError("probe reference")
                     d.update(probe_chunk=key,probe_pass=ref["probe_pass"])
@@ -200,12 +206,13 @@ def run(cp,origins,*,cue_origin=None,freeze=False,confirm_origins=(),provisional
         pid=e["pair_id"]
         ref=get(cp,e["probe_chunk"])
         origin=snapshot(cp.storage,ref["probe_run"],ref["probe_commit"])
-        bundle=read(origin,ref["probe_key"],"probe.npz")
+        if digest(origin,ref["probe_key"])!=ref["probe_artifacts_sha256"]: raise ValueError("frozen origin mismatch")
+        read(origin,ref["probe_key"],"probe.npz")
         for o in confirm_origins:
             if o.manifest["mode"]!=mode: raise ValueError("confirm mode")
             r=get(o,"probe-confirm-"+pid)
             if r is None: continue
-            if r["frozen_probe_sha256"]!=sha256(bundle): raise ValueError("frozen probe mismatch")
+            if r["frozen_probe_sha256"]!=ref["probe_artifacts_sha256"]: raise ValueError("frozen probe mismatch")
             if pid in results and results[pid]!=r: raise ValueError("conflicting confirmation")
             results[pid]=r
     if len(results)!=len(frozen["pairs"]):
