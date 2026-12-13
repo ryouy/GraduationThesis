@@ -173,7 +173,8 @@ def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_or
                     for k in ("probe_chunk","cue_chunk"):
                         if d.get(k) and not cp.verify(d[k]): raise ValueError("decision evidence")
                     decisions[pid]=d
-                if get(cp,"05-probe-"+pid): ready.add(pid)
+                ref=get(cp,"05-probe-"+pid)
+                if ref and ref["probe_pass"] is True: ready.add(pid)
         while True:
             state=plan(xs,ranks,decisions,ready,strict=not provisional)
             changed=False
@@ -197,7 +198,9 @@ def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_or
                         if set(meta["train_ids"])!={r["id"] for r in approved["rows"] if r["split"]=="train"} or set(meta["eval_ids"])!={r["id"] for r in approved["rows"] if r["split"]=="explore"}: raise ValueError("04 text identity")
                         source_cp=verify_origin(remote_storage,hits[0],meta,cp.manifest["run_id"],"explore")
                         if get(source_cp,"probe-approved-explore-"+pid)!=approved: raise ValueError("explore source mismatch")
-                        save(cp,key,ref);ready.add(pid);changed=True
+                        save(cp,key,ref)
+                        if ref["probe_pass"]: ready.add(pid)
+                        changed=True
                     if not cp.verify(key): raise ValueError("probe reference")
                     d.update(probe_chunk=key,probe_pass=ref["probe_pass"])
                     if not ref["probe_pass"]: d["reason"]="probe_threshold"
@@ -223,8 +226,18 @@ def run(cp,origins,*,remote_storage=None,cue_origin=None,freeze=False,confirm_or
                 emit(dict(status="saved",pair_id=pid,decision=d["decision"],head=cp.head))
             if not changed: break
         state=plan(xs,ranks,decisions,ready,strict=not provisional)
-        handoff=[dict(pair_id=p["pair_id"],x=p["x"],y=p["y"],stage="cue",probe_chunk="05-probe-"+p["pair_id"],probe_chunk_sha256=digest(cp,"05-probe-"+p["pair_id"])) for p in state["active"] if p["stage"]=="cue"]
-        payload=dict(protocol="0.100",source_run=cp.manifest["run_id"],provisional=provisional,targets=handoff)
+        handoff=[]
+        for p in state["active"]:
+            if p["stage"]!="cue": continue
+            pid=p["pair_id"];key="05-probe-"+pid
+            ref=get(cp,key)
+            if not cp.verify(key) or ref["probe_pass"] is not True: raise ValueError("handoff probe evidence")
+            handoff.append(dict(pair_id=pid,x=p["x"],y=p["y"],category=p["x"]["category"],stage="cue",
+                probe_pass=True,probe_chunk=key,probe_chunk_sha256=digest(cp,key),
+                explore_chunk="probe-approved-explore-"+pid,
+                explore_chunk_sha256=digest(cp,"probe-approved-explore-"+pid),
+                probe_origin=ref))
+        payload=dict(protocol="0.100",source_run=cp.manifest["run_id"],provisional=provisional,targets=handoff,missing_rank=state["missing_rank"])
         save(cp,"05-cue-targets-"+sha256(json_bytes(payload))[:24],payload)
         state["cue_targets"]=handoff
         state["cue_targets_chunk"]="05-cue-targets-"+sha256(json_bytes(payload))[:24]
