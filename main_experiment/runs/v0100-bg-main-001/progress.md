@@ -2,13 +2,13 @@
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-15T07:01:01.543755+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-15T07:01:22.814505+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
 | フェーズ | 完了工程 | 状態 |
 |---|---:|---|
-| 1. 候補・説明文の準備 | 0 / 2 | 未開始 |
+| 1. 候補・説明文の準備 | 0 / 2 | 実行中 |
 | 2. Probe学習・概念採択・Cue準備 | 0 / 5 | 未開始 |
 | 3. 本実験 | 0 / 3 | 未開始 |
 | 4. 評価・統計・可視化 | 0 / 10 | 未開始 |
@@ -18,9 +18,10 @@
 
 | 工程 | 環境 | 保存済み / 対象数 | 状態 |
 |---|---|---:|---|
-| 01 X/Y候補・距離・順位 | CPU/API | 0 / 50 X候補（計画値） | 未開始 |
+| 01 X/Y候補・距離・順位 | CPU/API | 0 / 50 X候補 | 実行中 |
 | 02 Probe説明文生成・監査 | CPU/API | 0 / 4,000 説明文（計画値） | 未開始 |
 
+- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;ranked": 0}, "家具": {"x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;ranked": 0}, "植物": {"x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;ranked": 0}, "楽器": {"x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;ranked": 0}, "海洋動物": {"x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;ranked": 0}}, "x&#95;generated": 0, "x&#95;ranked": 0, "y&#95;eligible": 0, "y&#95;ranked": 0} ／ 再開位置 candidate generation/audit/ranking ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
 
 [工程予定・Colab](../../../main_experiment/notebooks/phase_01_preparation/README.md)
 
@@ -97,11 +98,37 @@
 | Cue充足ペア | — |
 | 人手監査済み | — |
 | GitHub API残り枠（保存前の記録） | 500 / 500 |
-| API使用トークン | — |
-| API費用 USD | — |
+| API使用トークン | 0 |
+| API費用 USD | 0.0 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 2114 |
+| 保存容量（bytes） | 31456 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
+
+</details>
+
+<details>
+<summary>OpenAI API・Batch処理状況（5ジョブ）</summary>
+
+| API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
+|---|---:|---:|---:|---:|
+| standard | 0 | 0 | 0.000000 | 0.000000 |
+| batch | 0 | 0 | 0.000000 | 0.000000 |
+| background | 0 | 0 | 0.000000 | 0.022875 |
+
+**Batch / Background：実行・送信確認中 5 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 0**
+
+
+run予算：20.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
+
+| 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
+|---|---|---|---:|---|---|
+| 01&#95;concept&#95;candidates / bg-2626535a2943a24c75c7c22ae554113e | background | queued | 1 | 0 / 0 / 0 | resp&#95;0f51cd8326b3f96e006b20e5c11e3c87d09a55e86bbf89d260 |
+| 01&#95;concept&#95;candidates / bg-1395b6ef1caece97ef1a5258e8aec318 | background | queued | 1 | 0 / 0 / 0 | resp&#95;06802cd17c797050006b20e5bf3adc87d0a4737bce7804cbd2 |
+| 01&#95;concept&#95;candidates / bg-e99f8075a40d2713914a5796af3fd08a | background | queued | 1 | 0 / 0 / 0 | resp&#95;0af8d3ab8a51b253006b20e5bd292087d0b277220945910f00 |
+| 01&#95;concept&#95;candidates / bg-241ddad45be96d0d71730602e6de997b | background | queued | 1 | 0 / 0 / 0 | resp&#95;0fe2c981c55ab8ec006b20e5bb4e2087d0bb3bdd68a244df7c |
+| 01&#95;concept&#95;candidates / bg-c480dfb952bc5e41d6c22271bceb3483 | background | queued | 1 | 0 / 0 / 0 | resp&#95;011aef554b99850f006b20e5b6fb0487d08150baad07106b11 |
+
+直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
 </details>
