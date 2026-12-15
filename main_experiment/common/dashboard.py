@@ -237,7 +237,18 @@ def progress_files(storage,head,manifest):
         run=summarize(manifest)
         path="main_experiment/runs/"+run["run_id"]
         detail="# v0.100 Run: "+text(run["run_id"])+"\n\n"+render_run(run,prefix="../../../",test=False,chart_base=".")
-        return {path+"/progress.md":detail.encode("utf-8"),**chart_files(run,path)}
+        result={path+"/progress.md":detail.encode("utf-8"),**chart_files(run,path)}
+        if run["run_id"]=="v0100-bg-main-001" and run["mode"]=="main":
+            raw=storage.read_bytes("README.md",ref=head,reserve=True)
+            if raw is None:
+                raise RuntimeError("READMEが見つからない")
+            readme=raw.decode("utf-8")
+            if readme.count(START)!=1 or readme.count(END)!=1 or readme.index(START)>=readme.index(END):
+                raise RuntimeError("README進捗マーカーが不正")
+            section=START+"\n\n"+render_run(run)+"\n\n"+END
+            result["README.md"]=(readme[:readme.index(START)]+section+readme[readme.index(END)+len(END):]).encode("utf-8")
+            result.update(chart_files(run))
+        return result
     raw=storage.read_bytes("README.md",ref=head,reserve=True)
     if raw is None:
         raise RuntimeError("READMEが見つからない")
