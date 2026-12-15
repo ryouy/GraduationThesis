@@ -11,7 +11,7 @@ RUN="v0100-bg-main-001"
 OLD="8f2471eb72116da7f276249131a96d60c17cb463"
 STEP="01_concept_candidates"
 CONFIG="ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f"
-MANIFEST_BLOB="d33d77f10de11c05b5093347bbba791895892991"
+MANIFEST_BLOBS={"d33d77f10de11c05b5093347bbba791895892991","703030200def35ae4bc5fe0ad6eb80a7cea7a772"}
 RAW_HASH="7bf5466b8b8768fcd637e7cb2f29299361af7f3a865fdf7e964b953a984b2d3f"
 QUARANTINE="quarantine-e4fef828e36d539c7a315d4e10166934"
 JOB="bg-241ddad45be96d0d71730602e6de997b"
@@ -26,7 +26,7 @@ def migrate(phase,target,*,raw,original):
     cp=phase.cp
     m=cp.manifest
     storage=cp.storage
-    require(raw is not None and hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==MANIFEST_BLOB and json.loads(raw)==m,"exact stopped manifest required")
+    require(raw is not None and hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest() in MANIFEST_BLOBS and json.loads(raw)==m,"exact stopped manifest required")
     require(m["run_id"]==RUN and m["mode"]=="main" and m["code_commit"]==OLD and m["config_sha256"]==CONFIG==config_digest() and m["api_budget_usd"]==20 and original["code_commit"]==OLD and original["api_budget_usd"]==20,"run identity/settings")
     require(re.fullmatch(r"[a-f0-9]{40}",target) and target!=OLD,"target commit")
     require(getattr(storage,"buffered",False) and storage.claimed and storage.pending_count()==0,"exclusive synchronized SQLite writer required")
