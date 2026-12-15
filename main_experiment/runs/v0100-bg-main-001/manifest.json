@@ -68848,6 +68848,27 @@
       "step_id": "02_probe_text_generation",
       "units": 0
     },
+    "transport-policy-0005": {
+      "artifacts": [
+        {
+          "bytes": 722,
+          "git_blob_sha": "2ed4d047b1e5c71571129b78abaada8aef378b1d",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-main-001/checkpoints/transport-policy-0005/data.json",
+          "sha256": "e7e27c6ebafce2596f047d115daff166fdbc8228d5e4d0bda501380fa3ad41eb"
+        },
+        {
+          "bytes": 2945860,
+          "git_blob_sha": "4afa0a4398d67fcea1d7093abd49a07bcdc72c80",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-main-001/checkpoints/transport-policy-0005/previous_manifest.json",
+          "sha256": "723fead46f0dcdd6383ad58ae7c29c981936f49bb52ebeb812ec47a779103b64"
+        }
+      ],
+      "saved_at": "2026-12-15T08:48:14.760005+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "x-fixed": {
       "artifacts": [
         {
@@ -71194,7 +71215,7 @@
       "units": 0
     }
   },
-  "code_commit": "70d836e437e78ef9501985fc7355b0bc19cc2727",
+  "code_commit": "086029dc043c1a5ff7b8e3e4b4d86e918899e213",
   "config_sha256": "ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f",
   "contract_version": "phase1-v0.1",
   "created_at": "2026-12-15T07:01:01.418199+00:00",
@@ -71240,11 +71261,11 @@
       "used_last_hour": 0
     },
     "local_storage": {
-      "native_git_fetches": 50,
-      "native_git_pushes": 22,
-      "pending_files": 468,
+      "native_git_fetches": 53,
+      "native_git_pushes": 23,
+      "pending_files": 0,
       "rest_calls": 0,
-      "synced_batches": 22
+      "synced_batches": 23
     }
   },
   "mode": "main",
@@ -71788,11 +71809,26 @@
       "step": "02_probe_text_generation",
       "to_code": "70d836e437e78ef9501985fc7355b0bc19cc2727",
       "to_mode": "background"
+    },
+    {
+      "api_jobs_sha256": "4044d7ed5514d652eb89339f48fb6a3160fd306b2a85ae62043f3510eccb20e8",
+      "approval": "researcher-02-semantic-retry-20261215",
+      "at": "2026-12-15T08:48:14.729579+00:00",
+      "config_sha256": "ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f",
+      "from_code": "70d836e437e78ef9501985fc7355b0bc19cc2727",
+      "from_mode": "background",
+      "jobs_before": 369,
+      "previous_manifest_sha256": "723fead46f0dcdd6383ad58ae7c29c981936f49bb52ebeb812ec47a779103b64",
+      "reason": "Bounded semantic retries; unchanged prompt, strict validation, immutable evidence",
+      "sequence": 5,
+      "step": "02_probe_text_generation",
+      "to_code": "086029dc043c1a5ff7b8e3e4b4d86e918899e213",
+      "to_mode": "background"
     }
   ],
   "transport_policy": {
     "01_concept_candidates": "background",
     "02_probe_text_generation": "background"
   },
-  "updated_at": "2026-12-15T08:40:30.712422+00:00"
+  "updated_at": "2026-12-15T08:48:14.760291+00:00"
 }
