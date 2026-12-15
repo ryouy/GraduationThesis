@@ -72,7 +72,11 @@ class Phase1:
         policy=self.get("structured-output-policy-v1") if "structured-output-policy-v1" in self.cp.manifest.get("chunks",{}) else None
         enabled=policy=={"enabled":True,"version":"v1","approval_id":"M018"}
         if policy is not None and not enabled: raise RuntimeError("structured policy mismatch")
+        from .production_semantic_retry import resolve,verify_retry_intent
+        logical=cid
+        cid,attempt=resolve(self,cid)
         req=request(cid,prompt,max_output,structured=enabled)
+        verify_retry_intent(self,logical,cid,attempt,req)
         jobs=self.index.get(cid,[])
         if not jobs:
             if getattr(self,"saved_only",False):
@@ -327,7 +331,9 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     count_migration = (run_id==COUNT_RUN and prior_code==COUNT_OLD and prior_code!=code_commit and step=="01_concept_candidates" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
     from .production_probe_recovery import OLD as PROBE_OLD, migrate as migrate_probe
     probe_migration = (run_id==COUNT_RUN and prior_code==PROBE_OLD and prior_code!=code_commit and step=="02_probe_text_generation" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
-    if prior_code!=code_commit and not count_migration and not probe_migration and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
+    from .production_semantic_retry import OLD as SEMANTIC_OLD, migrate as migrate_semantic
+    semantic_migration = (run_id==COUNT_RUN and prior_code==SEMANTIC_OLD and prior_code!=code_commit and step=="02_probe_text_generation" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
+    if prior_code!=code_commit and not count_migration and not probe_migration and not semantic_migration and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
         raise RuntimeError("固定コードcommitが不一致。承認済み移行設定を確認")
     # Validate resume intent before claiming; claim may advance the local revision.
     has_settings=bool(stored and stored.get("chunks",{}).get("phase1-run-settings"))
@@ -385,6 +391,8 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             changed=migrate_count(p,code_commit,raw=raw_manifest,original=original)
         elif probe_migration:
             changed=migrate_probe(p,code_commit,raw=raw_manifest,original=original)
+        elif semantic_migration:
+            changed=migrate_semantic(p,code_commit,raw=raw_manifest,original=original)
         elif m020_execution_approval is not None:
             from .m019_migration import authorize_execution
             authorize_execution(p,code_commit,approval=m020_execution_approval)
