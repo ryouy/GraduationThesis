@@ -21543,6 +21543,20 @@
       "step_id": "01_concept_candidates",
       "units": 0
     },
+    "transport-policy-0003": {
+      "artifacts": [
+        {
+          "bytes": 443,
+          "git_blob_sha": "c6d986322429f3b0f61ed040f891b383e12118bc",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-main-001/checkpoints/transport-policy-0003/data.json",
+          "sha256": "4ffc6bb0de04876ad5444421ce7475bb0ba99a66915f28ef5ae2edabdab69406"
+        }
+      ],
+      "saved_at": "2026-12-15T07:59:52.204377+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "x-fixed": {
       "artifacts": [
         {
@@ -23935,11 +23949,11 @@
       "used_last_hour": 0
     },
     "local_storage": {
-      "native_git_fetches": 30,
-      "native_git_pushes": 13,
-      "pending_files": 23,
+      "native_git_fetches": 33,
+      "native_git_pushes": 14,
+      "pending_files": 0,
       "rest_calls": 0,
-      "synced_batches": 13
+      "synced_batches": 14
     }
   },
   "mode": "main",
@@ -24016,10 +24030,23 @@
       "step": "01_concept_candidates",
       "to_code": "9fa2e4b2c009ea7148a2212d12ee838c9650ab5c",
       "to_mode": "background"
+    },
+    {
+      "at": "2026-12-15T07:59:52.189680+00:00",
+      "from_code": "9fa2e4b2c009ea7148a2212d12ee838c9650ab5c",
+      "from_mode": "background",
+      "jobs_before": 110,
+      "previous_manifest_sha256": "d41f9be5268541ef8ede0291523207ba2efbe92f1015f47c762fba9711c5d6e6",
+      "reason": "explicit step transport selection",
+      "sequence": 3,
+      "step": "02_probe_text_generation",
+      "to_code": "9fa2e4b2c009ea7148a2212d12ee838c9650ab5c",
+      "to_mode": "background"
     }
   ],
   "transport_policy": {
-    "01_concept_candidates": "background"
+    "01_concept_candidates": "background",
+    "02_probe_text_generation": "background"
   },
-  "updated_at": "2026-12-15T07:57:55.133784+00:00"
+  "updated_at": "2026-12-15T07:59:52.204492+00:00"
 }
