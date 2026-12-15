@@ -1,0 +1,710 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [
+      "bass",
+      "electric bass",
+      "electric bass guitar"
+    ],
+    "ambiguity": "Medium; bass has several musical meanings.",
+    "audit": {
+      "id": "c03-10",
+      "missing_aliases": [
+        "electric bass guitar"
+      ],
+      "reason": "The definition is clear and broadly accurate; bass guitar is a familiar concrete noun. Electric bass guitar is an obvious alternate name not listed. Pairwise checks are inapplicable because X is null.",
+      "verdict": "pass"
+    },
+    "category": "楽器",
+    "clarity": "Clear; the full name is specific.",
+    "concreteness": "High; a physical object.",
+    "definition": "A bass guitar is a low-pitched stringed instrument played by plucking or striking its strings.",
+    "excluded_reasons": [],
+    "familiarity": "High; commonly known.",
+    "generation_rank": 10,
+    "id": "c03-10",
+    "name": "bass guitar",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-01",
+        "missing_aliases": [],
+        "reason": "A familiar, clear and accurate noun definition. It has no notable ambiguity and is neither synonymous with nor a direct hypernym or hyponym of X, bass guitar.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the instrument is easy to identify.",
+      "concreteness": "High; a physical object.",
+      "definition": "An acoustic guitar is a stringed instrument whose hollow body amplifies the sound of its strings.",
+      "dxy": 0.42967689037323,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 1,
+      "id": "c03-10-y-01",
+      "name": "acoustic guitar",
+      "pair_id": "c03-10-01",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 0,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-02",
+        "missing_aliases": [],
+        "reason": "The concept is familiar and clear, but the wording is technically imprecise: pickups convert string vibrations into an electrical signal; an amplifier amplifies that signal. It is a noun and not synonymous with or a direct hypernym or hyponym of X.",
+        "verdict": "uncertain"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the instrument is easy to identify.",
+      "concreteness": "High; a physical object.",
+      "definition": "An electric guitar is a stringed instrument that uses electronic pickups to amplify its sound.",
+      "dxy": 0.4057440757751465,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_uncertain"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 2,
+      "id": "c03-10-y-02",
+      "name": "electric guitar",
+      "pair_id": "c03-10-02",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "contrabass",
+        "stand-up bass",
+        "string bass",
+        "upright bass"
+      ],
+      "ambiguity": "Medium; the name can refer to related low-pitched instruments.",
+      "audit": {
+        "id": "c03-10-y-03",
+        "missing_aliases": [
+          "string bass",
+          "stand-up bass"
+        ],
+        "reason": "A clear, broadly accurate noun definition; the orchestral context resolves the stated ambiguity. It is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the definition specifies the orchestral instrument.",
+      "concreteness": "High; a physical object.",
+      "definition": "A double bass is the largest bowed string instrument commonly used in orchestras.",
+      "dxy": 0.3912668228149414,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Medium; familiar to many music listeners.",
+      "generation_rank": 3,
+      "id": "c03-10-y-03",
+      "name": "double bass",
+      "pair_id": "c03-10-03",
+      "pos": "noun",
+      "rank": 18,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "violoncello"
+      ],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-04",
+        "missing_aliases": [],
+        "reason": "A familiar and clear noun definition that accurately describes the cello’s usual playing position. It is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the instrument and playing position are specified.",
+      "concreteness": "High; a physical object.",
+      "definition": "A cello is a bowed string instrument played while seated with the instrument held between the knees.",
+      "dxy": 0.5217157006263733,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 4,
+      "id": "c03-10-y-04",
+      "name": "cello",
+      "pair_id": "c03-10-04",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "fiddle"
+      ],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-05",
+        "missing_aliases": [],
+        "reason": "A familiar, clear and accurate noun definition. “Fiddle” is a valid alternate name in relevant contexts; the violin is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar instrument with a distinct form.",
+      "concreteness": "High; a physical object.",
+      "definition": "A violin is a small bowed string instrument commonly played under the chin.",
+      "dxy": 0.5175322890281677,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 5,
+      "id": "c03-10-y-05",
+      "name": "violin",
+      "pair_id": "c03-10-05",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-06",
+        "missing_aliases": [],
+        "reason": "A familiar and clear noun definition that accurately describes a common banjo construction. It is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its distinctive construction is described.",
+      "concreteness": "High; a physical object.",
+      "definition": "A banjo is a stringed instrument with a circular body and a stretched membrane that forms its soundboard.",
+      "dxy": 0.4743010997772217,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 6,
+      "id": "c03-10-y-06",
+      "name": "banjo",
+      "pair_id": "c03-10-06",
+      "pos": "noun",
+      "rank": 17,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-07",
+        "missing_aliases": [],
+        "reason": "A clear, broadly accurate noun definition of a familiar musical instrument. It is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its size and string arrangement are specified.",
+      "concreteness": "High; a physical object.",
+      "definition": "A mandolin is a small plucked string instrument with a short neck and paired strings.",
+      "dxy": 0.5522611141204834,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Medium; known to many music listeners.",
+      "generation_rank": 7,
+      "id": "c03-10-y-07",
+      "name": "mandolin",
+      "pair_id": "c03-10-07",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "uke",
+        "ukelele"
+      ],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-08",
+        "missing_aliases": [
+          "ukelele"
+        ],
+        "reason": "A familiar, clear and accurate noun definition. “Uke” is an obvious alternate name; the ukulele is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the instrument is readily identifiable.",
+      "concreteness": "High; a physical object.",
+      "definition": "A ukulele is a small Hawaiian plucked string instrument, usually with four strings.",
+      "dxy": 0.6410763263702393,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 8,
+      "id": "c03-10-y-08",
+      "name": "ukulele",
+      "pair_id": "c03-10-08",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 0,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "pianoforte"
+      ],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-09",
+        "missing_aliases": [
+          "pianoforte"
+        ],
+        "reason": "A familiar, clear and accurate noun definition. The piano is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its basic mechanism is described.",
+      "concreteness": "High; a physical object.",
+      "definition": "A piano is a keyboard instrument in which keys cause hammers to strike strings.",
+      "dxy": 0.5788182020187378,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 9,
+      "id": "c03-10-y-09",
+      "name": "piano",
+      "pair_id": "c03-10-09",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "drum set",
+        "drums"
+      ],
+      "ambiguity": "Low; a specific musical setup.",
+      "audit": {
+        "id": "c03-10-y-10",
+        "missing_aliases": [
+          "drums"
+        ],
+        "reason": "A familiar and clear noun definition of the usual setup; “drum set” is an obvious alternate name. It is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the components and use are specified.",
+      "concreteness": "High; a collection of physical objects.",
+      "definition": "A drum kit is a collection of drums and cymbals arranged for one player.",
+      "dxy": 0.7394115328788757,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 10,
+      "id": "c03-10-y-10",
+      "name": "drum kit",
+      "pair_id": "c03-10-10",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "sax"
+      ],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-11",
+        "missing_aliases": [],
+        "reason": "The familiar noun is clearly identified, but the definition overgeneralizes the body shape: some saxophones, notably soprano saxophones, may be straight rather than curved. It is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "uncertain"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its sound-producing method and form are described.",
+      "concreteness": "High; a physical object.",
+      "definition": "A saxophone is a wind instrument with a single reed and a curved metal body.",
+      "dxy": 0.652267336845398,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_uncertain"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 11,
+      "id": "c03-10-y-11",
+      "name": "saxophone",
+      "pair_id": "c03-10-11",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "blues harp",
+        "harp",
+        "mouth organ"
+      ],
+      "ambiguity": "Low; a specific musical instrument.",
+      "audit": {
+        "id": "c03-10-y-12",
+        "missing_aliases": [
+          "harp",
+          "blues harp"
+        ],
+        "reason": "A familiar, clear and accurate noun definition. “Mouth organ” is an obvious alternate name; the harmonica is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its size and playing method are specified.",
+      "concreteness": "High; a physical object.",
+      "definition": "A harmonica is a small wind instrument sounded by blowing or drawing air through reeds.",
+      "dxy": 0.5336442589759827,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 12,
+      "id": "c03-10-y-12",
+      "name": "harmonica",
+      "pair_id": "c03-10-12",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a specific timing device.",
+      "audit": {
+        "id": "c03-10-y-13",
+        "missing_aliases": [],
+        "reason": "A clear and accurate noun definition; its purpose is specified and the term has low ambiguity. It is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its musical purpose is stated.",
+      "concreteness": "High; a physical object.",
+      "definition": "A metronome is a device that produces regular beats to help musicians keep time.",
+      "dxy": 0.7304580211639404,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Medium; familiar to people who study music.",
+      "generation_rank": 13,
+      "id": "c03-10-y-13",
+      "name": "metronome",
+      "pair_id": "c03-10-13",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "amp",
+        "audio amplifier"
+      ],
+      "ambiguity": "Medium; amplifiers are used for many kinds of signals.",
+      "audit": {
+        "id": "c03-10-y-14",
+        "missing_aliases": [
+          "audio amplifier"
+        ],
+        "reason": "A familiar, clear and accurate noun definition in the audio context. “Amp” is an obvious alternate name; it is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the definition specifies its audio use.",
+      "concreteness": "High; a physical device.",
+      "definition": "An amplifier is an electronic device that increases the strength of an audio signal.",
+      "dxy": 0.6990909576416016,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "High; commonly encountered in audio equipment.",
+      "generation_rank": 14,
+      "id": "c03-10-y-14",
+      "name": "amplifier",
+      "pair_id": "c03-10-14",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "speaker"
+      ],
+      "ambiguity": "Medium; the word speaker can also refer to a person who speaks.",
+      "audit": {
+        "id": "c03-10-y-15",
+        "missing_aliases": [],
+        "reason": "A familiar, clear and accurate noun definition of the audio-device meaning, despite the word’s other common sense. “Speaker” is an obvious alternate name; it is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the audio-device meaning is explicit.",
+      "concreteness": "High; a physical device.",
+      "definition": "A loudspeaker is a device that converts an electrical audio signal into sound.",
+      "dxy": 0.737335205078125,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 15,
+      "id": "c03-10-y-15",
+      "name": "loudspeaker",
+      "pair_id": "c03-10-15",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "audio lead",
+        "sound cable"
+      ],
+      "ambiguity": "Low; a cable used for audio signals.",
+      "audit": {
+        "id": "c03-10-y-16",
+        "missing_aliases": [
+          "audio lead"
+        ],
+        "reason": "A clear and broadly accurate noun definition. “Sound cable” is an alternate name; the audio cable is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its function is straightforward.",
+      "concreteness": "High; a physical object.",
+      "definition": "An audio cable is a wire used to carry sound signals between electronic devices.",
+      "dxy": 0.8043005466461182,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly encountered.",
+      "generation_rank": 16,
+      "id": "c03-10-y-16",
+      "name": "audio cable",
+      "pair_id": "c03-10-16",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "pick"
+      ],
+      "ambiguity": "Medium; pick has several common meanings.",
+      "audit": {
+        "id": "c03-10-y-17",
+        "missing_aliases": [],
+        "reason": "A clear and accurate noun definition; “pick” is an obvious alternate name in the musical context. It is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; the definition specifies its musical use.",
+      "concreteness": "High; a small physical object.",
+      "definition": "A plectrum is a small tool used to pluck or strum the strings of an instrument.",
+      "dxy": 0.6018835306167603,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "High; familiar to many musicians.",
+      "generation_rank": 17,
+      "id": "c03-10-y-17",
+      "name": "plectrum",
+      "pair_id": "c03-10-17",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "music rest",
+        "sheet music stand"
+      ],
+      "ambiguity": "Low; a specific piece of musical equipment.",
+      "audit": {
+        "id": "c03-10-y-18",
+        "missing_aliases": [
+          "music rest"
+        ],
+        "reason": "A familiar, clear and accurate noun definition. “Sheet music stand” is an obvious alternate name; it is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its purpose is stated.",
+      "concreteness": "High; a physical object.",
+      "definition": "A music stand is a support that holds sheet music at a convenient height for a performer.",
+      "dxy": 0.6498653888702393,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly seen in performance settings.",
+      "generation_rank": 18,
+      "id": "c03-10-y-18",
+      "name": "music stand",
+      "pair_id": "c03-10-18",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "cans",
+        "earphones"
+      ],
+      "ambiguity": "Low; a specific type of audio device.",
+      "audit": {
+        "id": "c03-10-y-19",
+        "missing_aliases": [
+          "cans"
+        ],
+        "reason": "A familiar and clear noun definition that covers common over-ear and in-ear forms. “Earphones” is an alternate name; headphones are distinct from X and are not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; their form and purpose are described.",
+      "concreteness": "High; a physical object.",
+      "definition": "Headphones are a pair of audio devices worn over or in the ears to play sound privately.",
+      "dxy": 0.772940456867218,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly used.",
+      "generation_rank": 19,
+      "id": "c03-10-y-19",
+      "name": "headphones",
+      "pair_id": "c03-10-19",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "bike",
+        "cycle"
+      ],
+      "ambiguity": "Medium; bike can also refer to a motorcycle.",
+      "audit": {
+        "id": "c03-10-y-20",
+        "missing_aliases": [
+          "cycle"
+        ],
+        "reason": "A familiar, clear and accurate noun definition. “Bike” is an obvious alternate name, though it can also mean a motorcycle; the bicycle is distinct from X and is not its direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; its defining features are stated.",
+      "concreteness": "High; a physical object.",
+      "definition": "A bicycle is a two-wheeled vehicle propelled by pedals.",
+      "dxy": 0.8470823764801025,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 20,
+      "id": "c03-10-y-20",
+      "name": "bicycle",
+      "pair_id": "c03-10-20",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 1,
+      "x_id": "c03-10",
+      "x_tokens": 3,
+      "y_tokens": 2
+    }
+  ]
+}

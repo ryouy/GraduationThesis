@@ -1,0 +1,698 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [],
+    "ambiguity": "Low; clearly names an instrument.",
+    "audit": {
+      "id": "c03-06",
+      "missing_aliases": [],
+      "reason": "The definition is clear, but requiring three valves is too restrictive: some trumpets have a different number of valves or none. Trumpet is a familiar concrete noun. Pairwise checks are inapplicable because X is null.",
+      "verdict": "fail"
+    },
+    "category": "楽器",
+    "clarity": "Clear; a familiar, specific term.",
+    "concreteness": "High; a physical object.",
+    "definition": "A trumpet is a brass wind instrument with three valves, played by blowing into a mouthpiece.",
+    "excluded_reasons": [
+      "concept_audit_fail"
+    ],
+    "familiarity": "High; commonly known.",
+    "generation_rank": 6,
+    "id": "c03-06",
+    "name": "trumpet",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "slide trombone"
+      ],
+      "ambiguity": "Low; clearly names a brass instrument.",
+      "audit": {
+        "id": "c03-06-y-01",
+        "missing_aliases": [
+          "slide trombone"
+        ],
+        "reason": "Trombone is a familiar, clear noun, and the definition accurately identifies its sliding mechanism. It is a brass-instrument sibling of trumpet, not a synonym, alias, or direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A trombone is a brass instrument whose pitch is changed by moving a sliding tube.",
+      "dxy": 0.3596274256706238,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 1,
+      "id": "c03-06-y-01",
+      "name": "trombone",
+      "pair_id": "c03-06-01",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a musical instrument.",
+      "audit": {
+        "id": "c03-06-y-02",
+        "missing_aliases": [],
+        "reason": "Flute is a familiar, clear noun, and the definition describes common flute-playing methods. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A flute is a woodwind instrument played by blowing across a hole or into a mouthpiece.",
+      "dxy": 0.3778635263442993,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 2,
+      "id": "c03-06-y-02",
+      "name": "flute",
+      "pair_id": "c03-06-02",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "sax"
+      ],
+      "ambiguity": "Low; clearly names a musical instrument.",
+      "audit": {
+        "id": "c03-06-y-03",
+        "missing_aliases": [],
+        "reason": "Saxophone is a familiar, clear noun, and the definition accurately describes its reed and typical body. The alias “sax” is appropriate; it is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A saxophone is a woodwind instrument with a single reed and a flared metal body.",
+      "dxy": 0.37565720081329346,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 3,
+      "id": "c03-06-y-03",
+      "name": "saxophone",
+      "pair_id": "c03-06-03",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "horn"
+      ],
+      "ambiguity": "Medium; horn can also refer to other objects or instruments.",
+      "audit": {
+        "id": "c03-06-y-04",
+        "missing_aliases": [],
+        "reason": "French horn is a familiar noun, and the definition is clear and accurate. “Horn” is an obvious alternate name, though broader and ambiguous; French horn is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a recognized instrument name.",
+      "concreteness": "High; a physical object.",
+      "definition": "A French horn is a brass instrument with coiled tubing and a flared bell.",
+      "dxy": 0.3989318013191223,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 4,
+      "id": "c03-06-y-04",
+      "name": "French horn",
+      "pair_id": "c03-06-04",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a musical instrument.",
+      "audit": {
+        "id": "c03-06-y-05",
+        "missing_aliases": [],
+        "reason": "Tuba is a familiar, clear noun, and the definition accurately describes a typical tuba. It is a brass-instrument sibling of trumpet, not a synonym, alias, or direct hypernym or hyponym.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A tuba is a large brass instrument with a deep tone and a wide bell.",
+      "dxy": 0.3378337025642395,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 5,
+      "id": "c03-06-y-05",
+      "name": "tuba",
+      "pair_id": "c03-06-05",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a musical instrument.",
+      "audit": {
+        "id": "c03-06-y-06",
+        "missing_aliases": [],
+        "reason": "Clarinet is a familiar, clear noun, and the definition accurately describes its usual reed and body. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A clarinet is a woodwind instrument with a single reed and a cylindrical body.",
+      "dxy": 0.4175363779067993,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 6,
+      "id": "c03-06-y-06",
+      "name": "clarinet",
+      "pair_id": "c03-06-06",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a musical instrument.",
+      "audit": {
+        "id": "c03-06-y-07",
+        "missing_aliases": [],
+        "reason": "Oboe is a clear noun, and the definition accurately identifies its double reed. Its familiarity is moderate but sufficient; it is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a specific instrument name.",
+      "concreteness": "High; a physical object.",
+      "definition": "An oboe is a woodwind instrument played with a double reed.",
+      "dxy": 0.4406471252441406,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Medium; familiar to many people.",
+      "generation_rank": 7,
+      "id": "c03-06-y-07",
+      "name": "oboe",
+      "pair_id": "c03-06-07",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "fiddle"
+      ],
+      "ambiguity": "Low; clearly names a string instrument.",
+      "audit": {
+        "id": "c03-06-y-08",
+        "missing_aliases": [],
+        "reason": "Violin is a familiar, clear noun, and the definition is accurate. “Fiddle” is an obvious alternate name; violin is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A violin is a small string instrument played with a bow.",
+      "dxy": 0.5887020826339722,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 8,
+      "id": "c03-06-y-08",
+      "name": "violin",
+      "pair_id": "c03-06-08",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; the word can also refer to a cylindrical container.",
+      "audit": {
+        "id": "c03-06-y-09",
+        "missing_aliases": [],
+        "reason": "Drum is a familiar noun, but the definition is too restrictive as a general definition: some drums, such as slit drums, do not produce sound from a stretched membrane. Its ambiguity is acknowledged, and it is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "fail"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar word with a common musical sense.",
+      "concreteness": "High; a physical object.",
+      "definition": "A drum is a percussion instrument that produces sound when its stretched membrane is struck.",
+      "dxy": 0.5357887744903564,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail",
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 9,
+      "id": "c03-06-y-09",
+      "name": "drum",
+      "pair_id": "c03-06-09",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a musical instrument.",
+      "audit": {
+        "id": "c03-06-y-10",
+        "missing_aliases": [],
+        "reason": "Piano is a familiar, clear noun, and the definition accurately describes its sound-producing mechanism. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A piano is a keyboard instrument whose strings are struck by hammers when its keys are pressed.",
+      "dxy": 0.652785062789917,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 10,
+      "id": "c03-06-y-10",
+      "name": "piano",
+      "pair_id": "c03-06-10",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; the word can refer to parts of different devices.",
+      "audit": {
+        "id": "c03-06-y-11",
+        "missing_aliases": [],
+        "reason": "Mouthpiece is a familiar noun, and the definition clearly describes its role on a wind instrument. It names a part, not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a specific musical component.",
+      "concreteness": "High; a physical object.",
+      "definition": "A mouthpiece is the part of a wind instrument that a player blows into.",
+      "dxy": 0.39503467082977295,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; a commonly understood object name.",
+      "generation_rank": 11,
+      "id": "c03-06-y-11",
+      "name": "mouthpiece",
+      "pair_id": "c03-06-11",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names an object used by musicians.",
+      "audit": {
+        "id": "c03-06-y-12",
+        "missing_aliases": [],
+        "reason": "Music stand is a familiar, clear noun, and the definition is accurate. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A music stand is a support that holds sheet music at a convenient reading height.",
+      "dxy": 0.7008936405181885,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 12,
+      "id": "c03-06-y-12",
+      "name": "music stand",
+      "pair_id": "c03-06-12",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a musical ensemble.",
+      "audit": {
+        "id": "c03-06-y-13",
+        "missing_aliases": [],
+        "reason": "Orchestra is a familiar, clear noun, and the definition accurately describes the ensemble. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "Medium; refers to a group of people.",
+      "definition": "An orchestra is a large ensemble of musicians who perform together, usually on instruments.",
+      "dxy": 0.5541768074035645,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 13,
+      "id": "c03-06-y-13",
+      "name": "orchestra",
+      "pair_id": "c03-06-13",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "tune"
+      ],
+      "ambiguity": "Low; clearly names a musical concept.",
+      "audit": {
+        "id": "c03-06-y-14",
+        "missing_aliases": [],
+        "reason": "Melody is a familiar, clear noun, and the definition is accurate. “Tune” is an obvious alternate name; melody is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "Low; an abstract musical pattern.",
+      "definition": "A melody is a sequence of musical notes that forms a recognizable tune.",
+      "dxy": 0.7059333324432373,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 14,
+      "id": "c03-06-y-14",
+      "name": "melody",
+      "pair_id": "c03-06-14",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "gig"
+      ],
+      "ambiguity": "Low; clearly names a musical event.",
+      "audit": {
+        "id": "c03-06-y-15",
+        "missing_aliases": [
+          "gig"
+        ],
+        "reason": "Concert is a familiar, clear noun, and the definition accurately describes a common sense of the term. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "Medium; a specific event.",
+      "definition": "A concert is a public performance of music.",
+      "dxy": 0.750121533870697,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible",
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 15,
+      "id": "c03-06-y-15",
+      "name": "concert",
+      "pair_id": "c03-06-15",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bike"
+      ],
+      "ambiguity": "Low; clearly names a type of vehicle.",
+      "audit": {
+        "id": "c03-06-y-16",
+        "missing_aliases": [],
+        "reason": "Bicycle is a familiar, clear noun, and the definition is accurate. “Bike” is an obvious alternate name; bicycle is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A bicycle is a vehicle with two wheels that is propelled by pedals.",
+      "dxy": 0.7933834791183472,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 16,
+      "id": "c03-06-y-16",
+      "name": "bicycle",
+      "pair_id": "c03-06-16",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a lighting device.",
+      "audit": {
+        "id": "c03-06-y-17",
+        "missing_aliases": [],
+        "reason": "Lantern is a familiar, clear noun, and the definition accurately describes a common kind of lantern. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A lantern is a portable lamp protected by a case or frame.",
+      "dxy": 0.8040305376052856,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 17,
+      "id": "c03-06-y-17",
+      "name": "lantern",
+      "pair_id": "c03-06-17",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a protective object.",
+      "audit": {
+        "id": "c03-06-y-18",
+        "missing_aliases": [],
+        "reason": "Umbrella is a familiar, clear noun, and the definition accurately describes its common uses. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "An umbrella is a folding canopy used to protect a person from rain or sun.",
+      "dxy": 0.799066424369812,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 18,
+      "id": "c03-06-y-18",
+      "name": "umbrella",
+      "pair_id": "c03-06-18",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a household object.",
+      "audit": {
+        "id": "c03-06-y-19",
+        "missing_aliases": [],
+        "reason": "Teapot is a familiar, clear noun, and the definition accurately describes its usual form and uses. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical object.",
+      "definition": "A teapot is a vessel with a handle and spout used for brewing or serving tea.",
+      "dxy": 0.6783132553100586,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 19,
+      "id": "c03-06-y-19",
+      "name": "teapot",
+      "pair_id": "c03-06-19",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a geological feature.",
+      "audit": {
+        "id": "c03-06-y-20",
+        "missing_aliases": [],
+        "reason": "Volcano is a familiar, clear noun, and the definition is accurate. It is not a synonym, alias, or direct hypernym or hyponym of trumpet.",
+        "verdict": "pass"
+      },
+      "category": "楽器",
+      "clarity": "Clear; a familiar, specific term.",
+      "concreteness": "High; a physical natural feature.",
+      "definition": "A volcano is an opening in Earth's crust through which molten rock, ash, and gases can erupt.",
+      "dxy": 0.7271929979324341,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known.",
+      "generation_rank": 20,
+      "id": "c03-06-y-20",
+      "name": "volcano",
+      "pair_id": "c03-06-20",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c03-06",
+      "x_tokens": 3,
+      "y_tokens": 2
+    }
+  ]
+}

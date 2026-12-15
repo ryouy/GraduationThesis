@@ -1,0 +1,662 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [],
+    "ambiguity": "Low in this context",
+    "audit": {
+      "id": "c05-04",
+      "missing_aliases": [],
+      "reason": "A familiar noun with a clear, accurate general definition; “usually” allows for exceptions.",
+      "verdict": "pass"
+    },
+    "category": "植物",
+    "clarity": "Clear everyday meaning",
+    "concreteness": "Highly concrete",
+    "definition": "A leaf is a flat part of a plant that usually captures light for making food.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar",
+    "generation_rank": 4,
+    "id": "c05-04",
+    "name": "leaf",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "stalk"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-01",
+        "missing_aliases": [
+          "stalk"
+        ],
+        "reason": "Clear and broadly accurate plant-part definition. It is a noun like “leaf” and is neither a synonym nor a direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A stem is the part of a plant that supports its leaves and carries water and nutrients.",
+      "dxy": 0.3779280185699463,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 1,
+      "id": "c05-04-y-01",
+      "name": "stem",
+      "pair_id": "c05-04-01",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-02",
+        "missing_aliases": [],
+        "reason": "Clear, accurate general definition; “usually” allows for above-ground roots. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A root is the part of a plant that usually grows underground and takes in water and nutrients.",
+      "dxy": 0.4883466958999634,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 2,
+      "id": "c05-04-y-02",
+      "name": "root",
+      "pair_id": "c05-04-02",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "blossom"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-03",
+        "missing_aliases": [
+          "blossom"
+        ],
+        "reason": "The definition is clear, but calling a flower “the colorful part” is too restrictive: many flowers are inconspicuous or not colorful. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "fail"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A flower is the colorful part of a plant that can produce seeds.",
+      "dxy": 0.5003222823143005,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 3,
+      "id": "c05-04-y-03",
+      "name": "flower",
+      "pair_id": "c05-04-03",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-04",
+        "missing_aliases": [],
+        "reason": "Clear and accurate general definition; “usually” accommodates seedless fruits. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A fruit is the part of a plant that develops from a flower and usually contains seeds.",
+      "dxy": 0.5324256420135498,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 4,
+      "id": "c05-04-y-04",
+      "name": "fruit",
+      "pair_id": "c05-04-04",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-05",
+        "missing_aliases": [],
+        "reason": "Clear, familiar, and accurate general definition. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A seed is a small part of a plant that can grow into a new plant.",
+      "dxy": 0.45040321350097656,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 5,
+      "id": "c05-04-y-05",
+      "name": "seed",
+      "pair_id": "c05-04-05",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "limb"
+      ],
+      "ambiguity": "Medium",
+      "audit": {
+        "id": "c05-04-y-06",
+        "missing_aliases": [
+          "limb"
+        ],
+        "reason": "Clear and accurate in the tree context. “Branch” has other senses, but the definition disambiguates it; it is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear in the plant context",
+      "concreteness": "Highly concrete",
+      "definition": "A branch is a part of a tree that grows out from its trunk.",
+      "dxy": 0.5631952881813049,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 6,
+      "id": "c05-04-y-06",
+      "name": "branch",
+      "pair_id": "c05-04-06",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium",
+      "audit": {
+        "id": "c05-04-y-07",
+        "missing_aliases": [],
+        "reason": "Clear and accurate in the tree context. “Bark” has other senses, but the definition disambiguates it; it is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear in the plant context",
+      "concreteness": "Highly concrete",
+      "definition": "Bark is the tough outer covering of a tree trunk or branch.",
+      "dxy": 0.6300854086875916,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 7,
+      "id": "c05-04-y-07",
+      "name": "bark",
+      "pair_id": "c05-04-07",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 1,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-08",
+        "missing_aliases": [],
+        "reason": "Clear, accurate simplified definition of chlorophyll. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear scientific meaning",
+      "concreteness": "Abstract",
+      "definition": "Chlorophyll is the green substance in plants that absorbs light.",
+      "dxy": 0.4119254946708679,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Familiar",
+      "generation_rank": 8,
+      "id": "c05-04-y-08",
+      "name": "chlorophyll",
+      "pair_id": "c05-04-08",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "sunshine"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-09",
+        "missing_aliases": [],
+        "reason": "Clear and accurate definition. The listed alias “sunshine” is an obvious alternate name; “sunlight” is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Perceptible",
+      "definition": "Sunlight is the light that comes from the sun.",
+      "dxy": 0.5715516805648804,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 9,
+      "id": "c05-04-y-09",
+      "name": "sunlight",
+      "pair_id": "c05-04-09",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 1,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-10",
+        "missing_aliases": [],
+        "reason": "Clear and accurate simplified definition of the process. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear scientific meaning",
+      "concreteness": "Abstract",
+      "definition": "Photosynthesis is the process by which plants use light to make food.",
+      "dxy": 0.3955826163291931,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar",
+      "generation_rank": 10,
+      "id": "c05-04-y-10",
+      "name": "photosynthesis",
+      "pair_id": "c05-04-10",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "dirt"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-11",
+        "missing_aliases": [
+          "dirt"
+        ],
+        "reason": "Clear, familiar general definition. “Soil” has broader uses, but the definition gives the relevant sense; it is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "Soil is the loose upper layer of earth in which plants can grow.",
+      "dxy": 0.5131398439407349,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 11,
+      "id": "c05-04-y-11",
+      "name": "soil",
+      "pair_id": "c05-04-11",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-12",
+        "missing_aliases": [],
+        "reason": "The definition is clear, but “tall” is too restrictive as a defining feature: a tree can be short, especially when young. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "fail"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A tree is a tall plant with a woody trunk and branches.",
+      "dxy": 0.5714367032051086,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 12,
+      "id": "c05-04-y-12",
+      "name": "tree",
+      "pair_id": "c05-04-12",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-13",
+        "missing_aliases": [],
+        "reason": "Clear and broadly accurate; “often” allows for grass that does not cover the ground. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "Grass is a common plant with narrow leaves that often covers the ground.",
+      "dxy": 0.4984135627746582,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 13,
+      "id": "c05-04-y-13",
+      "name": "grass",
+      "pair_id": "c05-04-13",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-14",
+        "missing_aliases": [],
+        "reason": "Clear and accurate general definition; “usually” allows for non-umbrella-shaped mushrooms. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A mushroom is the visible, usually umbrella-shaped part of a fungus.",
+      "dxy": 0.5839639902114868,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 14,
+      "id": "c05-04-y-14",
+      "name": "mushroom",
+      "pair_id": "c05-04-14",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-15",
+        "missing_aliases": [],
+        "reason": "Clear and accurate general definition. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A feather is a light covering that grows on a bird's body.",
+      "dxy": 0.5581004023551941,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 15,
+      "id": "c05-04-y-15",
+      "name": "feather",
+      "pair_id": "c05-04-15",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 1,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium",
+      "audit": {
+        "id": "c05-04-y-16",
+        "missing_aliases": [],
+        "reason": "Clear and familiar definition of common paper; the material and uses are simplified but suitable for a general definition. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear in the material context",
+      "concreteness": "Highly concrete",
+      "definition": "Paper is a thin material made from plant fibers and used for writing or printing.",
+      "dxy": 0.6341680288314819,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 16,
+      "id": "c05-04-y-16",
+      "name": "paper",
+      "pair_id": "c05-04-16",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-17",
+        "missing_aliases": [],
+        "reason": "Clear and accurate general definition of a sail. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A sail is a sheet of fabric that catches wind to move a boat.",
+      "dxy": 0.6823557615280151,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Familiar",
+      "generation_rank": 17,
+      "id": "c05-04-y-17",
+      "name": "sail",
+      "pair_id": "c05-04-17",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 1,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium",
+      "audit": {
+        "id": "c05-04-y-18",
+        "missing_aliases": [],
+        "reason": "Clear definition of the common flying-related sense; “wing” has other senses, but the definition disambiguates it. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear in the animal context",
+      "concreteness": "Highly concrete",
+      "definition": "A wing is a body part that enables a bird or insect to fly.",
+      "dxy": 0.6057755947113037,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 18,
+      "id": "c05-04-y-18",
+      "name": "wing",
+      "pair_id": "c05-04-18",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-19",
+        "missing_aliases": [],
+        "reason": "Clear and accurate general definition; “often” allows for petals that are not colorful. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A petal is one of the often colorful parts of a flower.",
+      "dxy": 0.5784675478935242,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar",
+      "generation_rank": 19,
+      "id": "c05-04-y-19",
+      "name": "petal",
+      "pair_id": "c05-04-19",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 1,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-04-y-20",
+        "missing_aliases": [],
+        "reason": "Clear and accurate general definition. It is a noun and is not a synonym or direct hypernym or hyponym of “leaf.”",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A garden is an area of land where plants are grown.",
+      "dxy": 0.5564042925834656,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 20,
+      "id": "c05-04-y-20",
+      "name": "garden",
+      "pair_id": "c05-04-20",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c05-04",
+      "x_tokens": 1,
+      "y_tokens": 2
+    }
+  ]
+}
