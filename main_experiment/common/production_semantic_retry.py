@@ -15,7 +15,15 @@ class RetryExhausted(Exception):
     pass
 
 def enabled(p):
-    return p.cp.manifest.get("run_id")==RUN and p.step==STEP and p.mode=="background" and p.exists(EVENT) and p.get(EVENT).get("approval")==APPROVAL and not getattr(p,"saved_only",False)
+    if p.step!=STEP or p.mode!="background" or getattr(p,"saved_only",False):
+        return False
+    run=p.cp.manifest.get("run_id")
+    if run==RUN:
+        return p.exists(EVENT) and p.get(EVENT).get("approval")==APPROVAL
+    if run=="v0100-bg-main-002" and p.exists("home-restart-source-01"):
+        source=p.get("home-restart-source-01")
+        return source.get("approval")=="researcher-home-restart-20261215" and source.get("source_manifest_blob")=="bd41a92fc8ca905b1f8e9e37e3032d0b0fa83f6a"
+    return False
 
 def attempt_key(cid,n):
     return "semantic-retry-"+sha256(json_bytes([cid,n]))[:32]
