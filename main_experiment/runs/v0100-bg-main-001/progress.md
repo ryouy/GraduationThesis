@@ -1,27 +1,27 @@
 # v0.100 Run: v0100-bg-main-001
 
-**本実験・準備：v0100-bg-main-001**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
+**本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-15T07:56:03.150070+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-15T07:57:55.133784+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
 | フェーズ | 完了工程 | 状態 |
 |---|---:|---|
-| 1. 候補・説明文の準備 | 0 / 2 | 実行中 |
+| 1. 候補・説明文の準備 | 1 / 2 | 進行中 |
 | 2. Probe学習・概念採択・Cue準備 | 0 / 5 | 未開始 |
 | 3. 本実験 | 0 / 3 | 未開始 |
 | 4. 評価・統計・可視化 | 0 / 10 | 未開始 |
 
 <details>
-<summary>Phase 1：候補・説明文の準備（0 / 2）</summary>
+<summary>Phase 1：候補・説明文の準備（1 / 2）</summary>
 
 | 工程 | 環境 | 保存済み / 対象数 | 状態 |
 |---|---|---:|---|
-| 01 X/Y候補・距離・順位 | CPU/API | 48 / 50 X候補 | 実行中 |
+| 01 X/Y候補・距離・順位 | CPU/API | 50 / 50 X候補 | 完了 |
 | 02 Probe説明文生成・監査 | CPU/API | 0 / 4,000 説明文（計画値） | 未開始 |
 
-- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "家具": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "植物": {"x&#95;generated": 20, "x&#95;ranked": 8, "y&#95;ranked": 160}, "楽器": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "海洋動物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}}, "x&#95;generated": 100, "x&#95;ranked": 48, "y&#95;eligible": 728, "y&#95;ranked": 960} ／ 再開位置 candidate generation/audit/ranking ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
+- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "家具": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "植物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "楽器": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "海洋動物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}}, "x&#95;generated": 100, "x&#95;ranked": 50, "y&#95;eligible": 767, "y&#95;ranked": 1000} ／ 再開位置 all ranked ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
 
 [工程予定・Colab](../../../main_experiment/notebooks/phase_01_preparation/README.md)
 
@@ -98,10 +98,10 @@
 | Cue充足ペア | — |
 | 人手監査済み | — |
 | GitHub API残り枠（保存前の記録） | 500 / 500 |
-| API使用トークン | 453159 |
-| API費用 USD | 0.11177648999999998 |
+| API使用トークン | 463098 |
+| API費用 USD | 0.11379045999999997 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 7948975 |
+| 保存容量（bytes） | 8105808 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -114,15 +114,17 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 |---|---:|---:|---:|---:|
 | standard | 0 | 0 | 0.000000 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
-| background | 167,247 | 285,912 | 0.111776 | 0.007886 |
+| background | 172,478 | 290,620 | 0.113790 | 0.000000 |
 
-**Batch / Background：実行・送信確認中 2 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 108**
+**Batch / Background：実行・送信確認中 0 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 110**
 
 
 run予算：20.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
+| 01&#95;concept&#95;candidates / bg-20dbc3372169e3139eb43d33af143ded | background | collected | 1 | 1 / 0 / 0 | resp&#95;02ad43c10daeefe5006b20f172fe6887d09a4119bde1671019 |
+| 01&#95;concept&#95;candidates / bg-85217cf423ffd3365c30b1ae5e15e109 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0d945756d1ac0694006b20f197086c87d09d26886a4ed5e24b |
 | 01&#95;concept&#95;candidates / bg-cedd755e3a8de21985008a69607037df | background | collected | 1 | 1 / 0 / 0 | resp&#95;0fd58ea9b6f56524006b20f13df18087d09045855166f3a4ab |
 | 01&#95;concept&#95;candidates / bg-6be17f9e30befea12cf9a83a40e160ae | background | collected | 1 | 1 / 0 / 0 | resp&#95;04631f77555f637e006b20f11520b887d0be8e90578bc51ac3 |
 | 01&#95;concept&#95;candidates / bg-c5480488c9a52e84442d9878c05782f1 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0feab1405bf5e65f006b20f113059887d08d3bb05ddc64b515 |
@@ -134,9 +136,7 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 | 01&#95;concept&#95;candidates / bg-f7aaf6b0909bde911d55d8e631f5130f | background | collected | 1 | 1 / 0 / 0 | resp&#95;01bdea26a09505a1006b20f0950fe087d09564047fcc3016d6 |
 | 01&#95;concept&#95;candidates / bg-efdeecb2a150833da43768ced0c85550 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0eafcf0e01854ff2006b20f0bd4d8487d09b280dd86680c504 |
 | 01&#95;concept&#95;candidates / bg-7ba80201e7ea928bb664556212161490 | background | collected | 1 | 1 / 0 / 0 | resp&#95;02fff8fc6cc89073006b20f04cbb8087d0a63a183714d03680 |
-| 01&#95;concept&#95;candidates / bg-85217cf423ffd3365c30b1ae5e15e109 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0d945756d1ac0694006b20f197086c87d09d26886a4ed5e24b |
 | 01&#95;concept&#95;candidates / bg-6fae4decac6076a344ca739ba8b82afd | background | collected | 1 | 1 / 0 / 0 | resp&#95;03acd57379135528006b20f02889c487d08a5a4ad962cb1242 |
-| 01&#95;concept&#95;candidates / bg-20dbc3372169e3139eb43d33af143ded | background | queued | 1 | 0 / 0 / 0 | resp&#95;02ad43c10daeefe5006b20f172fe6887d09a4119bde1671019 |
 | 01&#95;concept&#95;candidates / bg-6dcd36fa87389b03e175a14a397d1531 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0659c9337b4bfb36006b20eff6946087d0b5516cace06d6426 |
 | 01&#95;concept&#95;candidates / bg-0cea2f38ffef73b4b75f3fa78be7d531 | background | collected | 1 | 1 / 0 / 0 | resp&#95;040624c54418c939006b20efcfa89c87d09cb30d0bb2a29e88 |
 | 01&#95;concept&#95;candidates / bg-f45047d2d30675ccbaf4dfe5f76ff984 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0e20d7d38846e776006b20efa82ff487d0b39106aec1ee6552 |
