@@ -325,7 +325,9 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             raise RuntimeError("M015承認対象外")
     from .production_count_recovery import RUN as COUNT_RUN, OLD as COUNT_OLD, migrate as migrate_count
     count_migration = (run_id==COUNT_RUN and prior_code==COUNT_OLD and prior_code!=code_commit and step=="01_concept_candidates" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
-    if prior_code!=code_commit and not count_migration and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
+    from .production_probe_recovery import OLD as PROBE_OLD, migrate as migrate_probe
+    probe_migration = (run_id==COUNT_RUN and prior_code==PROBE_OLD and prior_code!=code_commit and step=="02_probe_text_generation" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
+    if prior_code!=code_commit and not count_migration and not probe_migration and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
         raise RuntimeError("固定コードcommitが不一致。承認済み移行設定を確認")
     # Validate resume intent before claiming; claim may advance the local revision.
     has_settings=bool(stored and stored.get("chunks",{}).get("phase1-run-settings"))
@@ -381,6 +383,8 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
                 raise RuntimeError("コード移行履歴の不一致")
         if count_migration:
             changed=migrate_count(p,code_commit,raw=raw_manifest,original=original)
+        elif probe_migration:
+            changed=migrate_probe(p,code_commit,raw=raw_manifest,original=original)
         elif m020_execution_approval is not None:
             from .m019_migration import authorize_execution
             authorize_execution(p,code_commit,approval=m020_execution_approval)
