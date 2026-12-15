@@ -18,7 +18,7 @@ def parser():
     p.add_argument("--paid",action="store_true",help="明示的なAPI使用許可")
     p.add_argument("--budget",type=float,default=None)
     p.add_argument("--mode",choices=["background","batch"],default="batch",help="旧CLI既定はBatch。新版ローカルNotebookは明示的にbackground")
-    p.add_argument("--main",action="store_true")
+    p.add_argument("--main",action="store_true",help="正式データ準備を直接開始（研究者承認済み方針）")
     p.add_argument("--reviewed",action="store_true",help="別runの統合試験（1～2ペア、保存・復元・料金・枠）レビュー済み")
     p.add_argument("--integration-test",action="store_true",help="別runで2 X、予算最大1 USD、品質監査は省略しない")
     p.add_argument("--max-items",type=int,default=50)
@@ -67,6 +67,8 @@ def main(argv=None):
         if a.saved_only:
             a.once=True
     scope={"categories":[[f"c{i:02d}",cat,20] for i,cat in enumerate(config("experiment")["categories"],1)],"target_concepts":25}
+    if a.main and a.integration_test:
+        raise ValueError("正式準備と試験モードは併用不可")
     if a.integration_test:
         if a.mode!="background" or not a.run_id.startswith("v0100-bg-integration-"):
             raise ValueError("統合試験は専用Background run IDが必要")
@@ -89,8 +91,8 @@ def main(argv=None):
         raise ValueError("復旧にはBackground job/response IDの両方が必要")
     if a.budget is None or not 0<a.budget<=20 or (not a.confirm_prices and not a.saved_only):
         raise ValueError("paid: --budget (<=20), --confirm-prices required")
-    if a.mode=="background" and not a.integration_test and not a.reviewed:
-        raise RuntimeError("別runの統合試験をレビューしてから --reviewed で本準備を許可")
+    if a.mode=="background" and not a.integration_test and not (a.main or a.reviewed):
+        raise RuntimeError("正式準備は --main を指定してください")
     if a.integration_test and a.budget>1:
         raise ValueError("統合試験予算は1 USD以下")
     if not 0<a.account_queue_limit<=200000 or a.external_tokens<0:
