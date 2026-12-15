@@ -165,7 +165,10 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
         return None
     try:
         processed,history=text,None
-        if parser is duplicate_results:
+        if isinstance(p,Phase1) and p.cp.manifest.get("run_id")=="v0100-bg-main-001" and p.exists("transport-policy-0004"):
+            from .production_probe_recovery import recover_audit
+            processed,history=recover_audit(p,request_id,text,parser,rows)
+        elif parser is duplicate_results:
             try: parser(text,rows)
             except (ValueError,TypeError,KeyError):
                 if isinstance(p,Phase1) and getattr(p,"recovery_registry",None) is not None:
