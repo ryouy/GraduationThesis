@@ -34,7 +34,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-15T07:50:23.378732+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-15T07:56:03.150070+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase_progress.svg)
 
@@ -50,10 +50,10 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 | 工程 | 環境 | 保存済み / 対象数 | 状態 |
 |---|---|---:|---|
-| 01 X/Y候補・距離・順位 | CPU/API | 35 / 50 X候補 | 実行中 |
+| 01 X/Y候補・距離・順位 | CPU/API | 48 / 50 X候補 | 実行中 |
 | 02 Probe説明文生成・監査 | CPU/API | 0 / 4,000 説明文（計画値） | 未開始 |
 
-- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "家具": {"x&#95;generated": 20, "x&#95;ranked": 1, "y&#95;ranked": 20}, "植物": {"x&#95;generated": 20, "x&#95;ranked": 4, "y&#95;ranked": 80}, "楽器": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "海洋動物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}}, "x&#95;generated": 100, "x&#95;ranked": 35, "y&#95;eligible": 486, "y&#95;ranked": 700} ／ 再開位置 candidate generation/audit/ranking ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
+- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "家具": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "植物": {"x&#95;generated": 20, "x&#95;ranked": 8, "y&#95;ranked": 160}, "楽器": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "海洋動物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}}, "x&#95;generated": 100, "x&#95;ranked": 48, "y&#95;eligible": 728, "y&#95;ranked": 960} ／ 再開位置 candidate generation/audit/ranking ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
 
 [工程予定・Colab](main_experiment/notebooks/phase_01_preparation/README.md)
 
@@ -130,51 +130,51 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | Cue充足ペア | — |
 | 人手監査済み | — |
 | GitHub API残り枠（保存前の記録） | 500 / 500 |
-| API使用トークン | 384283 |
-| API費用 USD | 0.09770564999999998 |
+| API使用トークン | 453159 |
+| API費用 USD | 0.11177648999999998 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 6929231 |
+| 保存容量（bytes） | 7948975 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
 </details>
 
 <details>
-<summary>OpenAI API・Batch処理状況（108ジョブ）</summary>
+<summary>OpenAI API・Batch処理状況（110ジョブ）</summary>
 
 | API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
 |---|---:|---:|---:|---:|
 | standard | 0 | 0 | 0.000000 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
-| background | 131,405 | 252,878 | 0.097706 | 0.052436 |
+| background | 167,247 | 285,912 | 0.111776 | 0.007886 |
 
-**Batch / Background：実行・送信確認中 13 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 95**
+**Batch / Background：実行・送信確認中 2 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 108**
 
 
 run予算：20.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
-| 01&#95;concept&#95;candidates / bg-cedd755e3a8de21985008a69607037df | background | queued | 1 | 0 / 0 / 0 | resp&#95;0fd58ea9b6f56524006b20f13df18087d09045855166f3a4ab |
-| 01&#95;concept&#95;candidates / bg-6dcd36fa87389b03e175a14a397d1531 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0659c9337b4bfb36006b20eff6946087d0b5516cace06d6426 |
+| 01&#95;concept&#95;candidates / bg-cedd755e3a8de21985008a69607037df | background | collected | 1 | 1 / 0 / 0 | resp&#95;0fd58ea9b6f56524006b20f13df18087d09045855166f3a4ab |
+| 01&#95;concept&#95;candidates / bg-6be17f9e30befea12cf9a83a40e160ae | background | collected | 1 | 1 / 0 / 0 | resp&#95;04631f77555f637e006b20f11520b887d0be8e90578bc51ac3 |
+| 01&#95;concept&#95;candidates / bg-c5480488c9a52e84442d9878c05782f1 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0feab1405bf5e65f006b20f113059887d08d3bb05ddc64b515 |
+| 01&#95;concept&#95;candidates / bg-495384ae47b1ac881994dcb2896e7a46 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0ea857c9c3f7206d006b20f11130c887d08cdb33567c2c646f |
+| 01&#95;concept&#95;candidates / bg-d6f6ff5bbd95ad7f5e06ef7ae59eab6f | background | collected | 1 | 1 / 0 / 0 | resp&#95;07ce98c58728e154006b20f10f3f9087d09e3ee10ed841617e |
+| 01&#95;concept&#95;candidates / bg-b791521c42fcdc984c0b4a41d6fbef30 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0c40da51ee56e3e4006b20f0bf8a7487d0a0104d54396ee6a3 |
+| 01&#95;concept&#95;candidates / bg-f89fc42c90fec11eccf3cf477400dffb | background | collected | 1 | 1 / 0 / 0 | resp&#95;00b8cc60506d24a4006b20f0e8ce9887d0bd2f615fa95dc0c7 |
+| 01&#95;concept&#95;candidates / bg-b6a740e7a6e88ff7ed6054177c1a7445 | background | collected | 1 | 1 / 0 / 0 | resp&#95;024717c2b8969ed2006b20f0e6cd0c87d0bd87cda19fdb96af |
+| 01&#95;concept&#95;candidates / bg-f7aaf6b0909bde911d55d8e631f5130f | background | collected | 1 | 1 / 0 / 0 | resp&#95;01bdea26a09505a1006b20f0950fe087d09564047fcc3016d6 |
+| 01&#95;concept&#95;candidates / bg-efdeecb2a150833da43768ced0c85550 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0eafcf0e01854ff2006b20f0bd4d8487d09b280dd86680c504 |
+| 01&#95;concept&#95;candidates / bg-7ba80201e7ea928bb664556212161490 | background | collected | 1 | 1 / 0 / 0 | resp&#95;02fff8fc6cc89073006b20f04cbb8087d0a63a183714d03680 |
+| 01&#95;concept&#95;candidates / bg-85217cf423ffd3365c30b1ae5e15e109 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0d945756d1ac0694006b20f197086c87d09d26886a4ed5e24b |
+| 01&#95;concept&#95;candidates / bg-6fae4decac6076a344ca739ba8b82afd | background | collected | 1 | 1 / 0 / 0 | resp&#95;03acd57379135528006b20f02889c487d08a5a4ad962cb1242 |
+| 01&#95;concept&#95;candidates / bg-20dbc3372169e3139eb43d33af143ded | background | queued | 1 | 0 / 0 / 0 | resp&#95;02ad43c10daeefe5006b20f172fe6887d09a4119bde1671019 |
+| 01&#95;concept&#95;candidates / bg-6dcd36fa87389b03e175a14a397d1531 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0659c9337b4bfb36006b20eff6946087d0b5516cace06d6426 |
 | 01&#95;concept&#95;candidates / bg-0cea2f38ffef73b4b75f3fa78be7d531 | background | collected | 1 | 1 / 0 / 0 | resp&#95;040624c54418c939006b20efcfa89c87d09cb30d0bb2a29e88 |
-| 01&#95;concept&#95;candidates / bg-6be17f9e30befea12cf9a83a40e160ae | background | queued | 1 | 0 / 0 / 0 | resp&#95;04631f77555f637e006b20f11520b887d0be8e90578bc51ac3 |
-| 01&#95;concept&#95;candidates / bg-c5480488c9a52e84442d9878c05782f1 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0feab1405bf5e65f006b20f113059887d08d3bb05ddc64b515 |
-| 01&#95;concept&#95;candidates / bg-495384ae47b1ac881994dcb2896e7a46 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0ea857c9c3f7206d006b20f11130c887d08cdb33567c2c646f |
-| 01&#95;concept&#95;candidates / bg-d6f6ff5bbd95ad7f5e06ef7ae59eab6f | background | queued | 1 | 0 / 0 / 0 | resp&#95;07ce98c58728e154006b20f10f3f9087d09e3ee10ed841617e |
 | 01&#95;concept&#95;candidates / bg-f45047d2d30675ccbaf4dfe5f76ff984 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0e20d7d38846e776006b20efa82ff487d0b39106aec1ee6552 |
 | 01&#95;concept&#95;candidates / bg-66ed361406e06503fcc181a0a2ba45cf | background | collected | 1 | 1 / 0 / 0 | resp&#95;05dc527e435352b5006b20efa65a5c87d0a6bc6c2b8685f92a |
 | 01&#95;concept&#95;candidates / bg-3e57559600d1756a2b18d434bfddc891 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0d66d844f74b4e8a006b20efa46bd887d0b251519af90be284 |
 | 01&#95;concept&#95;candidates / bg-7273b40b8dec8490f10f89bc67f67940 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0484533468ed0235006b20ef55415c87d0a53515afe1ee606c |
-| 01&#95;concept&#95;candidates / bg-f89fc42c90fec11eccf3cf477400dffb | background | queued | 1 | 0 / 0 / 0 | resp&#95;00b8cc60506d24a4006b20f0e8ce9887d0bd2f615fa95dc0c7 |
-| 01&#95;concept&#95;candidates / bg-b6a740e7a6e88ff7ed6054177c1a7445 | background | queued | 1 | 0 / 0 / 0 | resp&#95;024717c2b8969ed2006b20f0e6cd0c87d0bd87cda19fdb96af |
-| 01&#95;concept&#95;candidates / bg-e94c805da21001e207576f79bfb889b7 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0353e749d5852abe006b20ef7f13cc87d0bab38d92f3807c62 |
-| 01&#95;concept&#95;candidates / bg-3d6f2401a66280f708b193d759a8f07c | background | collected | 1 | 1 / 0 / 0 | resp&#95;04706acf08cde6c9006b20ef7cbf4087d0a042302b15dd0676 |
-| 01&#95;concept&#95;candidates / bg-b791521c42fcdc984c0b4a41d6fbef30 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0c40da51ee56e3e4006b20f0bf8a7487d0a0104d54396ee6a3 |
-| 01&#95;concept&#95;candidates / bg-efdeecb2a150833da43768ced0c85550 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0eafcf0e01854ff2006b20f0bd4d8487d09b280dd86680c504 |
-| 01&#95;concept&#95;candidates / bg-d58b0073ecaf7f7f6298185c8deb256f | background | collected | 1 | 1 / 0 / 0 | resp&#95;08b408e508a9d638006b20ef7afd1487d0965a3b5c672c2613 |
-| 01&#95;concept&#95;candidates / bg-bb9899e64c6fe24f8ded674945119874 | background | collected | 1 | 1 / 0 / 0 | resp&#95;05dfb2302d34eedb006b20ef5367c887d0b047a323e28ef433 |
-| 01&#95;concept&#95;candidates / bg-f7aaf6b0909bde911d55d8e631f5130f | background | queued | 1 | 0 / 0 / 0 | resp&#95;01bdea26a09505a1006b20f0950fe087d09564047fcc3016d6 |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 

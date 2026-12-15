@@ -1,0 +1,675 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [],
+    "ambiguity": "Low in this context",
+    "audit": {
+      "id": "c05-05",
+      "missing_aliases": [],
+      "reason": "A familiar noun with a clear, broadly accurate definition.",
+      "verdict": "pass"
+    },
+    "category": "植物",
+    "clarity": "Clear everyday meaning",
+    "concreteness": "Highly concrete",
+    "definition": "Grass is a common type of plant with narrow leaves that often grows in lawns and fields.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar",
+    "generation_rank": 5,
+    "id": "c05-05",
+    "name": "grass",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-01",
+        "missing_aliases": [],
+        "reason": "A familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A tree is a tall plant with a woody trunk and branches.",
+      "dxy": 0.6944304704666138,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 1,
+      "id": "c05-05-y-01",
+      "name": "tree",
+      "pair_id": "c05-05-01",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bloom",
+        "blossom"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-02",
+        "missing_aliases": [
+          "blossom",
+          "bloom"
+        ],
+        "reason": "The definition is clear but too restrictive: flowers are not necessarily colorful, so this is not an accurate general definition. It is a noun and is not synonymous with grass or directly related to it by hypernymy or hyponymy.",
+        "verdict": "fail"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A flower is the colorful part of a plant that can produce seeds.",
+      "dxy": 0.6440490484237671,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 2,
+      "id": "c05-05-y-02",
+      "name": "flower",
+      "pair_id": "c05-05-02",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bush"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-03",
+        "missing_aliases": [],
+        "reason": "A familiar noun with a clear, broadly accurate definition. “Bush” is already listed as an alias; shrub is not synonymous with grass or directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A shrub is a woody plant that is shorter than most trees and has several stems.",
+      "dxy": 0.5916897654533386,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar",
+      "generation_rank": 3,
+      "id": "c05-05-y-03",
+      "name": "shrub",
+      "pair_id": "c05-05-03",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-04",
+        "missing_aliases": [],
+        "reason": "A familiar noun with a clear, broadly accurate everyday definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "Moss is a small, soft plant that often grows in damp places.",
+      "dxy": 0.570880115032196,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar",
+      "generation_rank": 4,
+      "id": "c05-05-y-04",
+      "name": "moss",
+      "pair_id": "c05-05-04",
+      "pos": "noun",
+      "rank": 17,
+      "token_diff": 1,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-05",
+        "missing_aliases": [],
+        "reason": "A familiar noun with a clear, accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A fern is a leafy plant that reproduces by spores instead of flowers or seeds.",
+      "dxy": 0.5939064025878906,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar",
+      "generation_rank": 5,
+      "id": "c05-05-y-05",
+      "name": "fern",
+      "pair_id": "c05-05-05",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "dirt"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-06",
+        "missing_aliases": [
+          "dirt"
+        ],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "Soil is the loose top layer of earth in which many plants grow.",
+      "dxy": 0.6399441957473755,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 6,
+      "id": "c05-05-y-06",
+      "name": "soil",
+      "pair_id": "c05-05-06",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 1,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-07",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A seed is a small part of a plant that can grow into a new plant.",
+      "dxy": 0.6049447655677795,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 7,
+      "id": "c05-05-y-07",
+      "name": "seed",
+      "pair_id": "c05-05-07",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-08",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A root is the part of a plant that usually grows underground and takes in water.",
+      "dxy": 0.6788657903671265,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 8,
+      "id": "c05-05-y-08",
+      "name": "root",
+      "pair_id": "c05-05-08",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-09",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A leaf is a flat plant part that usually grows from a stem or branch.",
+      "dxy": 0.4997735023498535,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 9,
+      "id": "c05-05-y-09",
+      "name": "leaf",
+      "pair_id": "c05-05-09",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-10",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A garden is an area where people grow plants, flowers, or vegetables.",
+      "dxy": 0.5749760866165161,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 10,
+      "id": "c05-05-y-10",
+      "name": "garden",
+      "pair_id": "c05-05-10",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-11",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A field is an open area of land, often used for farming or sports.",
+      "dxy": 0.5672830939292908,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 11,
+      "id": "c05-05-y-11",
+      "name": "field",
+      "pair_id": "c05-05-11",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "woodland",
+        "woods"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-12",
+        "missing_aliases": [
+          "woods",
+          "woodland"
+        ],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A forest is a large area of land covered mainly with trees.",
+      "dxy": 0.7086306810379028,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 12,
+      "id": "c05-05-y-12",
+      "name": "forest",
+      "pair_id": "c05-05-12",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-13",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A park is a public area of land kept for recreation and outdoor activities.",
+      "dxy": 0.6977658271789551,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 13,
+      "id": "c05-05-y-13",
+      "name": "park",
+      "pair_id": "c05-05-13",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "watering pot"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-14",
+        "missing_aliases": [
+          "watering pot"
+        ],
+        "reason": "A familiar noun with a clear, accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A watering can is a container with a spout used to pour water on plants.",
+      "dxy": 0.7316116094589233,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Familiar",
+      "generation_rank": 14,
+      "id": "c05-05-y-14",
+      "name": "watering can",
+      "pair_id": "c05-05-14",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "grass cutter",
+        "lawnmower",
+        "mower"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-15",
+        "missing_aliases": [
+          "lawnmower",
+          "grass cutter"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. “Mower” is already listed as an alias; lawn mower is not synonymous with grass or directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A lawn mower is a machine used to cut grass to an even height.",
+      "dxy": 0.4833638668060303,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 15,
+      "id": "c05-05-y-15",
+      "name": "lawn mower",
+      "pair_id": "c05-05-15",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-16",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A shovel is a tool with a broad blade used for digging or moving material.",
+      "dxy": 0.6626109480857849,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 16,
+      "id": "c05-05-y-16",
+      "name": "shovel",
+      "pair_id": "c05-05-16",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 1,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-17",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A fence is a barrier made of posts or panels that marks or encloses an area.",
+      "dxy": 0.7753311395645142,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar",
+      "generation_rank": 17,
+      "id": "c05-05-y-17",
+      "name": "fence",
+      "pair_id": "c05-05-17",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 1,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-18",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "Rain is water that falls from clouds in drops.",
+      "dxy": 0.7579185962677002,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 18,
+      "id": "c05-05-y-18",
+      "name": "rain",
+      "pair_id": "c05-05-18",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-19",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A dog is a common domesticated animal often kept as a companion.",
+      "dxy": 0.7858085036277771,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 19,
+      "id": "c05-05-y-19",
+      "name": "dog",
+      "pair_id": "c05-05-19",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "home"
+      ],
+      "ambiguity": "Low",
+      "audit": {
+        "id": "c05-05-y-20",
+        "missing_aliases": [
+          "home"
+        ],
+        "reason": "A very familiar noun with a clear, broadly accurate definition; it is neither synonymous with grass nor directly related to it by hypernymy or hyponymy.",
+        "verdict": "pass"
+      },
+      "category": "植物",
+      "clarity": "Clear everyday meaning",
+      "concreteness": "Highly concrete",
+      "definition": "A house is a building where people live.",
+      "dxy": 0.884261965751648,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar",
+      "generation_rank": 20,
+      "id": "c05-05-y-20",
+      "name": "house",
+      "pair_id": "c05-05-20",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c05-05",
+      "x_tokens": 1,
+      "y_tokens": 1
+    }
+  ]
+}
