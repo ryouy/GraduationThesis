@@ -1,0 +1,681 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [],
+    "ambiguity": "Low; usually means a large watercraft.",
+    "audit": {
+      "id": "c01-10",
+      "missing_aliases": [],
+      "reason": "Ship is a familiar noun, and the definition is clear and accurate as a general description.",
+      "verdict": "pass"
+    },
+    "category": "乗り物",
+    "clarity": "Clear.",
+    "concreteness": "High; a physical vehicle.",
+    "definition": "A ship is a large vessel that travels on water.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar.",
+    "generation_rank": 10,
+    "id": "c01-10",
+    "name": "ship",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "harbour"
+      ],
+      "ambiguity": "Low; a sheltered place for vessels.",
+      "audit": {
+        "id": "c01-10-y-01",
+        "missing_aliases": [
+          "harbour"
+        ],
+        "reason": "“Harbor” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical place.",
+      "definition": "A harbor is a sheltered place where ships can anchor.",
+      "dxy": 0.519956111907959,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 1,
+      "id": "c01-10-y-01",
+      "name": "harbor",
+      "pair_id": "c01-10-01",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a device used to secure a vessel.",
+      "audit": {
+        "id": "c01-10-y-02",
+        "missing_aliases": [],
+        "reason": "“Anchor” is a familiar noun, and the definition accurately describes its use. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical object.",
+      "definition": "An anchor is a heavy object used to hold a vessel in place.",
+      "dxy": 0.5510843396186829,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 2,
+      "id": "c01-10-y-02",
+      "name": "anchor",
+      "pair_id": "c01-10-02",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a coastal navigation tower.",
+      "audit": {
+        "id": "c01-10-y-03",
+        "missing_aliases": [],
+        "reason": "“Lighthouse” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical structure.",
+      "definition": "A lighthouse is a tower with a light that guides ships near the coast.",
+      "dxy": 0.5207151174545288,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 3,
+      "id": "c01-10-y-03",
+      "name": "lighthouse",
+      "pair_id": "c01-10-03",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "mariner",
+        "seafarer",
+        "seaman"
+      ],
+      "ambiguity": "Low; a shipboard worker.",
+      "audit": {
+        "id": "c01-10-y-04",
+        "missing_aliases": [
+          "seafarer",
+          "seaman",
+          "mariner"
+        ],
+        "reason": "“Sailor” is a familiar noun, and the definition is clear and broadly accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a person.",
+      "definition": "A sailor is a person who works on a ship.",
+      "dxy": 0.4808822274208069,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 4,
+      "id": "c01-10-y-04",
+      "name": "sailor",
+      "pair_id": "c01-10-04",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "skipper"
+      ],
+      "ambiguity": "Medium; the word has other uses, but this sense is clear.",
+      "audit": {
+        "id": "c01-10-y-05",
+        "missing_aliases": [
+          "skipper"
+        ],
+        "reason": "“Captain” is a familiar noun, and the definition accurately describes the ship-command sense. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear in this context.",
+      "concreteness": "High; a person with a role.",
+      "definition": "A captain is the person in command of a ship.",
+      "dxy": 0.4393780827522278,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 5,
+      "id": "c01-10-y-05",
+      "name": "captain",
+      "pair_id": "c01-10-05",
+      "pos": "noun",
+      "rank": 17,
+      "token_diff": 1,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "freight"
+      ],
+      "ambiguity": "Low; goods being transported.",
+      "audit": {
+        "id": "c01-10-y-06",
+        "missing_aliases": [
+          "freight"
+        ],
+        "reason": "“Cargo” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and concise.",
+      "concreteness": "High; physical goods.",
+      "definition": "Cargo is goods carried by a vehicle.",
+      "dxy": 0.5766458511352539,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 6,
+      "id": "c01-10-y-06",
+      "name": "cargo",
+      "pair_id": "c01-10-06",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a direction-finding instrument.",
+      "audit": {
+        "id": "c01-10-y-07",
+        "missing_aliases": [],
+        "reason": "“Compass” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical tool.",
+      "definition": "A compass is an instrument that shows direction.",
+      "dxy": 0.7070278525352478,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 7,
+      "id": "c01-10-y-07",
+      "name": "compass",
+      "pair_id": "c01-10-07",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; the word has several meanings.",
+      "audit": {
+        "id": "c01-10-y-08",
+        "missing_aliases": [],
+        "reason": "“Wave” is a familiar noun, and the definition accurately describes the water-surface sense. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear in this sense.",
+      "concreteness": "High; a visible natural phenomenon.",
+      "definition": "A wave is a moving ridge on the surface of water.",
+      "dxy": 0.5630693435668945,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 8,
+      "id": "c01-10-y-08",
+      "name": "wave",
+      "pair_id": "c01-10-08",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; the word has other meanings.",
+      "audit": {
+        "id": "c01-10-y-09",
+        "missing_aliases": [],
+        "reason": "“Dock” is a familiar noun. The definition describes a common loading-and-unloading sense, though “dock” also names other vessel-related structures or areas. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear in this sense.",
+      "concreteness": "High; a physical structure.",
+      "definition": "A dock is a structure where vessels can be loaded or unloaded.",
+      "dxy": 0.461073637008667,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 9,
+      "id": "c01-10-y-09",
+      "name": "dock",
+      "pair_id": "c01-10-09",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "sea"
+      ],
+      "ambiguity": "Low; a large body of salt water.",
+      "audit": {
+        "id": "c01-10-y-10",
+        "missing_aliases": [
+          "sea"
+        ],
+        "reason": "“Ocean” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and concise.",
+      "concreteness": "High; a natural geographic feature.",
+      "definition": "An ocean is a vast body of salt water.",
+      "dxy": 0.5889610052108765,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 10,
+      "id": "c01-10-y-10",
+      "name": "ocean",
+      "pair_id": "c01-10-10",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 1,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "chart"
+      ],
+      "ambiguity": "Low; a representation of a place.",
+      "audit": {
+        "id": "c01-10-y-11",
+        "missing_aliases": [
+          "chart"
+        ],
+        "reason": "“Map” is a familiar noun, but defining it as a drawing is too restrictive: maps can also be digital or otherwise not drawings. It is a noun and is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "fail"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical or printed representation.",
+      "definition": "A map is a drawing that shows the features of an area.",
+      "dxy": 0.8177425861358643,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 11,
+      "id": "c01-10-y-11",
+      "name": "map",
+      "pair_id": "c01-10-11",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "aeroplane",
+        "plane"
+      ],
+      "ambiguity": "Low; a powered flying vehicle.",
+      "audit": {
+        "id": "c01-10-y-12",
+        "missing_aliases": [
+          "plane"
+        ],
+        "reason": "“Airplane” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "An airplane is a powered vehicle that flies through the air.",
+      "dxy": 0.5363556146621704,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 12,
+      "id": "c01-10-y-12",
+      "name": "airplane",
+      "pair_id": "c01-10-12",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a rail-based form of transport.",
+      "audit": {
+        "id": "c01-10-y-13",
+        "missing_aliases": [],
+        "reason": "“Train” is a familiar noun, but trains are not necessarily pulled along a track; some are self-propelled. The definition is therefore too narrow. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "fail"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A train is a series of connected rail vehicles pulled along a track.",
+      "dxy": 0.5534114241600037,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 13,
+      "id": "c01-10-y-13",
+      "name": "train",
+      "pair_id": "c01-10-13",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bike"
+      ],
+      "ambiguity": "Low; a pedal-powered vehicle.",
+      "audit": {
+        "id": "c01-10-y-14",
+        "missing_aliases": [],
+        "reason": "“Bicycle” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A bicycle is a two-wheeled vehicle powered by pedaling.",
+      "dxy": 0.7187362909317017,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 14,
+      "id": "c01-10-y-14",
+      "name": "bicycle",
+      "pair_id": "c01-10-14",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 1,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a route for travel.",
+      "audit": {
+        "id": "c01-10-y-15",
+        "missing_aliases": [],
+        "reason": "“Road” is a familiar noun, and the definition is clear and broadly accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical route.",
+      "definition": "A road is a prepared route for vehicles to travel on.",
+      "dxy": 0.7016434669494629,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 15,
+      "id": "c01-10-y-15",
+      "name": "road",
+      "pair_id": "c01-10-15",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a constructed structure.",
+      "audit": {
+        "id": "c01-10-y-16",
+        "missing_aliases": [],
+        "reason": "“Building” is a familiar noun, and the definition is a clear, broadly accurate description. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and concise.",
+      "concreteness": "High; a physical structure.",
+      "definition": "A building is a structure with walls and a roof.",
+      "dxy": 0.7808521389961243,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 16,
+      "id": "c01-10-y-16",
+      "name": "building",
+      "pair_id": "c01-10-16",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a container for travel belongings.",
+      "audit": {
+        "id": "c01-10-y-17",
+        "missing_aliases": [],
+        "reason": "“Suitcase” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical object.",
+      "definition": "A suitcase is a case used for carrying clothes and other belongings while traveling.",
+      "dxy": 0.7428852915763855,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 17,
+      "id": "c01-10-y-17",
+      "name": "suitcase",
+      "pair_id": "c01-10-17",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 1,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; an aquatic animal.",
+      "audit": {
+        "id": "c01-10-y-18",
+        "missing_aliases": [],
+        "reason": "“Fish” is a familiar noun, and the definition is a clear, conventional description. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a living animal.",
+      "definition": "A fish is a cold-blooded animal that lives in water and breathes through gills.",
+      "dxy": 0.6986140608787537,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 18,
+      "id": "c01-10-y-18",
+      "name": "fish",
+      "pair_id": "c01-10-18",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "timepiece"
+      ],
+      "ambiguity": "Low; a timekeeping device.",
+      "audit": {
+        "id": "c01-10-y-19",
+        "missing_aliases": [
+          "timepiece"
+        ],
+        "reason": "“Clock” is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and concise.",
+      "concreteness": "High; a physical device.",
+      "definition": "A clock is a device that measures and displays time.",
+      "dxy": 0.8018385171890259,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 19,
+      "id": "c01-10-y-19",
+      "name": "clock",
+      "pair_id": "c01-10-19",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a common prepared food.",
+      "audit": {
+        "id": "c01-10-y-20",
+        "missing_aliases": [],
+        "reason": "“Sandwich” is a familiar noun, and the definition is clear and accurate for the ordinary sense. It is neither a synonym nor a direct hypernym or hyponym of “ship.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical food item.",
+      "definition": "A sandwich is food made by placing a filling between pieces of bread.",
+      "dxy": 0.8300998210906982,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 20,
+      "id": "c01-10-y-20",
+      "name": "sandwich",
+      "pair_id": "c01-10-20",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 1,
+      "x_id": "c01-10",
+      "x_tokens": 1,
+      "y_tokens": 2
+    }
+  ]
+}

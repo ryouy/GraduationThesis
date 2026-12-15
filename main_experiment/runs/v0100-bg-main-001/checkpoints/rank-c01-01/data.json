@@ -1,0 +1,687 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [
+      "auto",
+      "automobile",
+      "motorcar"
+    ],
+    "ambiguity": "Low; usually means a passenger road vehicle.",
+    "audit": {
+      "id": "c01-01",
+      "missing_aliases": [
+        "auto",
+        "motorcar"
+      ],
+      "reason": "Car is a familiar noun, and the definition is clear and broadly accurate for the usual passenger-road-vehicle sense.",
+      "verdict": "pass"
+    },
+    "category": "乗り物",
+    "clarity": "Very clear.",
+    "concreteness": "High; a physical vehicle.",
+    "definition": "A car is a road vehicle with an engine that carries a small number of people.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar.",
+    "generation_rank": 1,
+    "id": "c01-01",
+    "name": "car",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "coach"
+      ],
+      "ambiguity": "Low; usually refers to a passenger road vehicle.",
+      "audit": {
+        "id": "c01-01-y-01",
+        "missing_aliases": [
+          "coach"
+        ],
+        "reason": "Bus is a familiar noun, and the definition is clear and accurate for the usual passenger-vehicle sense. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A bus is a large road vehicle that carries many passengers.",
+      "dxy": 0.45578694343566895,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 1,
+      "id": "c01-01-y-01",
+      "name": "bus",
+      "pair_id": "c01-01-01",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bike",
+        "cycle"
+      ],
+      "ambiguity": "Low; usually refers to a pedal-powered vehicle.",
+      "audit": {
+        "id": "c01-01-y-02",
+        "missing_aliases": [
+          "cycle"
+        ],
+        "reason": "Bicycle is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a physical object.",
+      "definition": "A bicycle is a two-wheeled vehicle moved by pedaling.",
+      "dxy": 0.6069633960723877,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 2,
+      "id": "c01-01-y-02",
+      "name": "bicycle",
+      "pair_id": "c01-01-02",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 1,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "motorbike"
+      ],
+      "ambiguity": "Low; usually refers to a powered two-wheeled vehicle.",
+      "audit": {
+        "id": "c01-01-y-03",
+        "missing_aliases": [],
+        "reason": "Motorcycle is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A motorcycle is a two-wheeled motor vehicle ridden by one or two people.",
+      "dxy": 0.4857151508331299,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 3,
+      "id": "c01-01-y-03",
+      "name": "motorcycle",
+      "pair_id": "c01-01-03",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "lorry"
+      ],
+      "ambiguity": "Low; usually refers to a goods-carrying road vehicle.",
+      "audit": {
+        "id": "c01-01-y-04",
+        "missing_aliases": [],
+        "reason": "Truck is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and direct.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A truck is a motor vehicle designed to carry goods.",
+      "dxy": 0.4886152744293213,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 4,
+      "id": "c01-01-y-04",
+      "name": "truck",
+      "pair_id": "c01-01-04",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to a rail transport service or vehicle.",
+      "audit": {
+        "id": "c01-01-y-05",
+        "missing_aliases": [],
+        "reason": "Train is a familiar noun, but the definition is too restrictive: many trains use self-propelled cars and are not pulled by a locomotive. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "fail"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to picture.",
+      "concreteness": "High; a physical form of transport.",
+      "definition": "A train is a series of connected rail vehicles pulled by a locomotive.",
+      "dxy": 0.5131596922874451,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 5,
+      "id": "c01-01-y-05",
+      "name": "train",
+      "pair_id": "c01-01-05",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "aeroplane",
+        "plane"
+      ],
+      "ambiguity": "Low; usually refers to a fixed-wing aircraft.",
+      "audit": {
+        "id": "c01-01-y-06",
+        "missing_aliases": [],
+        "reason": "Airplane is a familiar noun, and the definition is clear and accurate for the usual fixed-wing sense. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "An airplane is a powered aircraft with wings that flies through the air.",
+      "dxy": 0.5353071093559265,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 6,
+      "id": "c01-01-y-06",
+      "name": "airplane",
+      "pair_id": "c01-01-06",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to a watercraft.",
+      "audit": {
+        "id": "c01-01-y-07",
+        "missing_aliases": [],
+        "reason": "Boat is a familiar noun, and the definition is clear and accurate for the usual sense, though boats vary in size. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and concise.",
+      "concreteness": "High; a physical object.",
+      "definition": "A boat is a small vessel used for traveling on water.",
+      "dxy": 0.44939374923706055,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 7,
+      "id": "c01-01-y-07",
+      "name": "boat",
+      "pair_id": "c01-01-07",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to a route for travel.",
+      "audit": {
+        "id": "c01-01-y-08",
+        "missing_aliases": [],
+        "reason": "Road is a familiar noun, and the definition is clear and broadly accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a visible physical route.",
+      "definition": "A road is a prepared route on land for vehicles and other travelers.",
+      "dxy": 0.5239697098731995,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 8,
+      "id": "c01-01-y-08",
+      "name": "road",
+      "pair_id": "c01-01-08",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to someone operating a vehicle.",
+      "audit": {
+        "id": "c01-01-y-09",
+        "missing_aliases": [],
+        "reason": "Driver is a familiar noun, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and direct.",
+      "concreteness": "High; a person.",
+      "definition": "A driver is a person who controls and operates a vehicle.",
+      "dxy": 0.4772639274597168,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 9,
+      "id": "c01-01-y-09",
+      "name": "driver",
+      "pair_id": "c01-01-09",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to a traveler who is not driving.",
+      "audit": {
+        "id": "c01-01-y-10",
+        "missing_aliases": [],
+        "reason": "Passenger is a familiar noun, and the definition is clear and accurate for the usual sense. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a person.",
+      "definition": "A passenger is a person traveling in a vehicle without operating it.",
+      "dxy": 0.4279225468635559,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 10,
+      "id": "c01-01-y-10",
+      "name": "passenger",
+      "pair_id": "c01-01-10",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "motor"
+      ],
+      "ambiguity": "Moderate; engines can power many kinds of machines.",
+      "audit": {
+        "id": "c01-01-y-11",
+        "missing_aliases": [],
+        "reason": "Engine is a familiar noun, and the definition is clear and broadly accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear, though the term has broad uses.",
+      "concreteness": "High; a physical machine.",
+      "definition": "An engine is a machine that produces power to move or operate something.",
+      "dxy": 0.48762965202331543,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 11,
+      "id": "c01-01-y-11",
+      "name": "engine",
+      "pair_id": "c01-01-11",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Moderate; the word can refer to different kinds of wheels.",
+      "audit": {
+        "id": "c01-01-y-12",
+        "missing_aliases": [],
+        "reason": "Wheel is a familiar noun, and the definition is clear and accurate for a common use. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to picture.",
+      "concreteness": "High; a physical object.",
+      "definition": "A wheel is a round object that turns around an axle to help something move.",
+      "dxy": 0.6449357271194458,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 12,
+      "id": "c01-01-y-12",
+      "name": "wheel",
+      "pair_id": "c01-01-12",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to a vehicle control.",
+      "audit": {
+        "id": "c01-01-y-13",
+        "missing_aliases": [],
+        "reason": "Steering wheel is a familiar noun phrase, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical object.",
+      "definition": "A steering wheel is a circular control used to turn a vehicle.",
+      "dxy": 0.6315939426422119,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 13,
+      "id": "c01-01-y-13",
+      "name": "steering wheel",
+      "pair_id": "c01-01-13",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "safety belt"
+      ],
+      "ambiguity": "Low; usually refers to a vehicle restraint.",
+      "audit": {
+        "id": "c01-01-y-14",
+        "missing_aliases": [],
+        "reason": "Seat belt is a familiar noun phrase, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and practical.",
+      "concreteness": "High; a physical object.",
+      "definition": "A seat belt is a safety strap that holds a person in a vehicle seat.",
+      "dxy": 0.5707056522369385,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 14,
+      "id": "c01-01-y-14",
+      "name": "seat belt",
+      "pair_id": "c01-01-14",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 1,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "stoplight",
+        "traffic signal"
+      ],
+      "ambiguity": "Low; usually refers to a road signal.",
+      "audit": {
+        "id": "c01-01-y-15",
+        "missing_aliases": [
+          "traffic signal"
+        ],
+        "reason": "Traffic light is a familiar noun phrase, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and easy to understand.",
+      "concreteness": "High; a visible physical device.",
+      "definition": "A traffic light is a signal that directs road users when to stop or go.",
+      "dxy": 0.6759999990463257,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 15,
+      "id": "c01-01-y-15",
+      "name": "traffic light",
+      "pair_id": "c01-01-15",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 1,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Moderate; it can mean a vehicle space or a repair business.",
+      "audit": {
+        "id": "c01-01-y-16",
+        "missing_aliases": [],
+        "reason": "Garage is a familiar noun, and the definition is clear and covers common vehicle-related uses. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear, with a few common uses.",
+      "concreteness": "High; a physical place.",
+      "definition": "A garage is a building or enclosed space used for storing or repairing vehicles.",
+      "dxy": 0.658305823802948,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 16,
+      "id": "c01-01-y-16",
+      "name": "garage",
+      "pair_id": "c01-01-16",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 1,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "filling station",
+        "petrol station",
+        "service station"
+      ],
+      "ambiguity": "Low; usually refers to a fuel-selling business.",
+      "audit": {
+        "id": "c01-01-y-17",
+        "missing_aliases": [
+          "service station"
+        ],
+        "reason": "Gas station is a familiar noun phrase, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and specific.",
+      "concreteness": "High; a physical place.",
+      "definition": "A gas station is a place where motorists can buy fuel for their vehicles.",
+      "dxy": 0.5778871774673462,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 17,
+      "id": "c01-01-y-17",
+      "name": "gas station",
+      "pair_id": "c01-01-17",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 1,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "car park",
+        "parking area"
+      ],
+      "ambiguity": "Low; usually refers to a vehicle parking area.",
+      "audit": {
+        "id": "c01-01-y-18",
+        "missing_aliases": [
+          "parking area"
+        ],
+        "reason": "Parking lot is a familiar noun phrase, and the definition is clear and accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and direct.",
+      "concreteness": "High; a physical place.",
+      "definition": "A parking lot is an area where vehicles can be left while not in use.",
+      "dxy": 0.6113312840461731,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 18,
+      "id": "c01-01-y-18",
+      "name": "parking lot",
+      "pair_id": "c01-01-18",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Moderate; mechanics may specialize in different machines.",
+      "audit": {
+        "id": "c01-01-y-19",
+        "missing_aliases": [],
+        "reason": "Mechanic is a familiar noun, and the definition is clear and accurate for common repair and maintenance work. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear and broadly accurate.",
+      "concreteness": "High; a person.",
+      "definition": "A mechanic is a person who repairs and maintains machines or vehicles.",
+      "dxy": 0.6600735783576965,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 19,
+      "id": "c01-01-y-19",
+      "name": "mechanic",
+      "pair_id": "c01-01-19",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Moderate; the term covers many energy sources.",
+      "audit": {
+        "id": "c01-01-y-20",
+        "missing_aliases": [],
+        "reason": "Fuel is a familiar noun, and the definition is clear and broadly accurate. It is neither a synonym nor a direct hypernym or hyponym of car.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear, though broad in scope.",
+      "concreteness": "Medium; a physical substance.",
+      "definition": "Fuel is a material that releases energy when burned or otherwise used.",
+      "dxy": 0.7190370559692383,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 20,
+      "id": "c01-01-y-20",
+      "name": "fuel",
+      "pair_id": "c01-01-20",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c01-01",
+      "x_tokens": 1,
+      "y_tokens": 1
+    }
+  ]
+}

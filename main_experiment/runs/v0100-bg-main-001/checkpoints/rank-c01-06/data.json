@@ -1,0 +1,687 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [
+      "lorry"
+    ],
+    "ambiguity": "Low; usually means a goods-carrying road vehicle.",
+    "audit": {
+      "id": "c01-06",
+      "missing_aliases": [],
+      "reason": "Truck is a familiar noun, and the definition is clear and accurate.",
+      "verdict": "pass"
+    },
+    "category": "乗り物",
+    "clarity": "Very clear.",
+    "concreteness": "High; a physical vehicle.",
+    "definition": "A truck is a large motor vehicle used for carrying goods.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar.",
+    "generation_rank": 6,
+    "id": "c01-06",
+    "name": "truck",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "coach"
+      ],
+      "ambiguity": "Low; usually means a passenger-carrying road vehicle.",
+      "audit": {
+        "id": "c01-06-y-01",
+        "missing_aliases": [],
+        "reason": "Bus is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A bus is a large road vehicle used for carrying passengers.",
+      "dxy": 0.4271564483642578,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 1,
+      "id": "c01-06-y-01",
+      "name": "bus",
+      "pair_id": "c01-06-01",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "auto",
+        "automobile",
+        "motorcar"
+      ],
+      "ambiguity": "Low; usually means a passenger motor vehicle.",
+      "audit": {
+        "id": "c01-06-y-02",
+        "missing_aliases": [
+          "auto",
+          "motorcar"
+        ],
+        "reason": "Car is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A car is a small motor vehicle designed mainly for carrying people.",
+      "dxy": 0.4665403366088867,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 2,
+      "id": "c01-06-y-02",
+      "name": "car",
+      "pair_id": "c01-06-02",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually means an enclosed road vehicle.",
+      "audit": {
+        "id": "c01-06-y-03",
+        "missing_aliases": [],
+        "reason": "Van is a familiar noun and the definition is clear, but vans can be classified as light trucks, so a direct hyponym relation to truck is plausible in some usages.",
+        "verdict": "uncertain"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A van is a road vehicle with an enclosed body used for carrying people or goods.",
+      "dxy": 0.37000536918640137,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_uncertain"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 3,
+      "id": "c01-06-y-03",
+      "name": "van",
+      "pair_id": "c01-06-03",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually means a set of vehicles traveling on rails.",
+      "audit": {
+        "id": "c01-06-y-04",
+        "missing_aliases": [],
+        "reason": "Train is a familiar noun, but the definition is too restrictive: some trains are self-propelled and are not pulled by a locomotive. It is not a direct synonym, hypernym, or hyponym of truck.",
+        "verdict": "fail"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical vehicle system.",
+      "definition": "A train is a series of connected rail vehicles pulled by a locomotive.",
+      "dxy": 0.5083417892456055,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 4,
+      "id": "c01-06-y-04",
+      "name": "train",
+      "pair_id": "c01-06-04",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "vessel"
+      ],
+      "ambiguity": "Low; usually means a large watercraft.",
+      "audit": {
+        "id": "c01-06-y-05",
+        "missing_aliases": [],
+        "reason": "Ship is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical vessel.",
+      "definition": "A ship is a large vessel that travels on water.",
+      "dxy": 0.563439130783081,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 5,
+      "id": "c01-06-y-05",
+      "name": "ship",
+      "pair_id": "c01-06-05",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "aeroplane",
+        "plane"
+      ],
+      "ambiguity": "Low; usually means a powered fixed-wing aircraft.",
+      "audit": {
+        "id": "c01-06-y-06",
+        "missing_aliases": [],
+        "reason": "Airplane is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical aircraft.",
+      "definition": "An airplane is a powered aircraft with fixed wings.",
+      "dxy": 0.690115213394165,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 6,
+      "id": "c01-06-y-06",
+      "name": "airplane",
+      "pair_id": "c01-06-06",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 1,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually means a farm vehicle for pulling equipment.",
+      "audit": {
+        "id": "c01-06-y-07",
+        "missing_aliases": [],
+        "reason": "Tractor is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A tractor is a powerful vehicle used for pulling farm equipment.",
+      "dxy": 0.40412694215774536,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 7,
+      "id": "c01-06-y-07",
+      "name": "tractor",
+      "pair_id": "c01-06-07",
+      "pos": "noun",
+      "rank": 17,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "motorbike"
+      ],
+      "ambiguity": "Low; usually means a motorized two-wheeled vehicle.",
+      "audit": {
+        "id": "c01-06-y-08",
+        "missing_aliases": [],
+        "reason": "Motorcycle is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A motorcycle is a two-wheeled motor vehicle.",
+      "dxy": 0.6263424158096313,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 8,
+      "id": "c01-06-y-08",
+      "name": "motorcycle",
+      "pair_id": "c01-06-08",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 1,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "bike"
+      ],
+      "ambiguity": "Low; usually means a pedal-powered two-wheeled vehicle.",
+      "audit": {
+        "id": "c01-06-y-09",
+        "missing_aliases": [],
+        "reason": "Bicycle is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A bicycle is a two-wheeled vehicle propelled by pedals.",
+      "dxy": 0.7131340503692627,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 9,
+      "id": "c01-06-y-09",
+      "name": "bicycle",
+      "pair_id": "c01-06-09",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 1,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "storehouse"
+      ],
+      "ambiguity": "Low; usually means a building for storing goods.",
+      "audit": {
+        "id": "c01-06-y-10",
+        "missing_aliases": [
+          "storehouse"
+        ],
+        "reason": "Warehouse is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical building.",
+      "definition": "A warehouse is a large building used for storing goods.",
+      "dxy": 0.5582148432731628,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 10,
+      "id": "c01-06-y-10",
+      "name": "warehouse",
+      "pair_id": "c01-06-10",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "freight"
+      ],
+      "ambiguity": "Low; usually means goods being transported.",
+      "audit": {
+        "id": "c01-06-y-11",
+        "missing_aliases": [],
+        "reason": "Cargo is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; physical goods.",
+      "definition": "Cargo is goods carried by a vehicle, ship, or aircraft.",
+      "dxy": 0.4639277458190918,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 11,
+      "id": "c01-06-y-11",
+      "name": "cargo",
+      "pair_id": "c01-06-11",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "cargo container",
+        "freight container",
+        "intermodal container"
+      ],
+      "ambiguity": "Low; usually means a standardized container for transporting goods.",
+      "audit": {
+        "id": "c01-06-y-12",
+        "missing_aliases": [
+          "cargo container",
+          "intermodal container"
+        ],
+        "reason": "Shipping container is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical object.",
+      "definition": "A shipping container is a large reusable box used to transport goods.",
+      "dxy": 0.4571267366409302,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 12,
+      "id": "c01-06-y-12",
+      "name": "shipping container",
+      "pair_id": "c01-06-12",
+      "pos": "noun",
+      "rank": 18,
+      "token_diff": 1,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "skid"
+      ],
+      "ambiguity": "Low; usually means a platform for handling goods.",
+      "audit": {
+        "id": "c01-06-y-13",
+        "missing_aliases": [
+          "skid"
+        ],
+        "reason": "Pallet is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical object.",
+      "definition": "A pallet is a flat platform used to store and move goods.",
+      "dxy": 0.6396294832229614,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 13,
+      "id": "c01-06-y-13",
+      "name": "pallet",
+      "pair_id": "c01-06-13",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 1,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "parcel"
+      ],
+      "ambiguity": "Low; usually means goods prepared for delivery.",
+      "audit": {
+        "id": "c01-06-y-14",
+        "missing_aliases": [],
+        "reason": "Package is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical object.",
+      "definition": "A package is an item or group of items wrapped or boxed for transport.",
+      "dxy": 0.6340266466140747,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 14,
+      "id": "c01-06-y-14",
+      "name": "package",
+      "pair_id": "c01-06-14",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "roadway"
+      ],
+      "ambiguity": "Low; usually means a route for vehicles.",
+      "audit": {
+        "id": "c01-06-y-15",
+        "missing_aliases": [
+          "roadway"
+        ],
+        "reason": "Road is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical surface.",
+      "definition": "A road is a prepared surface on which vehicles can travel.",
+      "dxy": 0.5410969257354736,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 15,
+      "id": "c01-06-y-15",
+      "name": "road",
+      "pair_id": "c01-06-15",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually means someone operating a vehicle.",
+      "audit": {
+        "id": "c01-06-y-16",
+        "missing_aliases": [],
+        "reason": "Driver is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a person.",
+      "definition": "A driver is a person who controls and operates a vehicle.",
+      "dxy": 0.5637654066085815,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 16,
+      "id": "c01-06-y-16",
+      "name": "driver",
+      "pair_id": "c01-06-16",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "motor"
+      ],
+      "ambiguity": "Medium; the word can refer to several kinds of power-producing machines.",
+      "audit": {
+        "id": "c01-06-y-17",
+        "missing_aliases": [],
+        "reason": "Engine is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical machine.",
+      "definition": "An engine is a machine that converts energy into mechanical power.",
+      "dxy": 0.6464673280715942,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 17,
+      "id": "c01-06-y-17",
+      "name": "engine",
+      "pair_id": "c01-06-17",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "tyre"
+      ],
+      "ambiguity": "Low; usually means the rubber covering on a vehicle wheel.",
+      "audit": {
+        "id": "c01-06-y-18",
+        "missing_aliases": [],
+        "reason": "Tire is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Very clear.",
+      "concreteness": "High; a physical object.",
+      "definition": "A tire is a rubber covering fitted around a wheel.",
+      "dxy": 0.6799925565719604,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 18,
+      "id": "c01-06-y-18",
+      "name": "tire",
+      "pair_id": "c01-06-18",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 1,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; it can refer to many energy sources.",
+      "audit": {
+        "id": "c01-06-y-19",
+        "missing_aliases": [],
+        "reason": "Fuel is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "Medium; it is a substance.",
+      "definition": "Fuel is a material burned or otherwise used to provide energy.",
+      "dxy": 0.7540527582168579,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 19,
+      "id": "c01-06-y-19",
+      "name": "fuel",
+      "pair_id": "c01-06-19",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; it can also refer to the goods or service involved.",
+      "audit": {
+        "id": "c01-06-y-20",
+        "missing_aliases": [],
+        "reason": "Delivery is a familiar noun, and the definition is clear and accurate. It is not a synonym, alias, or direct hypernym or hyponym of truck.",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "Low; it describes an event or service.",
+      "definition": "A delivery is the act of bringing goods to a person or place.",
+      "dxy": 0.5219221711158752,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 20,
+      "id": "c01-06-y-20",
+      "name": "delivery",
+      "pair_id": "c01-06-20",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 0,
+      "x_id": "c01-06",
+      "x_tokens": 1,
+      "y_tokens": 1
+    }
+  ]
+}
