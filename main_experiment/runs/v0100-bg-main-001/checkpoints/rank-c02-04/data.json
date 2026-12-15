@@ -1,0 +1,680 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [],
+    "ambiguity": "Low; clearly refers to a recognizable sea animal.",
+    "audit": {
+      "id": "c02-04",
+      "missing_aliases": [],
+      "reason": "The definition is clear, accurate, and familiar. The concept is a noun, and no obvious alternate name is missing.",
+      "verdict": "pass"
+    },
+    "category": "海洋動物",
+    "clarity": "High; the meaning is straightforward.",
+    "concreteness": "High; a visible, physical animal.",
+    "definition": "An octopus is a sea animal with a soft body and eight arms.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar to most English speakers.",
+    "generation_rank": 4,
+    "id": "c02-04",
+    "name": "octopus",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "calamari"
+      ],
+      "ambiguity": "Low; clearly refers to a familiar marine animal.",
+      "audit": {
+        "id": "c02-04-y-01",
+        "missing_aliases": [
+          "calamari"
+        ],
+        "reason": "The definition is clear and accurate for a familiar noun. Squid is distinct from octopus, with no synonym, alias, or direct hypernym/hyponym relation to it.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A squid is a sea animal with a soft body, eight arms, and two longer tentacles.",
+      "dxy": 0.24087584018707275,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 1,
+      "id": "c02-04-y-01",
+      "name": "squid",
+      "pair_id": "c02-04-01",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "cuttle"
+      ],
+      "ambiguity": "Low; clearly refers to a marine animal.",
+      "audit": {
+        "id": "c02-04-y-02",
+        "missing_aliases": [
+          "cuttle"
+        ],
+        "reason": "The definition clearly describes a cuttlefish and is accurate as a general description. It is a noun and distinct from octopus, with no direct hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is easy to understand.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A cuttlefish is a sea animal with a broad soft body and arms around its mouth.",
+      "dxy": 0.42008888721466064,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Moderate; less familiar than a squid.",
+      "generation_rank": 2,
+      "id": "c02-04-y-02",
+      "name": "cuttlefish",
+      "pair_id": "c02-04-02",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a shelled marine animal.",
+      "audit": {
+        "id": "c02-04-y-03",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate for a nautilus. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A nautilus is a sea animal with many tentacles and a coiled shell.",
+      "dxy": 0.48317354917526245,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Moderate; known to many but not commonly seen.",
+      "generation_rank": 3,
+      "id": "c02-04-y-03",
+      "name": "nautilus",
+      "pair_id": "c02-04-03",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "jellies",
+        "jelly"
+      ],
+      "ambiguity": "Low; clearly refers to a familiar marine animal.",
+      "audit": {
+        "id": "c02-04-y-04",
+        "missing_aliases": [
+          "jelly",
+          "jellies"
+        ],
+        "reason": "The definition is clear and accurate; calling a jellyfish a sea animal avoids the misconception that it is a fish. It is a noun and distinct from octopus.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A jellyfish is a sea animal with a soft, jellylike body and trailing tentacles.",
+      "dxy": 0.3609558343887329,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 4,
+      "id": "c02-04-y-04",
+      "name": "jellyfish",
+      "pair_id": "c02-04-04",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "anemone"
+      ],
+      "ambiguity": "Low; clearly refers to a marine animal.",
+      "audit": {
+        "id": "c02-04-y-05",
+        "missing_aliases": [
+          "anemone"
+        ],
+        "reason": "The definition clearly and accurately describes a sea anemone. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is easy to understand.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A sea anemone is a sea animal with a soft body and tentacles that attach to a surface.",
+      "dxy": 0.29484277963638306,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Moderate; commonly encountered in nature books and aquariums.",
+      "generation_rank": 5,
+      "id": "c02-04-y-05",
+      "name": "sea anemone",
+      "pair_id": "c02-04-05",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 4
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a familiar animal.",
+      "audit": {
+        "id": "c02-04-y-06",
+        "missing_aliases": [],
+        "reason": "The definition is clear and broadly accurate as a familiar description of a crab. It is a noun and distinct from octopus, with no direct hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A crab is a sea animal with a hard shell, eight legs, and two claws.",
+      "dxy": 0.41139233112335205,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 6,
+      "id": "c02-04-y-06",
+      "name": "crab",
+      "pair_id": "c02-04-06",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a familiar marine animal.",
+      "audit": {
+        "id": "c02-04-y-07",
+        "missing_aliases": [],
+        "reason": "The definition is clear and broadly accurate for a lobster. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A lobster is a sea animal with a hard shell, long feelers, and large claws.",
+      "dxy": 0.41197580099105835,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 7,
+      "id": "c02-04-y-07",
+      "name": "lobster",
+      "pair_id": "c02-04-07",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "prawn"
+      ],
+      "ambiguity": "Low; clearly refers to a small marine animal.",
+      "audit": {
+        "id": "c02-04-y-08",
+        "missing_aliases": [
+          "prawn"
+        ],
+        "reason": "The definition is clear and accurate as a general description of a shrimp. It is a noun and distinct from octopus, with no direct hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A shrimp is a small sea animal with a curved body and many legs.",
+      "dxy": 0.4543272852897644,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 8,
+      "id": "c02-04-y-08",
+      "name": "shrimp",
+      "pair_id": "c02-04-08",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a shelled animal.",
+      "audit": {
+        "id": "c02-04-y-09",
+        "missing_aliases": [],
+        "reason": "The definition is clear, but describing clams categorically as sea animals is too restrictive: clam species also occur in freshwater. It is a noun and is distinct from octopus.",
+        "verdict": "fail"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a physical animal, though often partly buried.",
+      "definition": "A clam is a sea animal with a soft body protected by two hinged shells.",
+      "dxy": 0.49825185537338257,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 9,
+      "id": "c02-04-y-09",
+      "name": "clam",
+      "pair_id": "c02-04-09",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "starfish"
+      ],
+      "ambiguity": "Low; clearly refers to a familiar marine animal.",
+      "audit": {
+        "id": "c02-04-y-10",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate. Sea star is a noun and is distinct from octopus; the listed alias, starfish, is already included.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A sea star is a sea animal with a flattened body and usually five arms.",
+      "dxy": 0.38244134187698364,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 10,
+      "id": "c02-04-y-10",
+      "name": "sea star",
+      "pair_id": "c02-04-10",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a familiar sea animal.",
+      "audit": {
+        "id": "c02-04-y-11",
+        "missing_aliases": [],
+        "reason": "The definition is clear, but not all sharks are large, so this is not accurate as a general definition. Shark is a noun and distinct from octopus.",
+        "verdict": "fail"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A shark is a large fish with a skeleton made of cartilage and a mouth full of teeth.",
+      "dxy": 0.5517662763595581,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 11,
+      "id": "c02-04-y-11",
+      "name": "shark",
+      "pair_id": "c02-04-11",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a familiar marine mammal.",
+      "audit": {
+        "id": "c02-04-y-12",
+        "missing_aliases": [],
+        "reason": "The definition is clear but overgeneralizes: dolphins do not all have a long snout, and some have markedly different body shapes. Dolphin is a noun and distinct from octopus.",
+        "verdict": "fail"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A dolphin is an intelligent sea mammal with a long snout and a curved fin on its back.",
+      "dxy": 0.4965158700942993,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 12,
+      "id": "c02-04-y-12",
+      "name": "dolphin",
+      "pair_id": "c02-04-12",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a marine mammal.",
+      "audit": {
+        "id": "c02-04-y-13",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate as a familiar general description of a whale. It is a noun and distinct from octopus, with no direct hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A whale is a very large sea mammal that breathes air through a blowhole.",
+      "dxy": 0.5537104606628418,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 13,
+      "id": "c02-04-y-13",
+      "name": "whale",
+      "pair_id": "c02-04-13",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "marine turtle"
+      ],
+      "ambiguity": "Low; clearly refers to a marine reptile.",
+      "audit": {
+        "id": "c02-04-y-14",
+        "missing_aliases": [
+          "marine turtle"
+        ],
+        "reason": "The definition is clear and accurate for a sea turtle. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A sea turtle is a marine reptile with flippers and a hard shell.",
+      "dxy": 0.48430633544921875,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 14,
+      "id": "c02-04-y-14",
+      "name": "sea turtle",
+      "pair_id": "c02-04-14",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "sea horse"
+      ],
+      "ambiguity": "Low; clearly refers to a small marine animal.",
+      "audit": {
+        "id": "c02-04-y-15",
+        "missing_aliases": [
+          "sea horse"
+        ],
+        "reason": "The definition is clear and accurate for a seahorse. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A seahorse is a small fish with an upright body and a curled tail.",
+      "dxy": 0.49870818853378296,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 15,
+      "id": "c02-04-y-15",
+      "name": "seahorse",
+      "pair_id": "c02-04-15",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a familiar marine mammal.",
+      "audit": {
+        "id": "c02-04-y-16",
+        "missing_aliases": [],
+        "reason": "The definition is clear and broadly accurate for a seal. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A seal is a sea mammal with flippers and a rounded body.",
+      "dxy": 0.5233647227287292,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 16,
+      "id": "c02-04-y-16",
+      "name": "seal",
+      "pair_id": "c02-04-16",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a familiar bird.",
+      "audit": {
+        "id": "c02-04-y-17",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate for a penguin. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A penguin is a flightless seabird with a black back and a white front.",
+      "dxy": 0.7669163942337036,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 17,
+      "id": "c02-04-y-17",
+      "name": "penguin",
+      "pair_id": "c02-04-17",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "croc"
+      ],
+      "ambiguity": "Low; clearly refers to a familiar reptile.",
+      "audit": {
+        "id": "c02-04-y-18",
+        "missing_aliases": [
+          "croc"
+        ],
+        "reason": "The definition is clear and accurate as a general description of a crocodile. It is a noun and distinct from octopus, with no direct hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A crocodile is a large reptile with a long snout, a powerful tail, and sharp teeth.",
+      "dxy": 0.5843257904052734,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "High; widely known.",
+      "generation_rank": 18,
+      "id": "c02-04-y-18",
+      "name": "crocodile",
+      "pair_id": "c02-04-18",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a familiar amphibian.",
+      "audit": {
+        "id": "c02-04-y-19",
+        "missing_aliases": [],
+        "reason": "The definition is clear and broadly accurate for a frog. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A frog is a small amphibian with long back legs for jumping and swimming.",
+      "dxy": 0.500839114189148,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 19,
+      "id": "c02-04-y-19",
+      "name": "frog",
+      "pair_id": "c02-04-19",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 1,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly refers to a familiar insect.",
+      "audit": {
+        "id": "c02-04-y-20",
+        "missing_aliases": [],
+        "reason": "The definition is clear and broadly accurate for a butterfly. It is a noun and distinct from octopus, with no direct synonym or hypernym/hyponym relation.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "High; the definition is straightforward.",
+      "concreteness": "High; a visible, physical animal.",
+      "definition": "A butterfly is an insect with large colorful wings and a slender body.",
+      "dxy": 0.6545060276985168,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very high; widely known.",
+      "generation_rank": 20,
+      "id": "c02-04-y-20",
+      "name": "butterfly",
+      "pair_id": "c02-04-20",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 1,
+      "x_id": "c02-04",
+      "x_tokens": 2,
+      "y_tokens": 3
+    }
+  ]
+}
