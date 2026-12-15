@@ -34,7 +34,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-15T07:14:05.216619+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-15T07:17:35.467891+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase_progress.svg)
 
@@ -133,7 +133,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | API使用トークン | 35849 |
 | API費用 USD | 0.00951755 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 422106 |
+| 保存容量（bytes） | 511173 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
