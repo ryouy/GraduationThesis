@@ -34,7 +34,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-15T07:09:17.157944+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-15T07:14:05.216619+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase_progress.svg)
 
@@ -130,10 +130,10 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | Cue充足ペア | — |
 | 人手監査済み | — |
 | GitHub API残り枠（保存前の記録） | 500 / 500 |
-| API使用トークン | 14807 |
-| API費用 USD | 0.00504749 |
+| API使用トークン | 35849 |
+| API費用 USD | 0.00951755 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 322546 |
+| 保存容量（bytes） | 422106 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -146,23 +146,23 @@ GitHub API上限：500回/60分（通常450回、保存予備50回）。未記�
 |---|---:|---:|---:|---:|
 | standard | 0 | 0 | 0.000000 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
-| background | 482 | 14,325 | 0.005047 | 0.015862 |
+| background | 10,820 | 25,029 | 0.009518 | 0.000000 |
 
-**Batch / Background：実行・送信確認中 4 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 5**
+**Batch / Background：実行・送信確認中 0 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 9**
 
 
 run予算：20.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
+| 01&#95;concept&#95;candidates / bg-acb28bba295bc71a327417411ad8cdb0 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0023464c23fe7be3006b20e734866c87d09487ebb68fbb5f6f |
+| 01&#95;concept&#95;candidates / bg-8f1cd87e3f3c2a4d09c3a8ebe4c16532 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0d93801e52c26827006b20e736869087d0a04f78b603e4a684 |
+| 01&#95;concept&#95;candidates / bg-415b40eff50323344491c961a934fa91 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0c91ba03aadfcee6006b20e7324ab487d08e1f55d0251051a9 |
+| 01&#95;concept&#95;candidates / bg-2a2a00ff2a7b70f1ce1dba5b1025417e | background | collected | 1 | 1 / 0 / 0 | resp&#95;0d7dff1180996834006b20e70c19b487d0a1ffb097ca62271d |
 | 01&#95;concept&#95;candidates / bg-241ddad45be96d0d71730602e6de997b | background | collected | 1 | 1 / 0 / 0 | resp&#95;0fe2c981c55ab8ec006b20e5bb4e2087d0bb3bdd68a244df7c |
-| 01&#95;concept&#95;candidates / bg-8f1cd87e3f3c2a4d09c3a8ebe4c16532 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0d93801e52c26827006b20e736869087d0a04f78b603e4a684 |
-| 01&#95;concept&#95;candidates / bg-acb28bba295bc71a327417411ad8cdb0 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0023464c23fe7be3006b20e734866c87d09487ebb68fbb5f6f |
-| 01&#95;concept&#95;candidates / bg-415b40eff50323344491c961a934fa91 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0c91ba03aadfcee6006b20e7324ab487d08e1f55d0251051a9 |
 | 01&#95;concept&#95;candidates / bg-2626535a2943a24c75c7c22ae554113e | background | collected | 1 | 1 / 0 / 0 | resp&#95;0f51cd8326b3f96e006b20e5c11e3c87d09a55e86bbf89d260 |
 | 01&#95;concept&#95;candidates / bg-1395b6ef1caece97ef1a5258e8aec318 | background | collected | 1 | 1 / 0 / 0 | resp&#95;06802cd17c797050006b20e5bf3adc87d0a4737bce7804cbd2 |
 | 01&#95;concept&#95;candidates / bg-e99f8075a40d2713914a5796af3fd08a | background | collected | 1 | 1 / 0 / 0 | resp&#95;0af8d3ab8a51b253006b20e5bd292087d0b277220945910f00 |
-| 01&#95;concept&#95;candidates / bg-2a2a00ff2a7b70f1ce1dba5b1025417e | background | queued | 1 | 0 / 0 / 0 | resp&#95;0d7dff1180996834006b20e70c19b487d0a1ffb097ca62271d |
 | 01&#95;concept&#95;candidates / bg-c480dfb952bc5e41d6c22271bceb3483 | background | collected | 1 | 1 / 0 / 0 | resp&#95;011aef554b99850f006b20e5b6fb0487d08150baad07106b11 |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
