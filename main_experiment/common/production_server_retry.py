@@ -18,8 +18,9 @@ def unresolved(jobs):
         (jid, cid) for jid, j in jobs.items()
         for cid in j.get("retryable_ids", []) if (jid, cid) not in covered]
 
-def prepare_server_retry(api, parent_id):
-    if api.cp.manifest.get("run_id") != RUN or getattr(api, "saved_only", False):
+def verify_server_error(api, parent_id):
+    """Return the request ID only for a verified empty failed response."""
+    if api.cp.manifest.get("run_id") != RUN:
         raise RuntimeError("recovery not authorized for this run")
     j = api.jobs[parent_id]
     if (j["step_id"] != STEP or j["mode"] != "background"
@@ -30,14 +31,23 @@ def prepare_server_retry(api, parent_id):
     cid = j["request_ids"][0]
     chunk = api.cp.manifest["chunks"][f"api-{parent_id}-{j['event']:04d}"]
     parts = sorted((a for a in chunk["artifacts"]
-                    if a["path"].split("/")[-1].startswith("output-")), key=lambda a:a["path"])
+                    if a["path"].split("/")[-1].startswith("output-")), key=lambda a: a["path"])
+    if not parts:
+        raise RuntimeError("missing failure evidence")
     rows = _rows(b"".join(api._read_artifact(a["path"], a["sha256"]) for a in parts))
-    if len(rows) != 1 or rows[0].get("custom_id") != cid:
+    if len(rows) != 1 or rows[0].get("custom_id") != cid or rows[0].get("error"):
         raise RuntimeError("saved failure identity mismatch")
     body = (rows[0].get("response") or {}).get("body") or {}
-    if (body.get("id") != j["response_id"] or body.get("status") != "failed"
+    if ((rows[0].get("response") or {}).get("status_code") != 200
+            or body.get("id") != j["response_id"] or body.get("status") != "failed"
             or (body.get("error") or {}).get("code") != "server_error" or body.get("output") != []):
         raise RuntimeError("not an empty server_error response")
+    return cid
+
+def prepare_server_retry(api, parent_id):
+    if getattr(api, "saved_only", False):
+        raise RuntimeError("saved-only run cannot retry")
+    cid = verify_server_error(api, parent_id)
     child = "bg-retry-" + sha256(json_bytes([parent_id, cid]))[:32]
     children = [k for k,v in api.jobs.items() if v.get("parent_job") == parent_id]
     if children:
