@@ -262,7 +262,9 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
                github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
                storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None,m015_approval=None,m019_approval=None,m019_target=None,saved_only=False,m020_execution_approval=None,
                resilience_upgrade=False,takeover=False,legacy_source_synced=False):
-    from .production_resilience import RUN as RES_RUN, OLD as RES_OLD, STEP as RES_STEP, upgraded, verify_code, migrate as migrate_resilience
+    from .production_resilience import (RUN as RES_RUN, OLD as RES_OLD, CAPACITY_OLD as RES_CAPACITY_OLD,
+                                        CAPACITY_APPROVAL, STEP as RES_STEP, upgraded, verify_code,
+                                        verify_capacity_code, migrate as migrate_resilience)
     if resilience_upgrade or takeover or legacy_source_synced:
         if (not resilience_upgrade or run_id!=RES_RUN or step!=RES_STEP or mode!="background" or
                 run_mode!="main" or storage_mode!="sqlite-git-v1" or not confirm_single_writer or
@@ -318,11 +320,16 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         raise ValueError("unknown storage mode")
     stored=json.loads(raw_manifest) if raw_manifest is not None else None
     prior_code=stored["code_commit"] if stored else code_commit
-    resilience_migration=bool(resilience_upgrade and stored and prior_code==RES_OLD and code_commit!=RES_OLD)
+    capacity_migration=bool(resilience_upgrade and stored and prior_code==RES_CAPACITY_OLD
+                            and code_commit!=prior_code and upgraded(stored))
+    resilience_migration=bool(resilience_upgrade and stored and
+                              ((prior_code==RES_OLD and code_commit!=RES_OLD) or capacity_migration))
     if resilience_upgrade:
         if not stored or (not resilience_migration and (prior_code!=code_commit or not upgraded(stored))):
             raise RuntimeError("正式02の元コード・移行履歴が不一致")
         verify_code(code_commit)
+        if capacity_migration or any(e.get("approval")==CAPACITY_APPROVAL for e in stored.get("transport_history",[])):
+            verify_capacity_code(code_commit)
     if takeover and not upgraded(stored) and not legacy_source_synced:
         raise RuntimeError("旧版は送信がGitHub未同期の可能性があります。前端末で新版を開始するか、前端末の全保存を確認してから引き継いでください")
     if is_m019_migrated(stored) and not saved_only and m020_execution_approval is None:
