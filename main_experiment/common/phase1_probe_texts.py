@@ -165,7 +165,10 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
         return None
     try:
         processed,history=text,None
-        if parser is duplicate_results:
+        if isinstance(p,Phase1) and p.cp.manifest.get("run_id")=="v0100-bg-main-001" and p.exists("transport-policy-0004"):
+            from .production_probe_recovery import recover_audit
+            processed,history=recover_audit(p,request_id,text,parser,rows)
+        elif parser is duplicate_results:
             try: parser(text,rows)
             except (ValueError,TypeError,KeyError):
                 if isinstance(p,Phase1) and getattr(p,"recovery_registry",None) is not None:
@@ -176,7 +179,11 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
                     if history is None: processed,history=m017_duplicate_response(text,request_id,rows)
         result=parser(processed,rows)
     except (ValueError,TypeError,KeyError) as exc:
-        if isinstance(p,Phase1): p.quarantine(request_id,text,exc,kind="duplicate_audit" if parser is duplicate_results else "probe_quality")
+        if isinstance(p,Phase1):
+            from .production_semantic_retry import defer
+            kind="duplicate_audit" if parser is duplicate_results else "probe_quality"
+            if defer(p,request_id,text,exc,kind): return None
+            p.quarantine(request_id,text,exc,kind=kind)
         raise ValueError(f"{request_id}: {exc}; raw_response_sha256={sha256(text.encode('utf-8'))}") from exc
     evidence=audit_evidence(text,request_id,[r["id"] for r in rows],"validated")
     if history is not None:
@@ -433,7 +440,12 @@ def process_pair(p,pair,mode,embedding,tokenizer,folder,external=()):
                 if text is None: all_ready=False;continue
                 try: arr=validate_response(text,"probe_generation",count=len(group))[0]["sentences"]
                 except (ValueError,KeyError,TypeError) as exc:
-                    if isinstance(p,Phase1): p.quarantine(key+"-gen",text,exc,kind="probe_generation")
+                    if isinstance(p,Phase1):
+                        from .production_semantic_retry import defer
+                        if defer(p,key+"-gen",text,exc,"probe_generation"):
+                            all_ready=False
+                            continue
+                        p.quarantine(key+"-gen",text,exc,kind="probe_generation")
                     raise
                 valid=isinstance(arr,list) and len(arr)==len(group)
                 part=[]
@@ -570,7 +582,12 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
     pairs=[(x,[]) for x in exploration_pairs(p,window)] if mode=="explore" else confirm_pairs(p)
     result={}
     for pair,prior in pairs:
-        result[pair["pair_id"]]=process_pair(p,pair,mode,embedding,tokenizer,folder,prior)
+        from .production_semantic_retry import RetryExhausted
+        try:
+            result[pair["pair_id"]]=process_pair(p,pair,mode,embedding,tokenizer,folder,prior)
+        except RetryExhausted as exc:
+            prior_counts=p.cp.manifest.get("steps",{}).get(STEP,{}).get("counts",{}).get("pair_counts",{}).get(mode+":"+pair["pair_id"],{})
+            result[pair["pair_id"]]={**prior_counts,"status":"recovery_wait","recovery_request":str(exc),"human_wait":0}
         if result[pair["pair_id"]]["status"] in {"systemic_stop","length_review_stop"}:
             break
     previous=p.cp.manifest.get("steps",{}).get(STEP,{}).get("counts",{}).get("pair_counts",{})
@@ -589,6 +606,7 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
     if config("experiment")["protocol"]=="0.100" and any(v["status"]=="running" for v in result.values()):
         status="running"
     if any(v["status"] in {"systemic_stop","length_review_stop"} for v in pair_counts.values()): status="paused"
+    if status=="running" and not any(v["status"]=="running" for v in result.values()) and any(v["status"]=="recovery_wait" for v in result.values()): status="paused"
     if mode=="confirm" and result and all(v["status"] in {"approved","rejected"} for v in result.values()) and status!="paused":
         status="completed"
     progress={"status":status,"target":None,"counts":{**totals,"mode":mode,"pair_counts":pair_counts,

@@ -72,7 +72,11 @@ class Phase1:
         policy=self.get("structured-output-policy-v1") if "structured-output-policy-v1" in self.cp.manifest.get("chunks",{}) else None
         enabled=policy=={"enabled":True,"version":"v1","approval_id":"M018"}
         if policy is not None and not enabled: raise RuntimeError("structured policy mismatch")
+        from .production_semantic_retry import resolve,verify_retry_intent
+        logical=cid
+        cid,attempt=resolve(self,cid)
         req=request(cid,prompt,max_output,structured=enabled)
+        verify_retry_intent(self,logical,cid,attempt,req)
         jobs=self.index.get(cid,[])
         if not jobs:
             if getattr(self,"saved_only",False):
@@ -250,7 +254,16 @@ def p_mode_mismatch(cp,mode):
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
                github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
-               storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None,m015_approval=None,m019_approval=None,m019_target=None,saved_only=False,m020_execution_approval=None):
+               storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None,m015_approval=None,m019_approval=None,m019_target=None,saved_only=False,m020_execution_approval=None,
+               resilience_upgrade=False,takeover=False,legacy_source_synced=False):
+    from .production_resilience import RUN as RES_RUN, OLD as RES_OLD, STEP as RES_STEP, upgraded, verify_code, migrate as migrate_resilience
+    if resilience_upgrade or takeover or legacy_source_synced:
+        if (not resilience_upgrade or run_id!=RES_RUN or step!=RES_STEP or mode!="background" or
+                run_mode!="main" or storage_mode!="sqlite-git-v1" or not confirm_single_writer or
+                resume is not True or api_budget!=20 or allow_transport_upgrade or saved_only or
+                any(v is not None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)) or
+                (legacy_source_synced and not takeover)):
+            raise RuntimeError("正式02の耐障害性更新・引継ぎ設定が不一致")
     from .m019_migration import RUN as M019_RUN, STEP as M019_STEP, EVENT as M019_EVENT
     if m019_approval is not None or saved_only or m020_execution_approval is not None:
         if (m019_approval!="M019" or m019_target!=code_commit or (saved_only==(m020_execution_approval is not None)) or
@@ -293,12 +306,19 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         if is_colab():
             raise RuntimeError("SQLite方式には永続ディスクが必要です。Colabでは --storage github を使用")
         print("ローカル保存を復元・GitHub同期状態を確認中",flush=True)
-        storage=LocalStorage(root/"storage"/safe_id(run_id),s["repository"],github_token,limiter,run_id,branch=s["branch"])
+        storage=LocalStorage(root/"storage"/safe_id(run_id),s["repository"],github_token,limiter,run_id,branch=s["branch"],takeover=takeover)
         raw_manifest=storage.read_bytes(storage.manifest_path,missing_ok=True)
     else:
         raise ValueError("unknown storage mode")
     stored=json.loads(raw_manifest) if raw_manifest is not None else None
     prior_code=stored["code_commit"] if stored else code_commit
+    resilience_migration=bool(resilience_upgrade and stored and prior_code==RES_OLD and code_commit!=RES_OLD)
+    if resilience_upgrade:
+        if not stored or (not resilience_migration and (prior_code!=code_commit or not upgraded(stored))):
+            raise RuntimeError("正式02の元コード・移行履歴が不一致")
+        verify_code(code_commit)
+    if takeover and not upgraded(stored) and not legacy_source_synced:
+        raise RuntimeError("旧版は送信がGitHub未同期の可能性があります。前端末で新版を開始するか、前端末の全保存を確認してから引き継いでください")
     if (stored and M019_EVENT in stored.get("chunks",{})) and not saved_only and m020_execution_approval is None:
         raise RuntimeError("M019 migrated run requires saved-only recovery")
     if m020_execution_approval is not None and (not stored or M019_EVENT not in stored.get("chunks",{})):
@@ -323,7 +343,13 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             step!=STEP or storage_mode!="sqlite-git-v1" or not confirm_single_writer or
             allow_transport_upgrade or m013_approval is not None or m014_approval is not None or stored is None):
             raise RuntimeError("M015承認対象外")
-    if prior_code!=code_commit and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
+    from .production_count_recovery import RUN as COUNT_RUN, OLD as COUNT_OLD, migrate as migrate_count
+    count_migration = (run_id==COUNT_RUN and prior_code==COUNT_OLD and prior_code!=code_commit and step=="01_concept_candidates" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
+    from .production_probe_recovery import OLD as PROBE_OLD, migrate as migrate_probe
+    probe_migration = (run_id==COUNT_RUN and prior_code==PROBE_OLD and prior_code!=code_commit and step=="02_probe_text_generation" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
+    from .production_semantic_retry import OLD as SEMANTIC_OLD, migrate as migrate_semantic
+    semantic_migration = (run_id==COUNT_RUN and prior_code==SEMANTIC_OLD and prior_code!=code_commit and step=="02_probe_text_generation" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
+    if prior_code!=code_commit and not resilience_migration and not count_migration and not probe_migration and not semantic_migration and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
         raise RuntimeError("固定コードcommitが不一致。承認済み移行設定を確認")
     # Validate resume intent before claiming; claim may advance the local revision.
     has_settings=bool(stored and stored.get("chunks",{}).get("phase1-run-settings"))
@@ -377,7 +403,15 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             history=cp.manifest.get("transport_history",[])
             if not history or history[0]["from_code"]!=original["code_commit"] or history[-1]["to_code"]!=prior_code:
                 raise RuntimeError("コード移行履歴の不一致")
-        if m020_execution_approval is not None:
+        if resilience_migration:
+            changed=migrate_resilience(cp,code_commit)
+        elif count_migration:
+            changed=migrate_count(p,code_commit,raw=raw_manifest,original=original)
+        elif probe_migration:
+            changed=migrate_probe(p,code_commit,raw=raw_manifest,original=original)
+        elif semantic_migration:
+            changed=migrate_semantic(p,code_commit,raw=raw_manifest,original=original)
+        elif m020_execution_approval is not None:
             from .m019_migration import authorize_execution
             authorize_execution(p,code_commit,approval=m020_execution_approval)
             storage.sync(force=True)
