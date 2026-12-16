@@ -90,8 +90,7 @@ def migrate(phase, target, *, raw, original):
         "config_sha256": config_digest(),
     }
     cp.save_batch([{"chunk_id": EVENT, "step_id": STEP,
-                    "artifacts": {"data.json": json_bytes(event),
-                                  "previous_manifest.json": previous},
+                    "artifacts": {"data.json": json_bytes(event)},
                     "units": 0}], transport_event=event)
     storage.sync(force=True)
     require(storage.pending_count() == 0, "migration publication failed")
