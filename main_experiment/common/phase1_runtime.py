@@ -276,7 +276,10 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
                github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
                storage_mode="sqlite-git-v1",confirm_single_writer=False,m013_approval=None,m014_approval=None,m015_approval=None,m019_approval=None,m019_target=None,saved_only=False,m020_execution_approval=None,
-               resilience_upgrade=False,takeover=False,legacy_source_synced=False):
+               resilience_upgrade=False,takeover=False,legacy_source_synced=False,server_retry_approval=None):
+    from .production_server_retry_migration import APPROVAL as SERVER_RETRY_APPROVAL, OLD as SERVER_RETRY_OLD, migrate as migrate_server_retry
+    if server_retry_approval is not None and server_retry_approval != SERVER_RETRY_APPROVAL:
+        raise RuntimeError("server retry approval mismatch")
     from .production_resilience import (RUN as RES_RUN, OLD as RES_OLD, CAPACITY_OLD as RES_CAPACITY_OLD,
                                         CAPACITY_APPROVAL, STEP as RES_STEP, upgraded, verify_code,
                                         verify_capacity_code, migrate as migrate_resilience)
@@ -377,7 +380,20 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
     probe_migration = (run_id==COUNT_RUN and prior_code==PROBE_OLD and prior_code!=code_commit and step=="02_probe_text_generation" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
     from .production_semantic_retry import OLD as SEMANTIC_OLD, migrate as migrate_semantic
     semantic_migration = (run_id==COUNT_RUN and prior_code==SEMANTIC_OLD and prior_code!=code_commit and step=="02_probe_text_generation" and mode=="background" and run_mode=="main" and storage_mode=="sqlite-git-v1" and confirm_single_writer and api_budget==20 and not saved_only and not allow_transport_upgrade and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval)))
-    if prior_code!=code_commit and not resilience_migration and not count_migration and not probe_migration and not semantic_migration and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
+    server_retry_migration = (
+        server_retry_approval == SERVER_RETRY_APPROVAL
+        and prior_code == SERVER_RETRY_OLD and prior_code != code_commit
+        and run_id == "v0100-bg-main-001" and step == "02_probe_text_generation"
+        and mode == "background" and run_mode == "main"
+        and storage_mode == "sqlite-git-v1" and confirm_single_writer
+        and resume is True and api_budget == 20 and not saved_only
+        and not allow_transport_upgrade and not resilience_upgrade
+        and all(v is None for v in (m013_approval,m014_approval,m015_approval,m019_approval,m020_execution_approval))
+    )
+    if server_retry_approval is not None and not (server_retry_migration or
+            (prior_code == code_commit and run_id == "v0100-bg-main-001")):
+        raise RuntimeError("server retry only supports approved migration or exact-code resume")
+    if prior_code!=code_commit and not server_retry_migration and not resilience_migration and not count_migration and not probe_migration and not semantic_migration and not allow_transport_upgrade and m013_approval is None and m014_approval is None and m015_approval is None and m019_approval is None:
         raise RuntimeError("固定コードcommitが不一致。承認済み移行設定を確認")
     # Validate resume intent before claiming; claim may advance the local revision.
     has_settings=bool(stored and stored.get("chunks",{}).get("phase1-run-settings"))
@@ -431,7 +447,9 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
             history=cp.manifest.get("transport_history",[])
             if not history or history[0]["from_code"]!=original["code_commit"] or history[-1]["to_code"]!=prior_code:
                 raise RuntimeError("コード移行履歴の不一致")
-        if resilience_migration:
+        if server_retry_migration:
+            changed=migrate_server_retry(p,code_commit,raw=raw_manifest,original=original)
+        elif resilience_migration:
             changed=migrate_resilience(cp,code_commit)
         elif count_migration:
             changed=migrate_count(p,code_commit,raw=raw_manifest,original=original)
