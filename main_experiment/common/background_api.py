@@ -225,11 +225,15 @@ class BackgroundScheduler:
             if done["status"]==COLLECTED: actions["collected"].append(jid)
         return {**actions,"queue":self.snapshot()}
 
+    def _unresolved_failures(self):
+        from .production_server_retry import unresolved
+        return unresolved(self.manager.jobs)
+
     def fill(self,step,requests):
         actions={"route":"background","submitted":[],"blocked":[]}
         if self.snapshot()["ambiguous_ids"]:
             return {**actions,"blocked":["manual_reconciliation_required"],"queue":self.snapshot()}
-        if any(j.get("retryable_ids") or j.get("unknown_ids") for j in self.manager.jobs.values()):
+        if self._unresolved_failures():
             if not self.snapshot()["active"] and not self.snapshot()["terminal_uncollected"]:
                 raise RuntimeError("保存済みの失敗・結果不明ジョブを確認してください")
             return {**actions,"blocked":["failed_or_unknown_result"],"queue":self.snapshot()}
