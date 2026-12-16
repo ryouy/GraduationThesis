@@ -123,5 +123,83 @@ class ServerRetryTest(unittest.TestCase):
         self.assertEqual(unresolved(api.jobs), [(PARENT, CID)])
 
 
+class MigrationTest(unittest.TestCase):
+    def setup_migration(self):
+        from main_experiment.common.production_server_retry_migration import OLD, PARENT
+        from main_experiment.common.validation import json_bytes
+        api = fixture()
+        manifest = {
+            "run_id": RUN, "mode": "main", "code_commit": OLD,
+            "config_sha256": "test-config", "api_budget_usd": 20,
+            "transport_history": [{"sequence": 7, "to_code": OLD}],
+            "steps": {"01_concept_candidates": {"status": "completed"}},
+            "api_jobs": api.jobs,
+            "chunks": api.cp.manifest["chunks"],
+        }
+        manifest["chunks"]["phase1-run-settings"] = {"artifacts": []}
+        storage = SimpleNamespace(
+            claimed=True, pending_count=Mock(return_value=0),
+            _get=Mock(return_value="base"),
+            _read_git=Mock(return_value=json_bytes(manifest)),
+            sync=Mock(),
+        )
+        cp = SimpleNamespace(
+            manifest=manifest, storage=storage, path="run/manifest.json",
+            verify=Mock(return_value=True), save_batch=Mock(),
+        )
+        api.cp = cp
+        phase = SimpleNamespace(cp=cp, api=api)
+        return phase, json_bytes(manifest)
+
+    def test_migration_preserves_existing_manifest_and_jobs(self):
+        from unittest.mock import patch
+        from main_experiment.common import production_server_retry_migration as migration
+        phase, raw = self.setup_migration()
+        initial_jobs = json.dumps(phase.api.jobs, sort_keys=True)
+        target = "a" * 40
+        with patch.object(migration, "verify_code"), patch.object(
+            migration, "config_digest", return_value="test-config"
+        ):
+            changed = migration.migrate(
+                phase, target, raw=raw, original={"api_budget_usd": 20}
+            )
+        self.assertTrue(changed)
+        phase.cp.save_batch.assert_called_once()
+        args, kwargs = phase.cp.save_batch.call_args
+        self.assertEqual(kwargs["transport_event"]["from_code"], migration.OLD)
+        self.assertEqual(kwargs["transport_event"]["to_code"], target)
+        self.assertEqual(kwargs["transport_event"]["sequence"], 8)
+        self.assertEqual(kwargs["transport_event"]["approval"], migration.APPROVAL)
+        self.assertEqual(json.dumps(phase.api.jobs, sort_keys=True), initial_jobs)
+        phase.cp.storage.sync.assert_called_once_with(force=True)
+
+    def test_migration_refuses_pending_writes(self):
+        from unittest.mock import patch
+        from main_experiment.common import production_server_retry_migration as migration
+        phase, raw = self.setup_migration()
+        phase.cp.storage.pending_count.return_value = 1
+        with patch.object(migration, "verify_code"), patch.object(
+            migration, "config_digest", return_value="test-config"
+        ), self.assertRaises(RuntimeError):
+            migration.migrate(
+                phase, "a" * 40, raw=raw, original={"api_budget_usd": 20}
+            )
+        phase.cp.save_batch.assert_not_called()
+        phase.cp.storage.sync.assert_not_called()
+
+    def test_migration_refuses_changed_failure_identity(self):
+        from unittest.mock import patch
+        from main_experiment.common import production_server_retry_migration as migration
+        phase, raw = self.setup_migration()
+        phase.api.jobs[PARENT]["response_id"] = "wrong"
+        with patch.object(migration, "verify_code"), patch.object(
+            migration, "config_digest", return_value="test-config"
+        ), self.assertRaises(RuntimeError):
+            migration.migrate(
+                phase, "a" * 40, raw=raw, original={"api_budget_usd": 20}
+            )
+        phase.cp.save_batch.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
