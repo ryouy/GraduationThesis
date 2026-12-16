@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from types import SimpleNamespace
 
 from main_experiment.common.validation import config_digest, select_config_profile
@@ -13,6 +13,7 @@ from main_experiment.common.local_storage import LocalStorage, SyncError
 from main_experiment.common.background_api import BackgroundAPI, BackgroundScheduler, MAIN_RUN
 from main_experiment.common.batch_api_client import make_request
 from main_experiment.common.production_resilience import OLD, migrate, upgraded
+from main_experiment.common.phase1_runtime import is_m019_migrated, open_phase
 
 STEP="02_probe_text_generation"
 CODE="a"*40
@@ -223,6 +224,41 @@ class ResilienceTest(unittest.TestCase):
         self.assertEqual({k:after["chunks"][k] for k in before["chunks"]},before["chunks"])
         self.assertEqual(after["code_commit"],CODE)
         self.assertEqual(self.client.create_calls,1)
+
+class StartupGuardTest(unittest.TestCase):
+    def setUp(self):
+        select_config_profile("v0100")
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    @staticmethod
+    def snapshot(run,mode,code):
+        return {"run_id":run,"mode":mode,"code_commit":code,
+                "chunks":{"phase1-run-settings":{"step_id":"01_concept_candidates"},"transport-policy-0005":{}},
+                "transport_history":[{"sequence":5,"approval":"researcher-02-semantic-retry-20261215"}]}
+
+    def start(self,stored,*,resilience=False):
+        storage=Mock()
+        storage.read_bytes.return_value=json.dumps(stored).encode()
+        storage.claim.side_effect=RuntimeError("CLAIM_REACHED")
+        with patch("main_experiment.common.phase1_runtime.LocalStorage",return_value=storage), patch("main_experiment.common.production_resilience.verify_code"):
+            return open_phase(run_id=stored["run_id"],code_commit=CODE,step=STEP,mode="background",
+                              model_size="0.5B",resume=True,scope={},api_budget=20 if resilience else 1,
+                              max_active_batches=10,queue_limit=200000,external_tokens=40000,
+                              confirmed_idle=False,ledger_dir=self.tmp.name,github_token="dummy",api_key="dummy",
+                              run_mode=stored["mode"],confirm_single_writer=True,resilience_upgrade=resilience)
+
+    def test_formal_sequence_five_does_not_trigger_test_recovery_gate(self):
+        formal=self.snapshot(MAIN_RUN,"main",OLD)
+        self.assertFalse(is_m019_migrated(formal))
+        with self.assertRaisesRegex(RuntimeError,"CLAIM_REACHED"):
+            self.start(formal,resilience=True)
+
+    def test_integration_sequence_five_still_requires_saved_only(self):
+        integration=self.snapshot("v0100-bg-integration-001","test",CODE)
+        self.assertTrue(is_m019_migrated(integration))
+        with self.assertRaisesRegex(RuntimeError,"M019 migrated run requires saved-only recovery"):
+            self.start(integration)
 
 if __name__=="__main__":
     unittest.main()
