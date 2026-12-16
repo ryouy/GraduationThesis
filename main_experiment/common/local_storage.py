@@ -14,6 +14,10 @@ from .validation import safe_id,safe_path,sha256,json_bytes
 from .github_storage import git_blob_sha,HeadConflict
 from .dashboard import progress_files
 
+MAX_ARTIFACT_BYTES = 10_000_000
+FORMAL_MANIFEST_MAX_BYTES = 80_000_000
+FORMAL_RUN_ROOT = "main_experiment/runs/v0100-bg-main-001"
+
 class SyncError(RuntimeError):
     pass
 
@@ -218,8 +222,12 @@ class LocalStorage:
         if expected_head!=self.head():
             raise HeadConflict("ローカルsnapshot競合")
         for path,data in files.items():
-            if not safe_path(path).startswith(self.root+"/") or not isinstance(data,bytes) or len(data)>10_000_000:
+            if not safe_path(path).startswith(self.root+"/") or not isinstance(data,bytes):
                 raise ValueError("run外または不正な成果物")
+            limit = (FORMAL_MANIFEST_MAX_BYTES if self.root == FORMAL_RUN_ROOT
+                     and path == self.manifest_path else MAX_ARTIFACT_BYTES)
+            if len(data) > limit:
+                raise ValueError(f"成果物サイズ上限: {path} ({len(data)} > {limit} bytes)")
             if "/checkpoints/" in path:
                 old=self.read_bytes(path,missing_ok=True)
                 if old is not None and old!=data:
