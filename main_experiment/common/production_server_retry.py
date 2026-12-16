@@ -47,6 +47,9 @@ def verify_server_error(api, parent_id):
 def prepare_server_retry(api, parent_id):
     if getattr(api, "saved_only", False):
         raise RuntimeError("saved-only run cannot retry")
+    history = api.cp.manifest.get("transport_history", [])
+    if not history or history[-1].get("approval") != "researcher-02-server-retry":
+        raise RuntimeError("approved server retry migration required")
     cid = verify_server_error(api, parent_id)
     child = "bg-retry-" + sha256(json_bytes([parent_id, cid]))[:32]
     children = [k for k,v in api.jobs.items() if v.get("parent_job") == parent_id]
