@@ -34,7 +34,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-16T16:47:39.299464+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-16T16:48:27.448608+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase_progress.svg)
 
@@ -134,7 +134,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | API使用トークン | 2632361 |
 | API費用 USD | 0.6322106700000001 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 54729415 |
+| 保存容量（bytes） | 54747546 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -156,6 +156,12 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
+| 02&#95;probe&#95;text&#95;generation / bg-874789bf9841547ed95f6c6e2ed9c56d | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0c6d794eb907e9eb006b22bf91992487d0a394142c0ffe30c1 |
+| 02&#95;probe&#95;text&#95;generation / bg-5d1b914ba4d133b711156d63ae4594ab | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;00dd2b798e391db3006b22bf81748087d0b36f9f0fc519bcd5 |
+| 02&#95;probe&#95;text&#95;generation / bg-902c4704bfba22569a8eef855bd39d64 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;083bf487b79e2ed4006b22bf5fd01087d083d4a6782b5be4e3 |
+| 02&#95;probe&#95;text&#95;generation / bg-3f706ab44f663a013a88d8cb09fc5f8e | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;069df42e12135d68006b22bf5008bc87d0941e11ed18948743 |
+| 02&#95;probe&#95;text&#95;generation / bg-de7eee8488c15c71d0cbc4df9c473b30 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0453acd27b2ed10f006b22bf2f8ae487d0bb84de59eb0d8c71 |
+| 02&#95;probe&#95;text&#95;generation / bg-74a89b741d1b77587b307f19535f81a9 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0ca464fe0fafdc1d006b22bf1fc76887d0a1d1464d7a569ba9 |
 | 02&#95;probe&#95;text&#95;generation / bg-b6e7e8f331a48eea6927890ae9c2b33d | background | queued | 1 | 0 / 0 / 0 | resp&#95;077d73e2c67d13c9006b22c0a9a61887d0b4c958c9be0c4ed3 |
 | 02&#95;probe&#95;text&#95;generation / bg-69032b28a76db9b1a77cbb3b92e4d987 | background | queued | 1 | 0 / 0 / 0 | resp&#95;078975b7d3b78f1b006b22c099bad087d09e74b769b107c475 |
 | 02&#95;probe&#95;text&#95;generation / bg-208d47d9586c455ee3651c523e02ab32 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0eaefd69bc7a021a006b22bf3fbdd887d0b2533f4cfb3f973f |
@@ -170,12 +176,6 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 | 02&#95;probe&#95;text&#95;generation / bg-a661c785b255edaf270e077d1048b5e5 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0dd5720137ffca5b006b22bccffe2887d080892618f33f69be |
 | 02&#95;probe&#95;text&#95;generation / bg-cebf491e4076d5d84c3470ae4aee968d | background | collected | 1 | 1 / 0 / 0 | resp&#95;0cd61de4dc2862d2006b22bc677fd487d0b4d97446e4566ad8 |
 | 02&#95;probe&#95;text&#95;generation / bg-5dad457576bb202b595ccafe8e208c99 | background | queued | 1 | 0 / 0 / 0 | resp&#95;02fbf3964eb1b6f6006b22c0551e8c87d09b586947e51e4e42 |
-| 02&#95;probe&#95;text&#95;generation / bg-741ea408288c97d3934a573917dc4ed9 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0928cdfbdb23d3bc006b22c0443f9c87d0a1a60a2eff99ab5b |
-| 02&#95;probe&#95;text&#95;generation / bg-53c90aebab26e9637e588057dc268942 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0a23332bb39b9bb7006b22c034d36487d0bcafa4ec93a46cdc |
-| 02&#95;probe&#95;text&#95;generation / bg-1c2f364fb9a5c9994a5690307376a47e | background | queued | 1 | 0 / 0 / 0 | resp&#95;0c57795edf46744b006b22c024892087d0b851f9ad60573ac2 |
-| 02&#95;probe&#95;text&#95;generation / bg-3c88be34e619ef63165ef1416234d1a7 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0b052deace618623006b22c013641887d0a4d7695021352747 |
-| 02&#95;probe&#95;text&#95;generation / bg-09725bbce5ff8db9a3d931ab3692a087 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0e1d89c185adcd09006b22c002db0887d086b74d342d76e7e3 |
-| 02&#95;probe&#95;text&#95;generation / bg-09122bed78eb072cd390dff541e9f13d | background | queued | 1 | 0 / 0 / 0 | resp&#95;0a8522749df34998006b22bff34f7487d08195f763f0315eca |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
