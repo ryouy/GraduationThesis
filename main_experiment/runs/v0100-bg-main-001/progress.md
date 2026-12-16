@@ -2,7 +2,7 @@
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-16T17:41:22.149901+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-16T17:42:15.949839+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -99,31 +99,43 @@
 | Cue充足ペア | — |
 | 人手監査済み | — |
 | GitHub API残り枠（保存前の記録） | 500 / 500 |
-| API使用トークン | 2850429 |
-| API費用 USD | 0.6847467900000006 |
+| API使用トークン | 2852423 |
+| API費用 USD | 0.6851666500000007 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 58901219 |
+| 保存容量（bytes） | 58955349 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
 </details>
 
 <details>
-<summary>OpenAI API・Batch処理状況（1615ジョブ）</summary>
+<summary>OpenAI API・Batch処理状況（1616ジョブ）</summary>
 
 | API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
 |---|---:|---:|---:|---:|
 | standard | 0 | 0 | 0.000000 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
-| background | 1,117,512 | 1,732,917 | 0.684747 | 0.100660 |
+| background | 1,118,505 | 1,733,918 | 0.685167 | 0.101373 |
 
-**Batch / Background：実行・送信確認中 38 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 1577**
+**Batch / Background：実行・送信確認中 38 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 1578**
 
 
 run予算：20.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
+| 02&#95;probe&#95;text&#95;generation / bg-8d73eea8c3e6657910064a7e3f56decc | background | submitting | 1 | 0 / 0 / 0 | — |
+| 02&#95;probe&#95;text&#95;generation / bg-4508250a2ef72ff3adc986900929e3e6 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;06988f953b83b2c6006b22cc37505487d0800a753d47f24c29 |
+| 02&#95;probe&#95;text&#95;generation / bg-2d48bc3faf8daef6c96efd1c54892d4f | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;04ff07533b880a0a006b22cc25f9d887d081f6e8ccd8f0ee76 |
+| 02&#95;probe&#95;text&#95;generation / bg-e19c61229927ac09d0537265c04346b5 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0a608007e74336af006b22cc1627d087d0a6c360cf3e21a791 |
+| 02&#95;probe&#95;text&#95;generation / bg-860eb9c26a850f1884dc17a3f15cc227 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;02ae543fd58c0333006b22cc05f2ec87d0b14267720b92407b |
+| 02&#95;probe&#95;text&#95;generation / bg-4956eddc8824a5eaa6916111bf391603 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;07875e3dccac981b006b22cbf4f2e487d0a11ac217ff0f0aea |
+| 02&#95;probe&#95;text&#95;generation / bg-c7bef407efc8969b7644db5a6e4e1b47 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;06fc4ef1581ef0ed006b22cbe4a76887d0bf1e709776a7819d |
+| 02&#95;probe&#95;text&#95;generation / bg-9f53c92de7598ab0f47457dcd0a5e046 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0a4263aaa375eb5b006b22cbd281c887d0972c5df01b606845 |
+| 02&#95;probe&#95;text&#95;generation / bg-a7683e28a17b4a125d44481732571882 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0a90e67b57d22503006b22cb93c9a487d0a201b9019fe42c78 |
+| 02&#95;probe&#95;text&#95;generation / bg-a50d4868bd4dcad94c62167c310dd008 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;00cb66faef3f0da4006b22cb81e63087d090e9cffa7800056d |
+| 02&#95;probe&#95;text&#95;generation / bg-f9983e41d1958eca9ab69565bf571c66 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;05219a0098e4423f006b22cb71464c87d0b5c7594d99a12460 |
+| 02&#95;probe&#95;text&#95;generation / bg-8fe6cb1a039f5e2008288301e039d3cc | background | collected | 1 | 1 / 0 / 0 | resp&#95;01dead0c7dd67f9b006b22ca53166487d0a5bb856ac38497d6 |
 | 02&#95;probe&#95;text&#95;generation / bg-35db02cb798ef2c87c6126cae429c2c7 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0932826941fb4a20006b22cd406d5887d097088e474ac8905c |
 | 02&#95;probe&#95;text&#95;generation / bg-5c8298d805020858e4ca08af24bc7c0e | background | queued | 1 | 0 / 0 / 0 | resp&#95;04c0edb079962894006b22cd2f432487d09d54b0f7607a6c72 |
 | 02&#95;probe&#95;text&#95;generation / bg-b08ae96714abaa4e0455d594ef469835 | background | queued | 1 | 0 / 0 / 0 | resp&#95;09b10963daa248d9006b22cd1f92b887d0be1a7d381ffcf804 |
@@ -132,18 +144,6 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 | 02&#95;probe&#95;text&#95;generation / bg-023428994104c45e243bfbceaf8f05ac | background | queued | 1 | 0 / 0 / 0 | resp&#95;006bfb04f991e96f006b22ccec432487d0a89df62c978d7a37 |
 | 02&#95;probe&#95;text&#95;generation / bg-b3033b8d53af0d5504e7a3f83093f141 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0c22407c03c3d43b006b22ccdbfa2c87d0bdc5eee76d015a66 |
 | 02&#95;probe&#95;text&#95;generation / bg-14cd2ad2d92d00028106c3df6662cee3 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0cdd35c900e5555e006b22cccb6f2c87d093b163b309b72c47 |
-| 02&#95;probe&#95;text&#95;generation / bg-b23dc5a1eb8551691544eec99fba39f9 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0586c3ef48554376006b22ccbaf00087d0ac368afaf5f44a82 |
-| 02&#95;probe&#95;text&#95;generation / bg-dae77c6ec60673626afc66222d42548e | background | queued | 1 | 0 / 0 / 0 | resp&#95;0e3b5c70fd8a7c87006b22cca9eb6087d096796f7ab7eacf80 |
-| 02&#95;probe&#95;text&#95;generation / bg-7231a39758dbd894dc0d4ed1cd35b80e | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;03eb8f0b1d661834006b22cb60864c87d0a8e39990197c45fd |
-| 02&#95;probe&#95;text&#95;generation / bg-56a6bb5a937a17339f0a74c5a5749d5e | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;08c29f0c0964984b006b22cb4fbb2087d09a04456f59046d44 |
-| 02&#95;probe&#95;text&#95;generation / bg-8662ef72305f388abcf7bb25b1a2e1f0 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0b6870da6c08a1bb006b22cb3ea67c87d091c29f81b70f220b |
-| 02&#95;probe&#95;text&#95;generation / bg-b50e2658d66194338a74741f6d256b03 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0f392dd7f5e5f0b6006b22cb2bd9bc87d0a8400aba91c2b278 |
-| 02&#95;probe&#95;text&#95;generation / bg-01924adfe8480f2070a297b08f8bfea8 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;036368708c47c8c6006b22cb1afed487d0a9621ddeb8ce0f0e |
-| 02&#95;probe&#95;text&#95;generation / bg-2f1d06f3c5f373382c4ed0fa2bbdf0fe | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;095b7d730cc0764c006b22cb0a856087d0b2f0f2d01d75f8ce |
-| 02&#95;probe&#95;text&#95;generation / bg-325dc7da8a9797abd108dcedeff97504 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0ae4140d8a81bbfc006b22cafa298487d0affdb5185f2d09dd |
-| 02&#95;probe&#95;text&#95;generation / bg-cd789c2dcb0aa1f6ceacdd68ea06cda7 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;09547a62c7d5cb97006b22cab91a3887d0a607eaec4ad3c099 |
-| 02&#95;probe&#95;text&#95;generation / bg-7935122e9fa57342119229e36ad6351b | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0561c49c0282f4c9006b22caa7c8fc87d096eb529b4bf6224c |
-| 02&#95;probe&#95;text&#95;generation / bg-e8a6f6e78296fb8ff80df0d504a1760d | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0af20c64ed15cea1006b22ca96ba9087d092dea5014cf5ff8b |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
