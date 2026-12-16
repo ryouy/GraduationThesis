@@ -14,7 +14,7 @@ Macの既存リポジトリを `git pull` で更新。VS Code / Jupyterで [01](
 
 01の完了後、[02](notebooks/phase_01_preparation/02_probe_text_generation_v0100_production.ipynb) をRun All。同じrun・固定コード・共有予算を使用。人手監査CSVが表示されたら判定を記入し、同じNotebookを再実行する。探索は32学習＋16評価文/ラベル、独立確認は候補集合固定後に新規32文/ラベル。
 
-2026-12-16: 正式02の耐障害性更新。実行中だった固定コードからの運用上の変更のみを記録して移行する。生成・監査・採択条件は変更しない。02 Notebookは固定実行ブランチ `master/production-resilience-20261216` から指定SHAを取得する。
+2026-12-16: 正式02の耐障害性更新。実行中だった固定コードからの運用上の変更のみを記録して移行する。生成・監査・採択条件は変更しない。M019の停止判定は専用統合試験runに限定し、正式runの同番号の履歴を誤認しない。02 Notebookは固定実行ブランチ `master/production-resilience-m019-guard-20261216` から指定SHAを取得する。
 
 ### Macの切り替え（学校 → 自宅、または逆）
 
