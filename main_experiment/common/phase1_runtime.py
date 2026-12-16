@@ -111,6 +111,21 @@ class Phase1:
             self.results_cache[jid]={r["custom_id"]:r for r in self.api.results(jid)}
         row=self.results_cache[jid][cid]
         if row["status"]!="success":
+            # Only an explicitly migrated formal run may prepare a retry.
+            from .production_server_retry import prepare_server_retry
+            if (self.cp.manifest.get("run_id")=="v0100-bg-main-001"
+                    and self.step=="02_probe_text_generation" and self.mode=="background"
+                    and not getattr(self,"saved_only",False)
+                    and self.cp.manifest.get("transport_history",[])
+                    and self.cp.manifest["transport_history"][-1].get("approval")=="researcher-02-server-retry"
+                    and row["status"]=="failed"):
+                try:
+                    prepare_server_retry(self.api,jid)
+                except (RuntimeError,ValueError) as exc:
+                    self.blocked.append("server retry refused: "+str(exc))
+                    return None
+                self.refresh_index()
+                return None
             self.blocked.append(row["status"]+": "+cid+" / "+jid)
             return None
         if enabled:
