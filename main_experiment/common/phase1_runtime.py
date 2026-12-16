@@ -251,6 +251,12 @@ class Phase1:
 def p_mode_mismatch(cp,mode):
     return any(j["mode"]!=mode for j in cp.manifest.get("api_jobs",{}).values()) or any(v!=mode for v in cp.manifest.get("transport_policy",{}).values())
 
+def is_m019_migrated(stored):
+    # Transport chunk IDs are sequence numbers within each run, not globally
+    # unique migration identifiers. The formal run also has policy-0005.
+    from .m019_migration import RUN, EVENT
+    return bool(stored and stored.get("run_id")==RUN and stored.get("mode")=="test" and EVENT in stored.get("chunks",{}))
+
 def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget,
                max_active_batches,queue_limit,external_tokens,confirmed_idle,ledger_dir,
                github_token,api_key,run_mode="test",exclusive_standard=False,allow_transport_upgrade=False,
@@ -319,9 +325,9 @@ def open_phase(*,run_id,code_commit,step,mode,model_size,resume,scope,api_budget
         verify_code(code_commit)
     if takeover and not upgraded(stored) and not legacy_source_synced:
         raise RuntimeError("旧版は送信がGitHub未同期の可能性があります。前端末で新版を開始するか、前端末の全保存を確認してから引き継いでください")
-    if (stored and M019_EVENT in stored.get("chunks",{})) and not saved_only and m020_execution_approval is None:
+    if is_m019_migrated(stored) and not saved_only and m020_execution_approval is None:
         raise RuntimeError("M019 migrated run requires saved-only recovery")
-    if m020_execution_approval is not None and (not stored or M019_EVENT not in stored.get("chunks",{})):
+    if m020_execution_approval is not None and not is_m019_migrated(stored):
         raise RuntimeError("M020 execution requires completed M019 migration")
     if saved_only and stored is None:
         raise RuntimeError("M019 existing run required")
