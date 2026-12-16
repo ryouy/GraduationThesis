@@ -1,3 +1,3 @@
-# 実行データ
+# 実験データ
 
-現在、本実験run・技術テストrunは存在しません。各runの manifest.json と不変チェックポイントを共通コードが作成します。大容量データはReleaseに格納し、manifestにasset ID、SHA-256、サイズを記録します。過去runを上書きしません。
+正式run：`v0100-bg-main-001`。保存済みmanifestを正本とし、過去runは正式進捗に含めない。大容量成果物はGitHub Releasesに保存する。

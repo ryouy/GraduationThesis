@@ -38,6 +38,8 @@ def report(phase,result,emit=print):
         emit("NOTEBOOK_PROGRESS "+json.dumps(data,ensure_ascii=False))
     if counts.get("human_wait"):
         emit(f"人手監査待ち: {counts['human_wait']} 件")
+    if q.get("retrieve_deferred"):
+        emit(f"API取得保留: {q['retrieve_deferred']} 件（同じResponse IDで再確認、予約保持）")
 
 def stop_reason(phase,result):
     p=result["progress"]
@@ -48,8 +50,6 @@ def stop_reason(phase,result):
         if getattr(phase,"mode","batch")=="background" and (q["active"] or q["terminal_uncollected"]):
             return None
         return "API失敗・未確定結果。保存済みIDとエラーを確認してください: "+str(p.get("errors") or phase.blocked)
-    if getattr(phase,"preparation_stop",False) and (q["active"] or q["terminal_uncollected"]):
-        return None
     if getattr(phase,"mode","batch")=="background" and (q["active"] or q["terminal_uncollected"]):
         return None
     if p["status"] in {"completed","paused","audit_wait","error","rejected"}:
@@ -82,7 +82,11 @@ def _run_automatic(phase,tick,*,automatic=True,interval=300,sleep=time.sleep,emi
             last=tick()
             cycles+=1
             report(phase,last,emit)
-            sync_phase(phase,emit=emit)
+            # Publish every completed formal-02 tick as well as paid-submit
+            # boundaries, so a second Mac recovers audit decisions and outputs
+            # promptly. Other runs retain their existing sync interval.
+            formal=phase.cp.manifest.get("run_id")=="v0100-bg-main-001" and getattr(phase,"mode",None)=="background"
+            sync_phase(phase,force=formal,emit=emit)
             reason=stop_reason(phase,last)
             if reason:
                 sync_phase(phase,force=True,emit=emit)

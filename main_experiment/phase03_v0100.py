@@ -1,4 +1,6 @@
 """03 v0.100 GPU extraction; independent run, immutable input snapshots."""
+import csv
+import hashlib
 import io
 import json
 import re
@@ -25,6 +27,9 @@ def artifact(storage, manifest, key, ref, name="data.json"):
         raise ValueError("成果物参照不一致")
     a=hits[0]
     raw=storage.read_bytes(a["path"],ref=ref) if a["kind"]=="git" else storage.download_asset(a["asset_id"])
+    if a["kind"]=="git" and a.get("git_blob_sha") is not None:
+        blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+        if blob!=a["git_blob_sha"]: raise ValueError("Git blob hash不一致")
     if len(raw)!=a["bytes"] or sha256(raw)!=a["sha256"]:
         raise ValueError("成果物hash不一致")
     return raw
@@ -45,13 +50,19 @@ def validate_rows(data,pid,mode):
         raise ValueError("重複入力")
     return sorted(rows,key=lambda r:r["slot_id"])
 
-def load_source(storage,run,ref,mode):
+def load_source(storage,run,ref,mode,*,verify_csv=False):
     if not run.startswith("v0100-") or not re.fullmatch("[0-9a-f]{40}",ref):
         raise ValueError("固定新版入力が必要")
     raw=storage.read_bytes("main_experiment/runs/"+safe_id(run)+"/manifest.json",ref=ref)
     m=json.loads(raw)
     if m["run_id"]!=run or m.get("protocol")!="0.100" or m.get("contract_version")!="phase1-v0.1":
         raise ValueError("入力run契約不一致")
+    if mode not in ("explore","confirm") or (verify_csv and (m.get("schema")!=1 or m.get("mode") not in ("main","test"))):
+        raise ValueError("入力manifest mode/schema不一致")
+    if m.get("synthetic_test_only") and (m["mode"]!="test" or not run.startswith("v0100-demo-03-")):
+        raise ValueError("デモ入力の混入")
+    if run=="v0100-bg-main-001" and m["mode"]!="main":
+        raise ValueError("正式run mode不一致")
     prefix="probe-approved-"+mode+"-"
     allowed=None
     if mode=="confirm":
@@ -67,6 +78,18 @@ def load_source(storage,run,ref,mode):
         pid=safe_id(key[len(prefix):])
         data=json.loads(artifact(storage,m,key,ref))
         rows=validate_rows(data,pid,mode)
+        if verify_csv:
+            table=list(csv.DictReader(io.StringIO(artifact(storage,m,key,ref,"probe_texts.csv").decode("utf-8"))))
+            if len(table)!=len(rows) or len({r["id"] for r in table})!=len(rows):
+                raise ValueError("02 CSV件数/ID不一致")
+            by_id={r["id"]:r for r in table}
+            for r in rows:
+                c=by_id.get(r["id"],{})
+                if any(c.get(k)!=str(r[k]) for k in ("id","slot_id","pair_id","split","label","style","text","quality_status")) or c.get("user_prompt")!=r["text"] or c.get("concept")!=data["pair"]["x" if r["label"]=="X" else "y"]["name"]:
+                    raise ValueError("02 JSON/CSV不一致")
+            artifact(storage,m,key,ref,"history.csv")
+            if data.get("counts",{}).get("approved")!=len(rows):
+                raise ValueError("承認件数不一致")
         if rec["step_id"]!="02_probe_text_generation" or rec["units"]!=len(rows):
             raise ValueError("02承認記録不一致")
         if allowed is not None:
@@ -98,14 +121,17 @@ def load_source(storage,run,ref,mode):
 def load_model():
     import torch, transformers
     from transformers import AutoTokenizer,AutoModelForCausalLM
+    from huggingface_hub import snapshot_download
+    from pathlib import Path
     if not torch.cuda.is_available(): raise RuntimeError("Colab GPUが必要")
     torch.backends.cuda.matmul.allow_tf32=False
     torch.backends.cudnn.allow_tf32=False
-    t=AutoTokenizer.from_pretrained(MODEL,revision=REV,use_fast=True,trust_remote_code=False)
-    m=AutoModelForCausalLM.from_pretrained(MODEL,revision=REV,torch_dtype=torch.float32,attn_implementation="eager",trust_remote_code=False).cuda().eval()
-    require_revision(m.config._commit_hash,t.init_kwargs.get("_commit_hash",REV))
+    snapshot=Path(snapshot_download(repo_id=MODEL,revision=REV,allow_patterns=["*.json","*.safetensors","*.txt","*.model","*.jinja"])).resolve()
+    require_revision(snapshot.name,snapshot.name)
+    t=AutoTokenizer.from_pretrained(str(snapshot),use_fast=True,local_files_only=True,trust_remote_code=False)
+    m=AutoModelForCausalLM.from_pretrained(str(snapshot),torch_dtype=torch.float32,attn_implementation="eager",local_files_only=True,trust_remote_code=False).cuda().eval()
     if (m.config.num_hidden_layers,m.config.hidden_size)!=(24,896): raise ValueError("モデル形状不一致")
-    env={"model":MODEL,"model_revision":REV,"tokenizer_revision":REV,"chat_template_sha256":sha256(json_bytes(t.chat_template)),"dtype":"float32","attention":"eager","torch":torch.__version__,"transformers":transformers.__version__}
+    env={"model":MODEL,"model_revision":REV,"tokenizer_revision":REV,"chat_template_sha256":sha256(json_bytes(t.chat_template)),"dtype":"float32","attention":"eager","torch":torch.__version__,"transformers":transformers.__version__,"gpu":torch.cuda.get_device_name(0),"cuda":torch.version.cuda}
     return m,t,env
 
 def extract_batch(model,tokenizer,rows):
@@ -167,7 +193,7 @@ class Progress:
         elapsed=time.monotonic()-self.begin
         speed=self.new/elapsed if elapsed and self.new else None
         remaining=sum(self.total.values())-len(self.done)
-        self.emit(dict(status=status,saved=len(self.done),total=sum(self.total.values()),splits={s:(self.count[s],self.total[s]) for s in ("train","explore","confirm")},elapsed=round(elapsed,1),speed=speed,eta=remaining/speed if speed and status not in ("error","stopped") else None,last_save=self.last_save,**extra))
+        self.emit(dict(status=status,saved=len(self.done),total=sum(self.total.values()),splits={s:(self.count[s],self.total[s]) for s in ("train","explore","confirm")},elapsed=round(elapsed,1),speed=speed,eta=remaining/speed if speed and status not in ("error","stopped") else None,last_save=self.last_save,updated=time.strftime("%H:%M:%S"),**extra))
 
 def run(cp,groups,source,env,extract,emit,*,batch_size=16,oom_type=MemoryError,cleanup=lambda:None):
     require_revision(env["model_revision"],env["tokenizer_revision"])
@@ -178,6 +204,12 @@ def run(cp,groups,source,env,extract,emit,*,batch_size=16,oom_type=MemoryError,c
         p.show("restoring")
         for key,pid,split,rows in blocks:
             if key in cp.manifest["chunks"]:
+                meta=json.loads(artifact(cp.storage,cp.manifest,key,cp.head))
+                if any(meta.get(k)!=v for k,v in source.items()) or meta.get("pair_id")!=pid or meta.get("split")!=split or cp.manifest["chunks"][key]["units"]!=len(rows):
+                    raise ValueError("復元済みチャンクの出典不一致")
+                # A changed model/template/compute configuration cannot silently mix features.
+                for k in ("model","model_revision","tokenizer_revision","chat_template_sha256","dtype","attention","torch","transformers"):
+                    if k in env and meta.get(k)!=env[k]: raise ValueError("復元時の抽出環境不一致: "+k)
                 read_features(cp,key,rows)
                 p.saved(split,rows,True)
                 p.show("restoring",pair=pid,split=split)
@@ -190,14 +222,18 @@ def run(cp,groups,source,env,extract,emit,*,batch_size=16,oom_type=MemoryError,c
                 try:
                     a,t=extract(rows[i:i+n])
                 except oom_type:
-                    if batch_size==1: raise
-                    batch_size=max(1,batch_size//2)
+                    if n==1: raise
+                    a=t=None
+                if a is None:
+                    batch_size=max(1,n//2)
                     cleanup()
                     p.show("OOM: shrinking",batch_size=batch_size)
                     continue
                 encode(rows[i:i+n],a)
                 values.append(a);tokens.extend(t);i+=n
                 p.show("batch complete (unsaved)",pair=pid,split=split,batch_size=n,batch_done=i,chunk_total=len(rows))
+            if len(tokens)!=len(rows) or any(not t.get("input_ids") or t.get("last_index")!=len(t["input_ids"])-1 or t.get("last_token_id")!=t["input_ids"][-1] or t.get("text_sha256")!=sha256(r["text"].encode()) for r,t in zip(rows,tokens)):
+                raise ValueError("保存前token/ID不一致")
             raw=encode(rows,np.concatenate(values))
             meta={**source,**env,"pair_id":pid,"split":split,"ids":[r["id"] for r in rows],"tokens":tokens,"rows_sha256":sha256(json_bytes(rows)),"npz_sha256":sha256(raw),"shape":[len(rows),24,896],"dtype":"float32"}
             p.show("saving / syncing",pair=pid,split=split,batch_done=i,chunk_total=len(rows))
@@ -210,3 +246,38 @@ def run(cp,groups,source,env,extract,emit,*,batch_size=16,oom_type=MemoryError,c
     except BaseException as exc:
         p.show("stopped" if isinstance(exc,KeyboardInterrupt) else "error",error=type(exc).__name__)
         raise
+
+def prepare_production(storage, mode, code_commit, config_sha256, *, source_ref=None):
+    """Only the current official 02 run; never writes into it."""
+    source_run="v0100-bg-main-001"
+    ref=source_ref or storage.head()
+    groups,digest=load_source(storage,source_run,ref,mode,verify_csv=True)
+    source_manifest=json.loads(storage.read_bytes("main_experiment/runs/"+source_run+"/manifest.json",ref=ref))
+    if source_manifest.get("mode")!="main" or source_manifest.get("synthetic_test_only"):
+        raise ValueError("正式入力ではありません")
+    # Stable while approved row set stays the same, even if unrelated commits appear.
+    identity=sha256(json_bytes([source_run,mode,groups,code_commit,config_sha256]))
+    run_id="v0100-gpu03-"+identity[:24]
+    cp=Checkpoint(storage,run_id,code_commit=code_commit,config_sha256=config_sha256,mode=source_manifest["mode"])
+    key="probe-hidden-source"
+    if key in cp.manifest["chunks"]:
+        source=json.loads(artifact(storage,cp.manifest,key,cp.head))
+        if source.get("source_run")!=source_run or source.get("code_commit")!=code_commit:
+            raise ValueError("保存済み入力の識別子不一致")
+        old,old_digest=load_source(storage,source_run,source["source_commit"],mode,verify_csv=True)
+        if old_digest!=source["source_manifest_sha256"] or old!=groups:
+            raise ValueError("保存済み固定入力不一致")
+        groups=old
+    else:
+        source=dict(source_run=source_run,source_commit=ref,source_manifest_sha256=digest,code_commit=code_commit)
+        cp.save(key,STEP,{"data.json":json_bytes(source)})
+    return cp,groups,source
+
+def compare_batch(model,tokenizer,rows,*,rtol=1e-3,atol=1e-4):
+    """Technical validation tolerance, not an adoption/quality threshold."""
+    a,t=extract_batch(model,tokenizer,rows)
+    singles=[extract_batch(model,tokenizer,[r]) for r in rows]
+    b=np.concatenate([x[0] for x in singles])
+    if t!=[x[1][0] for x in singles]: raise ValueError("単独・バッチtoken不一致")
+    np.testing.assert_allclose(a,b,rtol=rtol,atol=atol)
+    return {"rows":len(rows),"max_abs":float(np.max(np.abs(a-b))),"rtol":rtol,"atol":atol,"min":float(a.min()),"max":float(a.max())}

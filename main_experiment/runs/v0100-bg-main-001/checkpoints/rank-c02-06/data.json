@@ -1,0 +1,696 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [],
+    "ambiguity": "Low; clearly refers to a familiar kind of crustacean.",
+    "audit": {
+      "id": "c02-06",
+      "missing_aliases": [],
+      "reason": "The definition is clear, but crabs include freshwater and land-dwelling species, so defining a crab as a sea animal is too restrictive. The concept is a familiar noun.",
+      "verdict": "fail"
+    },
+    "category": "海洋動物",
+    "clarity": "High; the meaning is straightforward.",
+    "concreteness": "High; a visible, physical animal.",
+    "definition": "A crab is a sea animal with a hard shell, eight legs, and two claws.",
+    "excluded_reasons": [
+      "concept_audit_fail"
+    ],
+    "familiarity": "Very familiar to most English speakers.",
+    "generation_rank": 6,
+    "id": "c02-06",
+    "name": "crab",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar marine animal.",
+      "audit": {
+        "id": "c02-06-y-01",
+        "missing_aliases": [],
+        "reason": "The definition is clear and the noun is familiar, but not all lobsters have two strong claws; spiny and slipper lobsters do not. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "fail"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition identifies its main features.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A lobster is a large sea crustacean with a hard shell and two strong claws.",
+      "dxy": 0.24296927452087402,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail",
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known as a food and sea animal.",
+      "generation_rank": 1,
+      "id": "c02-06-y-01",
+      "name": "lobster",
+      "pair_id": "c02-06-01",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "prawn"
+      ],
+      "ambiguity": "Low; clearly names a small crustacean.",
+      "audit": {
+        "id": "c02-06-y-02",
+        "missing_aliases": [],
+        "reason": "The definition is clear and the noun is familiar, but shrimp include freshwater species, so calling them sea animals is too restrictive. Prawn is already given as an alias. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "fail"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its size and form.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A shrimp is a small sea animal with a curved body and many legs.",
+      "dxy": 0.38554835319519043,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail",
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known as a food.",
+      "generation_rank": 2,
+      "id": "c02-06-y-02",
+      "name": "shrimp",
+      "pair_id": "c02-06-02",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar sea animal.",
+      "audit": {
+        "id": "c02-06-y-03",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and octopus is a familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition gives distinctive features.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "An octopus is a sea animal with a soft body and eight arms.",
+      "dxy": 0.41139233112335205,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 3,
+      "id": "c02-06-y-03",
+      "name": "octopus",
+      "pair_id": "c02-06-03",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar shellfish.",
+      "audit": {
+        "id": "c02-06-y-04",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and clam is a familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its shell and body.",
+      "concreteness": "High; a physical animal with a shell.",
+      "definition": "A clam is a shellfish with a soft body enclosed by two hard shells.",
+      "dxy": 0.4209900498390198,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; commonly known as a food.",
+      "generation_rank": 4,
+      "id": "c02-06-y-04",
+      "name": "clam",
+      "pair_id": "c02-06-04",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "marine turtle"
+      ],
+      "ambiguity": "Low; clearly names a type of turtle.",
+      "audit": {
+        "id": "c02-06-y-05",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and sea turtle is a familiar noun. Marine turtle is already given as an alias. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition states its habitat and features.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A sea turtle is a marine reptile with flippers and a protective shell.",
+      "dxy": 0.4400146007537842,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 5,
+      "id": "c02-06-y-05",
+      "name": "sea turtle",
+      "pair_id": "c02-06-05",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "sea horse"
+      ],
+      "ambiguity": "Low; clearly names a distinctive sea animal.",
+      "audit": {
+        "id": "c02-06-y-06",
+        "missing_aliases": [
+          "sea horse"
+        ],
+        "reason": "The definition is clear and accurate, and seahorse is a recognizable noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition highlights its unusual shape.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A seahorse is a small fish with a curled tail and a head shaped like a horse's.",
+      "dxy": 0.576901912689209,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Moderate; recognizable though not commonly encountered.",
+      "generation_rank": 6,
+      "id": "c02-06-y-06",
+      "name": "seahorse",
+      "pair_id": "c02-06-06",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "jelly"
+      ],
+      "ambiguity": "Low; clearly names a familiar marine animal.",
+      "audit": {
+        "id": "c02-06-y-07",
+        "missing_aliases": [
+          "jelly"
+        ],
+        "reason": "The definition is clear and broadly accurate, and jellyfish is a familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its body and tentacles.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A jellyfish is a soft-bodied sea animal with tentacles that can sting.",
+      "dxy": 0.4589639902114868,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 7,
+      "id": "c02-06-y-07",
+      "name": "jellyfish",
+      "pair_id": "c02-06-07",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar bird.",
+      "audit": {
+        "id": "c02-06-y-08",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and penguin is a familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition gives its main identifying traits.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A penguin is a flightless seabird with a black-and-white body and flippers.",
+      "dxy": 0.600629985332489,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 8,
+      "id": "c02-06-y-08",
+      "name": "penguin",
+      "pair_id": "c02-06-08",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar amphibian.",
+      "audit": {
+        "id": "c02-06-y-09",
+        "missing_aliases": [],
+        "reason": "The definition is clear, but it overgeneralizes: frogs are not all small or smooth-skinned. Frog is a familiar noun and is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "fail"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its body and legs.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A frog is a small amphibian with long hind legs and smooth skin.",
+      "dxy": 0.5444886088371277,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail",
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 9,
+      "id": "c02-06-y-09",
+      "name": "frog",
+      "pair_id": "c02-06-09",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar bird.",
+      "audit": {
+        "id": "c02-06-y-10",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and eagle is a familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition identifies its kind and features.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "An eagle is a large bird of prey with a hooked beak and strong claws.",
+      "dxy": 0.6287217140197754,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 10,
+      "id": "c02-06-y-10",
+      "name": "eagle",
+      "pair_id": "c02-06-10",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar animal.",
+      "audit": {
+        "id": "c02-06-y-11",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and dog is a very familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition states its status and common role.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A dog is a domesticated mammal often kept as a companion.",
+      "dxy": 0.79008948802948,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very high; familiar to most people.",
+      "generation_rank": 11,
+      "id": "c02-06-y-11",
+      "name": "dog",
+      "pair_id": "c02-06-11",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar insect.",
+      "audit": {
+        "id": "c02-06-y-12",
+        "missing_aliases": [],
+        "reason": "The definition is clear, but butterflies do not all have large, colorful wings, so the description is too restrictive. Butterfly is a familiar noun and is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "fail"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its characteristic appearance.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A butterfly is an insect with large colorful wings and a slender body.",
+      "dxy": 0.6958651542663574,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail",
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 12,
+      "id": "c02-06-y-12",
+      "name": "butterfly",
+      "pair_id": "c02-06-12",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar small animal.",
+      "audit": {
+        "id": "c02-06-y-13",
+        "missing_aliases": [],
+        "reason": "The definition is clear and broadly accurate; “usually” allows for snails without a typical spiral shell. Snail is a familiar noun and is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its body and shell.",
+      "concreteness": "High; a visible physical animal.",
+      "definition": "A snail is a small animal with a soft body and usually a spiral shell.",
+      "dxy": 0.41077935695648193,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 13,
+      "id": "c02-06-y-13",
+      "name": "snail",
+      "pair_id": "c02-06-13",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar fungus.",
+      "audit": {
+        "id": "c02-06-y-14",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and mushroom is a very familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its nature and form.",
+      "concreteness": "High; a visible physical growth.",
+      "definition": "A mushroom is the spore-bearing growth of a fungus, often with a stalk and cap.",
+      "dxy": 0.7108899354934692,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very high; commonly encountered as food.",
+      "generation_rank": 14,
+      "id": "c02-06-y-14",
+      "name": "mushroom",
+      "pair_id": "c02-06-14",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar fruit.",
+      "audit": {
+        "id": "c02-06-y-15",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and coconut is a familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its shell and flesh.",
+      "concreteness": "High; a tangible physical object.",
+      "definition": "A coconut is a large fruit with a hard shell and edible white flesh.",
+      "dxy": 0.6261022686958313,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known as a food.",
+      "generation_rank": 15,
+      "id": "c02-06-y-15",
+      "name": "coconut",
+      "pair_id": "c02-06-15",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "bike"
+      ],
+      "ambiguity": "Low; clearly names a common vehicle.",
+      "audit": {
+        "id": "c02-06-y-16",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and bicycle is a very familiar noun. Bike is already given as an alias. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition states its structure and how it moves.",
+      "concreteness": "High; a tangible physical object.",
+      "definition": "A bicycle is a two-wheeled vehicle propelled by pedals.",
+      "dxy": 0.7915698289871216,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very high; commonly used and recognized.",
+      "generation_rank": 16,
+      "id": "c02-06-y-16",
+      "name": "bicycle",
+      "pair_id": "c02-06-16",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a common tool.",
+      "audit": {
+        "id": "c02-06-y-17",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and hammer is a familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition gives its form and purpose.",
+      "concreteness": "High; a tangible physical object.",
+      "definition": "A hammer is a hand tool with a heavy head used for striking things.",
+      "dxy": 0.7565558552742004,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely recognized.",
+      "generation_rank": 17,
+      "id": "c02-06-y-17",
+      "name": "hammer",
+      "pair_id": "c02-06-17",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a recognizable structure.",
+      "audit": {
+        "id": "c02-06-y-18",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and lighthouse is a familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition describes its location and function.",
+      "concreteness": "High; a visible physical structure.",
+      "definition": "A lighthouse is a tall coastal tower with a light that guides ships.",
+      "dxy": 0.7111769318580627,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "High; widely known.",
+      "generation_rank": 18,
+      "id": "c02-06-y-18",
+      "name": "lighthouse",
+      "pair_id": "c02-06-18",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar kind of vessel.",
+      "audit": {
+        "id": "c02-06-y-19",
+        "missing_aliases": [],
+        "reason": "The definition is clear and broadly accurate, and boat is a very familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition states its size and use.",
+      "concreteness": "High; a tangible physical object.",
+      "definition": "A boat is a small vessel designed to travel on water.",
+      "dxy": 0.7877411842346191,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very high; widely recognized.",
+      "generation_rank": 19,
+      "id": "c02-06-y-19",
+      "name": "boat",
+      "pair_id": "c02-06-19",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; clearly names a familiar food.",
+      "audit": {
+        "id": "c02-06-y-20",
+        "missing_aliases": [],
+        "reason": "The definition is clear and accurate, and sandwich is a very familiar noun. It is not a synonym, alias, or direct hypernym or hyponym of crab.",
+        "verdict": "pass"
+      },
+      "category": "海洋動物",
+      "clarity": "Clear; the definition explains its basic form.",
+      "concreteness": "High; a tangible prepared food.",
+      "definition": "A sandwich is food made by placing a filling between pieces of bread.",
+      "dxy": 0.7809678912162781,
+      "eligible": false,
+      "excluded_reasons": [
+        "X_ineligible"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very high; commonly eaten and recognized.",
+      "generation_rank": 20,
+      "id": "c02-06-y-20",
+      "name": "sandwich",
+      "pair_id": "c02-06-20",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 0,
+      "x_id": "c02-06",
+      "x_tokens": 2,
+      "y_tokens": 2
+    }
+  ]
+}

@@ -1,0 +1,688 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [],
+    "ambiguity": "Medium; the word can cover many kinds of watercraft.",
+    "audit": {
+      "id": "c01-08",
+      "missing_aliases": [],
+      "reason": "Boat is a familiar noun. The definition is clear and broadly accurate, though “small” is a relative distinction and boat can cover a range of watercraft.",
+      "verdict": "pass"
+    },
+    "category": "乗り物",
+    "clarity": "Clear.",
+    "concreteness": "High; a physical vehicle.",
+    "definition": "A boat is a small vehicle designed to travel on water.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar.",
+    "generation_rank": 8,
+    "id": "c01-08",
+    "name": "boat",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [],
+      "ambiguity": "Low; a familiar geographic feature.",
+      "audit": {
+        "id": "c01-08-y-01",
+        "missing_aliases": [],
+        "reason": "“River” is a very familiar noun, and the definition is clear and broadly accurate. “Large” is relative, but does not make the definition misleading. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a visible body of water.",
+      "definition": "A river is a large natural stream of flowing water.",
+      "dxy": 0.5485873222351074,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 1,
+      "id": "c01-08-y-01",
+      "name": "river",
+      "pair_id": "c01-08-01",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 0,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a familiar geographic feature.",
+      "audit": {
+        "id": "c01-08-y-02",
+        "missing_aliases": [],
+        "reason": "“Lake” is a very familiar noun, and the definition is clear and broadly accurate. “Large” is a relative distinction, but the definition remains suitable. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a visible body of water.",
+      "definition": "A lake is a large area of water surrounded by land.",
+      "dxy": 0.6753167510032654,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 2,
+      "id": "c01-08-y-02",
+      "name": "lake",
+      "pair_id": "c01-08-02",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "sea"
+      ],
+      "ambiguity": "Low; a familiar geographic feature.",
+      "audit": {
+        "id": "c01-08-y-03",
+        "missing_aliases": [
+          "sea"
+        ],
+        "reason": "“Ocean” is a very familiar noun, and the definition is clear and accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a vast visible body of water.",
+      "definition": "An ocean is a vast body of salt water covering much of Earth.",
+      "dxy": 0.7087104320526123,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 3,
+      "id": "c01-08-y-03",
+      "name": "ocean",
+      "pair_id": "c01-08-03",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "harbour",
+        "haven",
+        "port"
+      ],
+      "ambiguity": "Low; a recognizable coastal place.",
+      "audit": {
+        "id": "c01-08-y-04",
+        "missing_aliases": [
+          "port",
+          "haven"
+        ],
+        "reason": "“Harbor” is a familiar noun, and the definition clearly describes a sheltered anchoring area. The spelling variant “harbour” is already listed. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical place.",
+      "definition": "A harbor is a sheltered area of water where vessels can anchor.",
+      "dxy": 0.5384234189987183,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 4,
+      "id": "c01-08-y-04",
+      "name": "harbor",
+      "pair_id": "c01-08-04",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "pier",
+        "wharf"
+      ],
+      "ambiguity": "Medium; it can also refer to an enclosed area for vessels.",
+      "audit": {
+        "id": "c01-08-y-05",
+        "missing_aliases": [
+          "pier",
+          "wharf"
+        ],
+        "reason": "“Dock” is a familiar noun. The definition is clear and accurate for the structure sense, though the word also has other uses. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical structure.",
+      "definition": "A dock is a platform or structure where vessels can load, unload, or moor.",
+      "dxy": 0.547027587890625,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 5,
+      "id": "c01-08-y-05",
+      "name": "dock",
+      "pair_id": "c01-08-05",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 0,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; it can refer to a tool or an act of paddling.",
+      "audit": {
+        "id": "c01-08-y-06",
+        "missing_aliases": [],
+        "reason": "“Paddle” is a familiar noun, and the definition clearly describes its watercraft-related tool sense. The word also has other meanings, but the definition disambiguates it. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical tool.",
+      "definition": "A paddle is a long-handled blade used to move a small watercraft through water.",
+      "dxy": 0.36123591661453247,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 6,
+      "id": "c01-08-y-06",
+      "name": "paddle",
+      "pair_id": "c01-08-06",
+      "pos": "noun",
+      "rank": 18,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; the word has several unrelated meanings.",
+      "audit": {
+        "id": "c01-08-y-07",
+        "missing_aliases": [],
+        "reason": "“Anchor” is a very familiar noun, and the definition is clear and accurate for the vessel-related device. Its other common meanings do not make this definition unclear. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical object.",
+      "definition": "An anchor is a heavy device used to hold a vessel in place in water.",
+      "dxy": 0.5598357915878296,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 7,
+      "id": "c01-08-y-07",
+      "name": "anchor",
+      "pair_id": "c01-08-07",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "life preserver",
+        "life vest",
+        "personal flotation device",
+        "PFD"
+      ],
+      "ambiguity": "Low; a specific safety garment.",
+      "audit": {
+        "id": "c01-08-y-08",
+        "missing_aliases": [
+          "life preserver",
+          "personal flotation device",
+          "PFD"
+        ],
+        "reason": "“Life jacket” is a very familiar noun, and the definition is clear and accurate. “Life vest” is already listed as an alias. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a wearable object.",
+      "definition": "A life jacket is a buoyant garment worn to help a person stay afloat.",
+      "dxy": 0.6846123933792114,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 8,
+      "id": "c01-08-y-08",
+      "name": "life jacket",
+      "pair_id": "c01-08-08",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a recognizable coastal structure.",
+      "audit": {
+        "id": "c01-08-y-09",
+        "missing_aliases": [],
+        "reason": "“Lighthouse” is a very familiar noun, and the definition is clear and broadly accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical structure.",
+      "definition": "A lighthouse is a tower with a light that guides vessels near a coast.",
+      "dxy": 0.5626901984214783,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 9,
+      "id": "c01-08-y-09",
+      "name": "lighthouse",
+      "pair_id": "c01-08-09",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; bridges vary widely in form and purpose.",
+      "audit": {
+        "id": "c01-08-y-10",
+        "missing_aliases": [],
+        "reason": "“Bridge” is a very familiar noun, and the definition is clear and broadly accurate. Its range of forms does not create ambiguity in the definition. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical structure.",
+      "definition": "A bridge is a structure built to carry people or vehicles across an obstacle.",
+      "dxy": 0.5731849670410156,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 10,
+      "id": "c01-08-y-10",
+      "name": "bridge",
+      "pair_id": "c01-08-10",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 0,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "isle"
+      ],
+      "ambiguity": "Low; a familiar geographic feature.",
+      "audit": {
+        "id": "c01-08-y-11",
+        "missing_aliases": [
+          "isle"
+        ],
+        "reason": "“Island” is a very familiar noun, and the definition is clear and accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical landform.",
+      "definition": "An island is an area of land surrounded by water.",
+      "dxy": 0.5570366382598877,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 11,
+      "id": "c01-08-y-11",
+      "name": "island",
+      "pair_id": "c01-08-11",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a familiar coastal place.",
+      "audit": {
+        "id": "c01-08-y-12",
+        "missing_aliases": [],
+        "reason": "“Beach” is a very familiar noun and the definition is clear, but it is too restrictive: beaches may be covered in material other than sand or pebbles. The term is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "fail"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical place.",
+      "definition": "A beach is a strip of shore covered with sand or pebbles.",
+      "dxy": 0.7519977688789368,
+      "eligible": false,
+      "excluded_reasons": [
+        "concept_audit_fail"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 12,
+      "id": "c01-08-y-12",
+      "name": "beach",
+      "pair_id": "c01-08-12",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "High; the word has several common meanings.",
+      "audit": {
+        "id": "c01-08-y-13",
+        "missing_aliases": [],
+        "reason": "“Wave” is a very familiar noun. Despite its other common meanings, the definition clearly specifies the water sense and is broadly accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a visible movement of water.",
+      "definition": "A wave is a moving ridge or swell on the surface of water.",
+      "dxy": 0.5670534372329712,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 13,
+      "id": "c01-08-y-13",
+      "name": "wave",
+      "pair_id": "c01-08-13",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "fishnet",
+        "net"
+      ],
+      "ambiguity": "Low; a specific fishing tool.",
+      "audit": {
+        "id": "c01-08-y-14",
+        "missing_aliases": [
+          "fishnet",
+          "net"
+        ],
+        "reason": "“Fishing net” is a familiar noun phrase, and the definition is clear and accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical object.",
+      "definition": "A fishing net is a mesh device used to catch fish.",
+      "dxy": 0.6782457828521729,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Familiar.",
+      "generation_rank": 14,
+      "id": "c01-08-y-14",
+      "name": "fishing net",
+      "pair_id": "c01-08-14",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "skipper"
+      ],
+      "ambiguity": "Medium; the word can describe leaders in several fields.",
+      "audit": {
+        "id": "c01-08-y-15",
+        "missing_aliases": [
+          "skipper"
+        ],
+        "reason": "“Captain” is a very familiar noun. The definition is clear and accurate for the vessel-related sense, though the word is also used for leaders in other fields. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a person with a defined role.",
+      "definition": "A captain is the person in command of a vessel or its crew.",
+      "dxy": 0.6246670484542847,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 15,
+      "id": "c01-08-y-15",
+      "name": "captain",
+      "pair_id": "c01-08-15",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; a familiar travel role.",
+      "audit": {
+        "id": "c01-08-y-16",
+        "missing_aliases": [],
+        "reason": "“Passenger” is a very familiar noun, and the definition is clear and accurate. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a person.",
+      "definition": "A passenger is a person traveling in a vehicle without operating it.",
+      "dxy": 0.633398175239563,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 16,
+      "id": "c01-08-y-16",
+      "name": "passenger",
+      "pair_id": "c01-08-16",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; it can refer to different types of directional instruments.",
+      "audit": {
+        "id": "c01-08-y-17",
+        "missing_aliases": [],
+        "reason": "“Compass” is a very familiar noun, and the definition is clear and broadly accurate. The word can refer to different directional instruments, but the definition covers the general sense. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical instrument.",
+      "definition": "A compass is an instrument that shows direction.",
+      "dxy": 0.6662818193435669,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar.",
+      "generation_rank": 17,
+      "id": "c01-08-y-17",
+      "name": "compass",
+      "pair_id": "c01-08-17",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Medium; the word has other meanings beyond rail transport.",
+      "audit": {
+        "id": "c01-08-y-18",
+        "missing_aliases": [],
+        "reason": "“Train” is a very familiar noun, and the definition clearly specifies the rail-transport sense. It is accurate and not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A train is a series of connected vehicles that travels along railway tracks.",
+      "dxy": 0.5769055485725403,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 18,
+      "id": "c01-08-y-18",
+      "name": "train",
+      "pair_id": "c01-08-18",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 0,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bike",
+        "cycle"
+      ],
+      "ambiguity": "Low; a familiar vehicle.",
+      "audit": {
+        "id": "c01-08-y-19",
+        "missing_aliases": [
+          "cycle"
+        ],
+        "reason": "“Bicycle” is a very familiar noun, and the definition is clear and accurate. “Bike” is already listed as an alias. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "A bicycle is a two-wheeled vehicle moved by pedals.",
+      "dxy": 0.6252657175064087,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 19,
+      "id": "c01-08-y-19",
+      "name": "bicycle",
+      "pair_id": "c01-08-19",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "aeroplane",
+        "plane"
+      ],
+      "ambiguity": "Low; a familiar aircraft.",
+      "audit": {
+        "id": "c01-08-y-20",
+        "missing_aliases": [],
+        "reason": "“Airplane” is a very familiar noun, and the definition is clear and broadly accurate. “Aeroplane” and “plane” are already listed as aliases. It is not a synonym, alias, direct hypernym, or direct hyponym of “boat.”",
+        "verdict": "pass"
+      },
+      "category": "乗り物",
+      "clarity": "Clear.",
+      "concreteness": "High; a physical vehicle.",
+      "definition": "An airplane is a powered vehicle with wings that flies through the air.",
+      "dxy": 0.4878308176994324,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar.",
+      "generation_rank": 20,
+      "id": "c01-08-y-20",
+      "name": "airplane",
+      "pair_id": "c01-08-20",
+      "pos": "noun",
+      "rank": 17,
+      "token_diff": 1,
+      "x_id": "c01-08",
+      "x_tokens": 1,
+      "y_tokens": 2
+    }
+  ]
+}

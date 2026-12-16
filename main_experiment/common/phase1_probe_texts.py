@@ -2,14 +2,17 @@
 import csv
 import hashlib
 import io
+import json
 import re
 import random
 from collections import Counter,defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
 from .phase1_concepts import norm
-from .phase1_runtime import csv_bytes,parse_json
+from .phase1_runtime import csv_bytes,parse_json,Phase1
 from .validation import config,json_bytes,sha256
+from .response_validation import validate_response,quality_status,ResponseValidationError
+from .recovery_registry import recover_for_phase
 
 STEP="02_probe_text_generation"
 STYLES={"structure":"Concrete physical appearance, observable components, composition and construction.",
@@ -81,21 +84,8 @@ AUDIT_RULE_VERSION="02-strict-id-v1"
 
 def audit_records(text,rows,field,kind):
     """監査対象以外は許容しない。API原応答は共通基盤に保持される。"""
-    try:
-        data=parse_json(text)[field]
-    except (ValueError,KeyError,TypeError) as exc:
-        raise ValueError(kind+" JSON形式不備: "+type(exc).__name__) from exc
-    expected=Counter(r["id"] for r in rows)
-    if (not isinstance(data,list) or
-            any(not isinstance(r,dict) or not isinstance(r.get("id"),str) for r in data)):
-        raise ValueError(kind+" ID形式不備")
-    actual=Counter(r["id"] for r in data)
-    if actual!=expected or any(n!=1 for n in expected.values()):
-        raise ValueError(f"{kind}ID不一致: expected={sum(expected.values())}, actual={sum(actual.values())}, "
-                         f"missing={sorted(expected.keys()-actual.keys())}, "
-                         f"extra={sorted(actual.keys()-expected.keys())}, "
-                         f"duplicate={sorted(k for k,n in actual.items() if n>1)}")
-    return data
+    return validate_response(text,"duplicate_audit" if field=="decisions" else "probe_quality",
+                             ids=[r["id"] for r in rows])[0][field]
 
 def audit_evidence(text,request_id,expected_ids,status):
     return {"audit_response.txt":text.encode("utf-8"),
@@ -122,6 +112,49 @@ def m015_duplicate_response(text,request_id):
              "processed_response_sha256":sha256(processed.encode("utf-8"))}
     return processed,history
 
+M017_REQUEST_ID="pt-explore-c01-02-10-r0-dup-0021"
+M017_RAW_SHA256="ccee194dd36497dd2b4928b5a4a6f26a77328213db7a5a432f2b391de96f3661"
+
+def _m017_unique_object(pairs):
+    out={}
+    for key,value in pairs:
+        if key in out:
+            raise ValueError("M017 重複JSONキー: "+key)
+        out[key]=value
+    return out
+
+def _m017_reject_constant(value):
+    raise ValueError("M017 非標準JSON定数: "+value)
+
+def m017_duplicate_response(text,request_id,rows):
+    """M017承認済み原応答のみ、判定値を変えずIDキー形式から配列へ変換。"""
+    raw_hash=sha256(text.encode("utf-8"))
+    if request_id!=M017_REQUEST_ID or raw_hash!=M017_RAW_SHA256:
+        return text,None
+    obj=json.loads(text,object_pairs_hook=_m017_unique_object,
+                   parse_constant=_m017_reject_constant)
+    expected=[r["id"] for r in rows]
+    if (any(not isinstance(i,str) for i in expected) or
+            len(set(expected))!=len(expected) or not isinstance(obj,dict) or
+            len(obj)!=len(expected) or set(obj)!=set(expected)):
+        raise ValueError("M017 監査ID不一致")
+    records=[]
+    # 元オブジェクトの記載順を維持。判定・理由の文字列は加工しない。
+    for rid,value in obj.items():
+        if (not isinstance(value,dict) or set(value)!={"verdict","reason"} or
+                not isinstance(value["verdict"],str) or
+                value["verdict"] not in {"distinct","duplicate","uncertain"} or
+                not isinstance(value["reason"],str)):
+            raise ValueError("M017 監査形式不備: "+rid)
+        records.append({"id":rid,"verdict":value["verdict"],"reason":value["reason"]})
+    processed=json_bytes({"decisions":records}).decode("utf-8")
+    history={"rule_version":"M017-v1","request_id":request_id,
+             "reason":"approved_id_keyed_object_to_decisions_array",
+             "transformation":"id_keyed_object_to_decisions_array",
+             "raw_response_sha256":raw_hash,
+             "processed_response_sha256":sha256(processed.encode("utf-8"))}
+    return processed,history
+
 def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
     """同じrequest IDの保存済み応答を検証し、新規成果物へ証拠を併記。"""
     saved=p.get(key)
@@ -131,9 +164,26 @@ def collect_audit(p,key,request_id,prompt,parser,rows,max_output):
     if text is None:
         return None
     try:
-        processed,history=m015_duplicate_response(text,request_id) if parser is duplicate_results else (text,None)
+        processed,history=text,None
+        if isinstance(p,Phase1) and p.cp.manifest.get("run_id")=="v0100-bg-main-001" and p.exists("transport-policy-0004"):
+            from .production_probe_recovery import recover_audit
+            processed,history=recover_audit(p,request_id,text,parser,rows)
+        elif parser is duplicate_results:
+            try: parser(text,rows)
+            except (ValueError,TypeError,KeyError):
+                if isinstance(p,Phase1) and getattr(p,"recovery_registry",None) is not None:
+                    processed,history=recover_for_phase(p,request_id,text,"duplicate_audit",[r["id"] for r in rows])
+                else:
+                    # Preserve existing explicitly approved legacy behavior until MASTER migration.
+                    processed,history=m015_duplicate_response(text,request_id)
+                    if history is None: processed,history=m017_duplicate_response(text,request_id,rows)
         result=parser(processed,rows)
     except (ValueError,TypeError,KeyError) as exc:
+        if isinstance(p,Phase1):
+            from .production_semantic_retry import defer
+            kind="duplicate_audit" if parser is duplicate_results else "probe_quality"
+            if defer(p,request_id,text,exc,kind): return None
+            p.quarantine(request_id,text,exc,kind=kind)
         raise ValueError(f"{request_id}: {exc}; raw_response_sha256={sha256(text.encode('utf-8'))}") from exc
     evidence=audit_evidence(text,request_id,[r["id"] for r in rows],"validated")
     if history is not None:
@@ -151,7 +201,7 @@ def audit_results(text,rows):
         n=a.get("naturalness")
         if type(n)!=int or not 1<=n<=5 or any(not isinstance(v,str) or v not in {"pass","fail","uncertain"} for v in vals) or not isinstance(a.get("reason"),str):
             raise ValueError("品質監査形式不備")
-        status="fail" if n<4 or "fail" in vals else "uncertain" if "uncertain" in vals else "pass"
+        status=quality_status(a)
         out[a["id"]]={**a,"status":status}
     return out
 
@@ -388,8 +438,15 @@ def process_pair(p,pair,mode,embedding,tokenizer,folder,external=()):
             if part is None:
                 text=p.result(key+"-gen",generation_prompt(pair,group),max_output=6000)
                 if text is None: all_ready=False;continue
-                try: arr=parse_json(text)["sentences"]
-                except (ValueError,KeyError,TypeError): arr=[]
+                try: arr=validate_response(text,"probe_generation",count=len(group))[0]["sentences"]
+                except (ValueError,KeyError,TypeError) as exc:
+                    if isinstance(p,Phase1):
+                        from .production_semantic_retry import defer
+                        if defer(p,key+"-gen",text,exc,"probe_generation"):
+                            all_ready=False
+                            continue
+                        p.quarantine(key+"-gen",text,exc,kind="probe_generation")
+                    raise
                 valid=isinstance(arr,list) and len(arr)==len(group)
                 part=[]
                 for i,s in enumerate(group):
@@ -525,7 +582,12 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
     pairs=[(x,[]) for x in exploration_pairs(p,window)] if mode=="explore" else confirm_pairs(p)
     result={}
     for pair,prior in pairs:
-        result[pair["pair_id"]]=process_pair(p,pair,mode,embedding,tokenizer,folder,prior)
+        from .production_semantic_retry import RetryExhausted
+        try:
+            result[pair["pair_id"]]=process_pair(p,pair,mode,embedding,tokenizer,folder,prior)
+        except RetryExhausted as exc:
+            prior_counts=p.cp.manifest.get("steps",{}).get(STEP,{}).get("counts",{}).get("pair_counts",{}).get(mode+":"+pair["pair_id"],{})
+            result[pair["pair_id"]]={**prior_counts,"status":"recovery_wait","recovery_request":str(exc),"human_wait":0}
         if result[pair["pair_id"]]["status"] in {"systemic_stop","length_review_stop"}:
             break
     previous=p.cp.manifest.get("steps",{}).get(STEP,{}).get("counts",{}).get("pair_counts",{})
@@ -544,6 +606,7 @@ def probe_tick(p,mode,embedding,tokenizer,human_folder,window):
     if config("experiment")["protocol"]=="0.100" and any(v["status"]=="running" for v in result.values()):
         status="running"
     if any(v["status"] in {"systemic_stop","length_review_stop"} for v in pair_counts.values()): status="paused"
+    if status=="running" and not any(v["status"]=="running" for v in result.values()) and any(v["status"]=="recovery_wait" for v in result.values()): status="paused"
     if mode=="confirm" and result and all(v["status"] in {"approved","rejected"} for v in result.values()) and status!="paused":
         status="completed"
     progress={"status":status,"target":None,"counts":{**totals,"mode":mode,"pair_counts":pair_counts,

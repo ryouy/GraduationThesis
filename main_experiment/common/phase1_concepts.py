@@ -4,7 +4,9 @@ import re
 import unicodedata
 from collections import Counter
 from .validation import config,json_bytes,sha256
-from .phase1_runtime import parse_json,csv_bytes
+from .phase1_runtime import parse_json,csv_bytes,Phase1
+from .response_validation import validate_response,ResponseValidationError
+from .recovery_registry import recover_for_phase
 
 STEP="01_concept_candidates"
 def norm(s):
@@ -30,7 +32,7 @@ def candidate_prompt(category,n,x=None):
             "pos (part of speech), ambiguity, concreteness, familiarity, clarity (short English descriptions). No extra prose.")
 
 def candidates(text,n,prefix,category):
-    rows=parse_json(text)["candidates"]
+    rows=validate_response(text,"concept_generation",count=n)[0]["candidates"]
     if not isinstance(rows,list) or len(rows)!=n:
         raise ValueError("候補数不一致。原応答確認が必要")
     out=[]
@@ -56,20 +58,9 @@ def audit_prompt(rows,x=None):
             "Do not infer or estimate distances or probe performance. X="+json_bytes(x).decode()+"\nCandidates="+json_bytes(rows).decode())
 
 def audits(text,rows,*,x_id=None,history=None):
-    data=parse_json(text)["audits"]
-    expected=Counter(r["id"] for r in rows)
-    if (not isinstance(data,list) or any(not isinstance(r,dict) or
-            not isinstance(r.get("id"),str) for r in data) or
-            any(n!=1 for n in expected.values())):
-        raise ValueError("監査ID不一致")
-    actual=Counter(r["id"] for r in data)
-    excluded=[]
-    if actual!=expected:
-        if (x_id is None or x_id in expected or history is None or
-                actual!=expected+Counter({x_id:1})):
-            raise ValueError("監査ID不一致")
-        data=[r for r in data if r["id"]!=x_id]
-        excluded=[x_id]
+    obj,excluded=validate_response(text,"concept_audit",ids=[r["id"] for r in rows],
+                                   allow_extra_id=x_id if history is not None else None)
+    data=obj["audits"]
     out={r["id"]:r for r in data}
     for r in data:
         if r.get("verdict") not in {"pass","fail","uncertain"} or not isinstance(r.get("reason"),str) or not isinstance(r.get("missing_aliases"),list) or any(not isinstance(a,str) or not norm(a) for a in r["missing_aliases"]):
@@ -129,7 +120,11 @@ def concept_tick(p,scope,embedding,tokenizer):
         if rows is None:
             txt=p.result("xgen-"+cid,candidate_prompt(cat,n),max_output=9000)
             if txt is not None:
-                rows=candidates(txt,n,cid,cat);p.put(key,rows)
+                try: rows=candidates(txt,n,cid,cat)
+                except (ValueError,TypeError,KeyError) as exc:
+                    if isinstance(p,Phase1): p.quarantine("xgen-"+cid,txt,exc,kind="concept_generation")
+                    raise
+                p.put(key,rows)
         if rows is not None:
             raw[cid]=rows
     # カテゴリーごとの監査を先行し、事前カテゴリー順で重複チェックを固定する。
@@ -141,7 +136,11 @@ def concept_tick(p,scope,embedding,tokenizer):
         if a is None:
             txt=p.result(key,audit_prompt(rows))
             if txt is not None:
-                a=audits(txt,rows);p.put(key,a)
+                try: a=audits(txt,rows)
+                except (ValueError,TypeError,KeyError) as exc:
+                    if isinstance(p,Phase1): p.quarantine(key,txt,exc,kind="concept_audit")
+                    raise
+                p.put(key,a)
         if a is not None: audited[cid]=a
     x_fixed=[];used=set();all_fixed=True
     for cid,cat,n in categories:
@@ -176,16 +175,31 @@ def concept_tick(p,scope,embedding,tokenizer):
             if ys is None:
                 txt=p.result("ygen-"+xid,candidate_prompt(x["category"],20,x),max_output=9000)
                 if txt is None: continue
-                ys=candidates(txt,20,xid+"-y",x["category"]);p.put(rawkey,ys)
+                try: ys=candidates(txt,20,xid+"-y",x["category"])
+                except (ValueError,TypeError,KeyError) as exc:
+                    if isinstance(p,Phase1): p.quarantine("ygen-"+xid,txt,exc,kind="concept_generation")
+                    raise
+                p.put(rawkey,ys)
             ak="yaudit-"+xid
             aa=p.get(ak)
             if aa is None:
                 txt=p.result(ak,audit_prompt(ys,x))
                 if txt is None: continue
                 history={}
-                aa=audits(txt,ys,x_id=xid,history=history)
-                p.put(ak,aa,extra={"audit_processing.json":json_bytes(history),
-                                  "audit_response.txt":txt.encode("utf-8")})
+                processed=txt
+                try:
+                    if isinstance(p,Phase1) and getattr(p,"recovery_registry",None) is not None:
+                        try: aa=audits(txt,ys)
+                        except (ValueError,TypeError,KeyError):
+                            processed,history=recover_for_phase(p,ak,txt,"concept_audit",[r["id"] for r in ys])
+                            aa=audits(processed,ys)
+                    else: aa=audits(txt,ys,x_id=xid,history=history)
+                except (ValueError,TypeError,KeyError) as exc:
+                    if isinstance(p,Phase1): p.quarantine(ak,txt,exc,kind="concept_audit")
+                    raise
+                evidence={"audit_processing.json":json_bytes(history),"audit_response.txt":txt.encode("utf-8")}
+                if processed!=txt: evidence["audit_processed_response.txt"]=processed.encode("utf-8")
+                p.put(ak,aa,extra=evidence)
             ys=[with_audit(y,aa[y["id"]]) for y in ys]
             result={"x":x,"y_candidates":rank_pairs(x,ys,embedding,tokenizer),"models":config("models")}
             p.put(key,result,units=1,extra={"pairs.csv":csv_bytes(result["y_candidates"])})

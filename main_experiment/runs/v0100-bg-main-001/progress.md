@@ -1,0 +1,150 @@
+# v0.100 Run: v0100-bg-main-001
+
+**本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
+
+最終保存：2026-12-16T06:24:31.798151+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
+
+![フェーズ別の完了工程数](./phase_progress.svg)
+
+| フェーズ | 完了工程 | 状態 |
+|---|---:|---|
+| 1. 候補・説明文の準備 | 1 / 2 | 実行中 |
+| 2. Probe学習・概念採択・Cue準備 | 0 / 5 | 未開始 |
+| 3. 本実験 | 0 / 3 | 未開始 |
+| 4. 評価・統計・可視化 | 0 / 10 | 未開始 |
+
+<details>
+<summary>Phase 1：候補・説明文の準備（1 / 2）</summary>
+
+| 工程 | 環境 | 保存済み / 対象数 | 状態 |
+|---|---|---:|---|
+| 01 X/Y候補・距離・順位 | CPU/API | 50 / 50 X候補 | 完了 |
+| 02 Probe説明文生成・監査 | CPU/API | 0 / 未確定 説明文 | 実行中 |
+
+- **X/Y候補・距離・順位**：内訳 {"formal&#95;adopted": 0, "per&#95;category": {"乗り物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "家具": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "植物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "楽器": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}, "海洋動物": {"x&#95;generated": 20, "x&#95;ranked": 10, "y&#95;ranked": 200}}, "x&#95;generated": 100, "x&#95;ranked": 50, "y&#95;eligible": 767, "y&#95;ranked": 1000} ／ 再開位置 all ranked ／ エラー &#91;&#93; ／ メモ 候補順位のみ。Probe/Cue探索・正式採択は未実施
+- **Probe説明文生成・監査**：内訳 {"approved": 0, "audited": 884, "generated": 896, "human&#95;wait": 51, "mode": "explore", "pair&#95;counts": {"explore:c01-01-20": {"approved": 0, "audited": 96, "category": "乗り物", "generated": 96, "human&#95;wait": 7, "regenerated": 0, "rejected": 3, "status": "audit&#95;wait"}, "explore:c01-02-18": {"approved": 0, "audited": 96, "category": "乗り物", "generated": 96, "human&#95;wait": 12, "regenerated": 0, "rejected": 7, "status": "audit&#95;wait"}, "explore:c01-04-18": {"approved": 0, "audited": 96, "category": "乗り物", "generated": 96, "human&#95;wait": 0, "regenerated": 0, "rejected": 6, "status": "running"}, "explore:c01-05-10": {"approved": 0, "audited": 96, "category": "乗り物", "generated": 96, "human&#95;wait": 9, "regenerated": 0, "rejected": 4, "status": "audit&#95;wait"}, "explore:c01-06-19": {"approved": 0, "audited": 96, "category": "乗り物", "generated": 96, "human&#95;wait": 10, "regenerated": 0, "rejected": 2, "status": "audit&#95;wait"}, "explore:c01-07-09": {"approved": 0, "audited": 96, "category": "乗り物", "generated": 96, "human&#95;wait": 7, "regenerated": 0, "rejected": 0, "status": "audit&#95;wait"}, "explore:c01-08-02": {"approved": 0, "audited": 96, "category": "乗り物", "generated": 96, "human&#95;wait": 6, "regenerated": 0, "rejected": 2, "status": "audit&#95;wait"}, "explore:c01-10-19": {"approved": 0, "audited": 96, "category": "乗り物", "generated": 96, "human&#95;wait": 0, "regenerated": 0, "rejected": 2, "status": "running"}, "explore:c02-01-04": {"approved": 0, "audited": 96, "category": "海洋動物", "generated": 96, "human&#95;wait": 0, "regenerated": 0, "rejected": 15, "status": "running"}, "explore:c02-04-17": {"approved": 0, "audited": 20, "category": "海洋動物", "generated": 32, "human&#95;wait": 0, "regenerated": 0, "rejected": 2, "status": "running"}, "explore:c02-05-13": {"approved": 0, "audited": 0, "category": "海洋動物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c02-07-20": {"approved": 0, "audited": 0, "category": "海洋動物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c02-08-20": {"approved": 0, "audited": 0, "category": "海洋動物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c02-10-19": {"approved": 0, "audited": 0, "category": "海洋動物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c03-01-19": {"approved": 0, "audited": 0, "category": "楽器", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c03-02-19": {"approved": 0, "audited": 0, "category": "楽器", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c03-03-15": {"approved": 0, "audited": 0, "category": "楽器", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c03-04-14": {"approved": 0, "audited": 0, "category": "楽器", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c03-05-18": {"approved": 0, "audited": 0, "category": "楽器", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c03-08-19": {"approved": 0, "audited": 0, "category": "楽器", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c03-09-08": {"approved": 0, "audited": 0, "category": "楽器", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c03-10-10": {"approved": 0, "audited": 0, "category": "楽器", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c04-01-20": {"approved": 0, "audited": 0, "category": "家具", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c04-02-20": {"approved": 0, "audited": 0, "category": "家具", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c04-03-18": {"approved": 0, "audited": 0, "category": "家具", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c04-04-14": {"approved": 0, "audited": 0, "category": "家具", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c04-05-20": {"approved": 0, "audited": 0, "category": "家具", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c04-06-19": {"approved": 0, "audited": 0, "category": "家具", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c04-07-19": {"approved": 0, "audited": 0, "category": "家具", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c04-08-20": {"approved": 0, "audited": 0, "category": "家具", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c05-01-20": {"approved": 0, "audited": 0, "category": "植物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c05-02-19": {"approved": 0, "audited": 0, "category": "植物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c05-03-08": {"approved": 0, "audited": 0, "category": "植物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c05-04-16": {"approved": 0, "audited": 0, "category": "植物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c05-05-20": {"approved": 0, "audited": 0, "category": "植物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c05-06-20": {"approved": 0, "audited": 0, "category": "植物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c05-07-16": {"approved": 0, "audited": 0, "category": "植物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}, "explore:c05-08-19": {"approved": 0, "audited": 0, "category": "植物", "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0, "status": "running"}}, "per&#95;category": {"乗り物": {"approved": 0, "audited": 768, "generated": 768, "human&#95;wait": 51, "regenerated": 0, "rejected": 26}, "家具": {"approved": 0, "audited": 0, "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0}, "植物": {"approved": 0, "audited": 0, "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0}, "楽器": {"approved": 0, "audited": 0, "generated": 0, "human&#95;wait": 0, "regenerated": 0, "rejected": 0}, "海洋動物": {"approved": 0, "audited": 116, "generated": 128, "human&#95;wait": 0, "regenerated": 0, "rejected": 17}}, "regenerated": 0, "rejected": 43} ／ 再開位置 human review / next tick / Phase 2 decision ／ エラー &#91;&#93; ／ メモ 全保存済みペアの説明文進捗。正式採択ではない。
+
+[工程予定・Colab](../../../main_experiment/notebooks/phase_01_preparation/README.md)
+
+</details>
+
+<details>
+<summary>Phase 2：Probe学習・概念採択・Cue準備（0 / 5）</summary>
+
+| 工程 | 環境 | 保存済み / 対象数 | 状態 |
+|---|---|---:|---|
+| 03 Probe用全層特徴量 | GPU | 0 / 未確定 入力 | 未開始 |
+| 04 Probe学習・探索・独立確認 | CPU | 0 / 未確定 ペア | 未開始 |
+| 05 正式概念選定 | CPU | 0 / 25 X（計画値） | 未開始 |
+| 06 Cue候補・追加生成 | CPU/API | 0 / 3,500 候補文（計画値） | 未開始 |
+| 07 距離・品質・joint選定 | CPU/API | 0 / 600 採択Cue（計画値） | 未開始 |
+
+
+[工程予定・Colab](../../../main_experiment/notebooks/phase_02_training/README.md)
+
+</details>
+
+<details>
+<summary>Phase 3：本実験（0 / 3）</summary>
+
+| 工程 | 環境 | 保存済み / 対象数 | 状態 |
+|---|---|---:|---|
+| 08 生成直前の全層特徴量 | GPU | 0 / 1,250 入力（計画値） | 未開始 |
+| 09 Probe・Logit Lens測定 | GPU/CPU | 0 / 1,250 入力（計画値） | 未開始 |
+| 10 原回答生成 | GPU | 0 / 6,250 回答（計画値） | 未開始 |
+
+
+[工程予定・Colab](../../../main_experiment/notebooks/phase_03_inference/README.md)
+
+</details>
+
+<details>
+<summary>Phase 4：評価・統計・可視化（0 / 10）</summary>
+
+| 工程 | 環境 | 保存済み / 対象数 | 状態 |
+|---|---|---:|---|
+| 11 最終出力評価 | CPU/API | 0 / 6,250 回答（計画値） | 未開始 |
+| 12a 概念別相関・回帰 | CPU | 0 / 1 分析（計画値） | 未開始 |
+| 12b 混合効果モデル | CPU | 0 / 1 分析（計画値） | 未開始 |
+| 12c 条件比較 | CPU | 0 / 1 分析（計画値） | 未開始 |
+| 12d 層別分析 | CPU | 0 / 1 分析（計画値） | 未開始 |
+| 12e カテゴリー比較 | CPU | 0 / 1 分析（計画値） | 未開始 |
+| 12f 指標比較 | CPU | 0 / 1 分析（計画値） | 未開始 |
+| 12g 出力との対応 | CPU | 0 / 1 分析（計画値） | 未開始 |
+| 12h 感度分析 | CPU | 0 / 1 分析（計画値） | 未開始 |
+| 12i 図表・レポート | CPU | 0 / 1 分析（計画値） | 未開始 |
+
+
+[工程予定・Colab](../../../main_experiment/notebooks/phase_04_analysis/README.md)
+
+</details>
+
+<details>
+<summary>カテゴリー別・実行資源</summary>
+
+![カテゴリー別の正式採択数](./category_progress.svg)
+
+| カテゴリー | 採択 / 目標 | 探索 / 初期候補 | 確認 | 監査 |
+|---|---:|---:|---:|---:|
+| 乗り物 | 未確定 / 5 | 未確定 / 10 | 未確定 | 未確定 |
+| 海洋動物 | 未確定 / 5 | 未確定 / 10 | 未確定 | 未確定 |
+| 楽器 | 未確定 / 5 | 未確定 / 10 | 未確定 | 未確定 |
+| 家具 | 未確定 / 5 | 未確定 / 10 | 未確定 | 未確定 |
+| 植物 | 未確定 / 5 | 未確定 / 10 | 未確定 | 未確定 |
+
+| 指標 | 記録値 |
+|---|---:|
+| 正式確認候補 | — |
+| Probe通過 | — |
+| Cue充足ペア | — |
+| 人手監査済み | — |
+| GitHub API残り枠（保存前の記録） | 500 / 500 |
+| API使用トークン | 1266479 |
+| API費用 USD | 0.3086008099999999 |
+| GPU時間（秒） | — |
+| 保存容量（bytes） | 28308406 |
+
+GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
+
+</details>
+
+<details>
+<summary>OpenAI API・Batch処理状況（633ジョブ）</summary>
+
+| API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
+|---|---:|---:|---:|---:|
+| standard | 0 | 0 | 0.000000 | 0.000000 |
+| batch | 0 | 0 | 0.000000 | 0.000000 |
+| background | 480,953 | 785,526 | 0.308601 | 0.057646 |
+
+**Batch / Background：実行・送信確認中 24 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 609**
+
+
+run予算：20.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
+
+| 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
+|---|---|---|---:|---|---|
+| 02&#95;probe&#95;text&#95;generation / bg-650f37fb1c3d208bdeefdaebb926f087 | background | submitting | 1 | 0 / 0 / 0 | — |
+| 02&#95;probe&#95;text&#95;generation / bg-55adf71dec8df5f420a096782c3a0662 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0d7811a09a69ad9c006b222e95ba8c87d0847652335f97c8df |
+| 02&#95;probe&#95;text&#95;generation / bg-8b9a67bbe0dd264979c58f1f3c2d96d7 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0408c07b9490d7c2006b222e89ae4087d085db63acfada6506 |
+| 02&#95;probe&#95;text&#95;generation / bg-6a11453ecaf927735f8224029397bbcb | background | queued | 1 | 0 / 0 / 0 | resp&#95;0d0722f6cf35626e006b222e7e27bc87d092a0fa326247888f |
+| 02&#95;probe&#95;text&#95;generation / bg-dd89d8ab06d9203a3d81ee63ecb8adbd | background | queued | 1 | 0 / 0 / 0 | resp&#95;0550087f6e05fe40006b222e71f42887d09dfd17664d2abf7b |
+| 02&#95;probe&#95;text&#95;generation / bg-3b3abe79603b619ad9e435a8396f57f8 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0db6596067c71499006b222e66000887d09911b98bc3430003 |
+| 02&#95;probe&#95;text&#95;generation / bg-41549915cd057f5eefc2973fb0b139b8 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0a444fafeb697e3e006b222e56cbd087d0966e810d842a7902 |
+| 02&#95;probe&#95;text&#95;generation / bg-c653dc7f4a59f42d1e8d8382b7492425 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0a8cda13fc7c8367006b222e4463fc87d09f3dfa890699537a |
+| 02&#95;probe&#95;text&#95;generation / bg-b5b417df2b0966658dcd784cda879c0d | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0a9be1bff6f4d40e006b222d005bb487d0b998fc89efa15b70 |
+| 02&#95;probe&#95;text&#95;generation / bg-fe28020636c897d880bcb91c3beae3a6 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0fb16ed1b69cc145006b222cee43fc87d088b95560610f6525 |
+| 02&#95;probe&#95;text&#95;generation / bg-2e4deec07a70a42c2174911dd8301bb4 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0c82e8e20d9fc4ab006b222ce1868487d0af355c2e179e5058 |
+| 02&#95;probe&#95;text&#95;generation / bg-642ed2a6b4bf9e2867527c43c6dca7dc | background | collected | 1 | 1 / 0 / 0 | resp&#95;07fa31b894a5148f006b222cd2a47887d08f1653b8ad87fbfa |
+| 02&#95;probe&#95;text&#95;generation / bg-4a80f23d3788e8a3a5a20d58f2661bf7 | background | collected | 1 | 1 / 0 / 0 | resp&#95;02653b521c61494b006b222cc3303487d08dc1dde05bc55c42 |
+| 02&#95;probe&#95;text&#95;generation / bg-09519a8164a6b3501378150e554c5464 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0d10894b2e8c2905006b222cb4d1c087d090d2ab268e33b5b7 |
+| 02&#95;probe&#95;text&#95;generation / bg-bc86a65a61153c6bc966ddc9a5d800a9 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0451ec80f058843b006b222c6eae3887d09cf13ea3cd9e2bac |
+| 02&#95;probe&#95;text&#95;generation / bg-438205e31ac0ab4e398d647587e7d3f9 | background | collected | 1 | 1 / 0 / 0 | resp&#95;079c174ac2ff39bb006b222c62fe3c87d08db29dcc3dc92243 |
+| 02&#95;probe&#95;text&#95;generation / bg-187f38fdf37fb5edc3cd35790c7e906a | background | collected | 1 | 1 / 0 / 0 | resp&#95;0c012156e6d7544f006b222c53453c87d098c3081965314681 |
+| 02&#95;probe&#95;text&#95;generation / bg-6d5bfe39ab95b35f263ebcf7b2e621f9 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0c43b20253ba5ad1006b222c46afe087d0893a8f4fa741724b |
+| 02&#95;probe&#95;text&#95;generation / bg-3d023f417ac273e5d53deb1b17b79a71 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0094c4a8414598f4006b222c37c62487d0acead109c976bb05 |
+| 02&#95;probe&#95;text&#95;generation / bg-6f7f2e063ef9d44ff2002ec7bc7d63b5 | background | queued | 1 | 0 / 0 / 0 | resp&#95;08b4a1077d2f17b5006b222e0422cc87d094240ab5cf8a9250 |
+
+直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
+
+</details>

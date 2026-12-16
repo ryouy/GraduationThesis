@@ -1,0 +1,721 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [
+      "armoire",
+      "clothes cupboard"
+    ],
+    "ambiguity": "Moderate; it can also mean a person's collection of clothes.",
+    "audit": {
+      "id": "c04-09",
+      "missing_aliases": [
+        "armoire"
+      ],
+      "reason": "Common noun; the definition accurately describes a freestanding clothes-storage piece of furniture. “Armoire” is a common alternative name, especially for a large wardrobe. It is a noun, and X=null means no pairwise comparison applies.",
+      "verdict": "pass"
+    },
+    "category": "家具",
+    "clarity": "Clear in a furniture context.",
+    "concreteness": "Highly tangible and easy to picture.",
+    "definition": "A tall piece of furniture with doors, used for storing clothes.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar household word.",
+    "generation_rank": 9,
+    "id": "c04-09",
+    "name": "wardrobe",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "bureau",
+        "chest of drawers"
+      ],
+      "ambiguity": "Low; usually refers to a drawer-based piece of furniture.",
+      "audit": {
+        "id": "c04-09-y-01",
+        "missing_aliases": [
+          "bureau"
+        ],
+        "reason": "A familiar noun with a clear, accurate definition of a drawer-based clothing-storage furniture item. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a furniture context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A piece of furniture with drawers used for storing clothing.",
+      "dxy": 0.14476513862609863,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 1,
+      "id": "c04-09-y-01",
+      "name": "dresser",
+      "pair_id": "c04-09-01",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "writing desk",
+        "writing table"
+      ],
+      "ambiguity": "Low; usually refers to a work surface or workstation.",
+      "audit": {
+        "id": "c04-09-y-02",
+        "missing_aliases": [
+          "writing table"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a furniture context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A piece of furniture with a flat surface used for working or studying.",
+      "dxy": 0.411098837852478,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household and workplace word.",
+      "generation_rank": 2,
+      "id": "c04-09-y-02",
+      "name": "desk",
+      "pair_id": "c04-09-02",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bookshelf"
+      ],
+      "ambiguity": "Low; usually refers to furniture for holding books.",
+      "audit": {
+        "id": "c04-09-y-03",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a furniture context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A piece of furniture with shelves for storing books.",
+      "dxy": 0.32983314990997314,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 3,
+      "id": "c04-09-y-03",
+      "name": "bookcase",
+      "pair_id": "c04-09-03",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "bedside cabinet",
+        "bedside table",
+        "night table"
+      ],
+      "ambiguity": "Low; usually refers to a small bedside piece of furniture.",
+      "audit": {
+        "id": "c04-09-y-04",
+        "missing_aliases": [
+          "bedside cabinet"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a furniture context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A small table placed beside a bed.",
+      "dxy": 0.5567108392715454,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 4,
+      "id": "c04-09-y-04",
+      "name": "nightstand",
+      "pair_id": "c04-09-04",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "dressing table",
+        "makeup table"
+      ],
+      "ambiguity": "Moderate; it can also mean excessive self-admiration.",
+      "audit": {
+        "id": "c04-09-y-05",
+        "missing_aliases": [
+          "makeup table"
+        ],
+        "reason": "A familiar noun; the definition accurately describes a vanity in its furniture sense. The alternate meaning is noted, and it is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear when used in a furniture context.",
+      "concreteness": "Highly tangible in its furniture sense.",
+      "definition": "A dressing table fitted with a mirror, often with drawers.",
+      "dxy": 0.3285755515098572,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar household word.",
+      "generation_rank": 5,
+      "id": "c04-09-y-05",
+      "name": "vanity",
+      "pair_id": "c04-09-05",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "shoe organizer",
+        "shoe stand"
+      ],
+      "ambiguity": "Low; usually refers to furniture for organizing shoes.",
+      "audit": {
+        "id": "c04-09-y-06",
+        "missing_aliases": [
+          "shoe organizer"
+        ],
+        "reason": "A familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a household context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A stand or set of shelves for storing shoes.",
+      "dxy": 0.34869909286499023,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar household word.",
+      "generation_rank": 6,
+      "id": "c04-09-y-06",
+      "name": "shoe rack",
+      "pair_id": "c04-09-06",
+      "pos": "noun",
+      "rank": 18,
+      "token_diff": 1,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "coat stand"
+      ],
+      "ambiguity": "Low; usually refers to a fixture for hanging outerwear.",
+      "audit": {
+        "id": "c04-09-y-07",
+        "missing_aliases": [],
+        "reason": "A familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a household context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A stand or set of hooks for hanging coats.",
+      "dxy": 0.4501248598098755,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar household and workplace word.",
+      "generation_rank": 7,
+      "id": "c04-09-y-07",
+      "name": "coat rack",
+      "pair_id": "c04-09-07",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "clothes basket",
+        "hamper",
+        "laundry hamper"
+      ],
+      "ambiguity": "Low; usually refers to a container for laundry.",
+      "audit": {
+        "id": "c04-09-y-08",
+        "missing_aliases": [
+          "hamper",
+          "laundry hamper"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a household context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A container used for holding clothes that need washing.",
+      "dxy": 0.31210893392562866,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 8,
+      "id": "c04-09-y-08",
+      "name": "laundry basket",
+      "pair_id": "c04-09-08",
+      "pos": "noun",
+      "rank": 19,
+      "token_diff": 1,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "coat hanger",
+        "garment hanger"
+      ],
+      "ambiguity": "Low; usually refers to a device for hanging garments.",
+      "audit": {
+        "id": "c04-09-y-09",
+        "missing_aliases": [
+          "garment hanger"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a clothing context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A shaped frame used for hanging clothes.",
+      "dxy": 0.3239021301269531,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 9,
+      "id": "c04-09-y-09",
+      "name": "clothes hanger",
+      "pair_id": "c04-09-09",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 4
+    },
+    {
+      "aliases": [
+        "travel case"
+      ],
+      "ambiguity": "Low; usually refers to luggage for travel.",
+      "audit": {
+        "id": "c04-09-y-10",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a travel context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A portable case used for carrying clothes and other belongings while traveling.",
+      "dxy": 0.4662667512893677,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar everyday word.",
+      "generation_rank": 10,
+      "id": "c04-09-y-10",
+      "name": "suitcase",
+      "pair_id": "c04-09-10",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "chest",
+        "storage chest"
+      ],
+      "ambiguity": "High; it can also mean a tree's main stem or an elephant's nose.",
+      "audit": {
+        "id": "c04-09-y-11",
+        "missing_aliases": [
+          "chest"
+        ],
+        "reason": "A familiar noun with a clear, accurate storage-sense definition; the word has other common meanings, as noted. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear when the storage sense is specified.",
+      "concreteness": "Highly tangible in its storage sense.",
+      "definition": "A large strong box used for storing or transporting belongings.",
+      "dxy": 0.36065495014190674,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar word with several common meanings.",
+      "generation_rank": 11,
+      "id": "c04-09-y-11",
+      "name": "trunk",
+      "pair_id": "c04-09-11",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "buffet",
+        "credenza"
+      ],
+      "ambiguity": "Moderate; it can also refer to a meal served buffet-style.",
+      "audit": {
+        "id": "c04-09-y-12",
+        "missing_aliases": [
+          "credenza"
+        ],
+        "reason": "A familiar noun with a clear, accurate definition. The other common meaning is noted, and it is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a furniture context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A low piece of dining-room furniture used for storing dishes and serving food.",
+      "dxy": 0.28353559970855713,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar, though less common than basic furniture terms.",
+      "generation_rank": 12,
+      "id": "c04-09-y-12",
+      "name": "sideboard",
+      "pair_id": "c04-09-12",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "dining-room table",
+        "dinner table"
+      ],
+      "ambiguity": "Low; usually refers to a table for meals.",
+      "audit": {
+        "id": "c04-09-y-13",
+        "missing_aliases": [
+          "dining-room table"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a furniture context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A table used for serving and eating meals.",
+      "dxy": 0.4899219870567322,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 13,
+      "id": "c04-09-y-13",
+      "name": "dining table",
+      "pair_id": "c04-09-13",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to furniture for sleeping.",
+      "audit": {
+        "id": "c04-09-y-14",
+        "missing_aliases": [],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a household context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A piece of furniture designed for sleeping or resting.",
+      "dxy": 0.38244956731796265,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar everyday word.",
+      "generation_rank": 14,
+      "id": "c04-09-y-14",
+      "name": "bed",
+      "pair_id": "c04-09-14",
+      "pos": "noun",
+      "rank": 17,
+      "token_diff": 1,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "couch",
+        "settee"
+      ],
+      "ambiguity": "Low; usually refers to a large upholstered seat.",
+      "audit": {
+        "id": "c04-09-y-15",
+        "missing_aliases": [
+          "settee"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a furniture context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A long upholstered seat for several people.",
+      "dxy": 0.5177302956581116,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 15,
+      "id": "c04-09-y-15",
+      "name": "sofa",
+      "pair_id": "c04-09-15",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "easy chair"
+      ],
+      "ambiguity": "Low; usually refers to a chair with arms.",
+      "audit": {
+        "id": "c04-09-y-16",
+        "missing_aliases": [
+          "easy chair"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a furniture context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A chair with side supports for resting the arms.",
+      "dxy": 0.5536534190177917,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 16,
+      "id": "c04-09-y-16",
+      "name": "armchair",
+      "pair_id": "c04-09-16",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "clothes washer",
+        "washer"
+      ],
+      "ambiguity": "Low; usually refers to an appliance for washing clothes.",
+      "audit": {
+        "id": "c04-09-y-17",
+        "missing_aliases": [
+          "clothes washer"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a household context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A machine that washes clothes using water and detergent.",
+      "dxy": 0.4803311824798584,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 17,
+      "id": "c04-09-y-17",
+      "name": "washing machine",
+      "pair_id": "c04-09-17",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 0,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "clothes iron",
+        "flatiron"
+      ],
+      "ambiguity": "High; it can also mean a metal or a golf club.",
+      "audit": {
+        "id": "c04-09-y-18",
+        "missing_aliases": [
+          "flatiron"
+        ],
+        "reason": "A very familiar noun with a clear, accurate definition in the clothing-care sense; the other common meanings are noted. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear when the clothing-care sense is specified.",
+      "concreteness": "Highly tangible in its appliance sense.",
+      "definition": "A handheld appliance with a heated flat base used to smooth clothing.",
+      "dxy": 0.5624390244483948,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar word with several common meanings.",
+      "generation_rank": 18,
+      "id": "c04-09-y-18",
+      "name": "iron",
+      "pair_id": "c04-09-18",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 1,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to a board used for ironing.",
+      "audit": {
+        "id": "c04-09-y-19",
+        "missing_aliases": [],
+        "reason": "A familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a household context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A narrow padded board used as a surface for ironing clothes.",
+      "dxy": 0.39779549837112427,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar household word.",
+      "generation_rank": 19,
+      "id": "c04-09-y-19",
+      "name": "ironing board",
+      "pair_id": "c04-09-19",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; usually refers to a machine for sewing.",
+      "audit": {
+        "id": "c04-09-y-20",
+        "missing_aliases": [],
+        "reason": "A familiar noun with a clear, accurate definition. It is distinct from wardrobe, with no synonym, alias, or direct hypernym/hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear in a clothing or craft context.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A machine that uses a needle and thread to stitch fabric.",
+      "dxy": 0.5548825263977051,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Familiar household and workshop word.",
+      "generation_rank": 20,
+      "id": "c04-09-y-20",
+      "name": "sewing machine",
+      "pair_id": "c04-09-20",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 1,
+      "x_id": "c04-09",
+      "x_tokens": 2,
+      "y_tokens": 3
+    }
+  ]
+}

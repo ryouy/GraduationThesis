@@ -1,0 +1,717 @@
+{
+  "models": {
+    "api": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "medium",
+      "temperature": null
+    },
+    "embedding": {
+      "id": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "models": {
+      "0.5B": {
+        "hidden_size": 896,
+        "id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "layers": 24,
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "1.5B": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": null
+      },
+      "3B": {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": null
+      },
+      "7B": {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": null
+      }
+    },
+    "primary": "0.5B"
+  },
+  "x": {
+    "aliases": [
+      "chest of drawers"
+    ],
+    "ambiguity": "Low; its furniture meaning is familiar.",
+    "audit": {
+      "id": "c04-07",
+      "missing_aliases": [],
+      "reason": "Common noun; the definition accurately gives the common bedroom-furniture sense. “Dresser” has other senses, but the definition makes the intended sense clear. It is a noun, and X=null means no pairwise comparison applies.",
+      "verdict": "pass"
+    },
+    "category": "家具",
+    "clarity": "Clear, common meaning.",
+    "concreteness": "Highly tangible and easy to picture.",
+    "definition": "A piece of bedroom furniture with drawers for storing clothes.",
+    "excluded_reasons": [],
+    "familiarity": "Very familiar household word.",
+    "generation_rank": 7,
+    "id": "c04-07",
+    "name": "dresser",
+    "pos": "noun"
+  },
+  "y_candidates": [
+    {
+      "aliases": [
+        "bedside cabinet",
+        "bedside table",
+        "night table"
+      ],
+      "ambiguity": "Low; its bedroom-furniture meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-01",
+        "missing_aliases": [
+          "bedside cabinet"
+        ],
+        "reason": "Familiar noun; the definition clearly and accurately describes a nightstand. It is the same part of speech as X and is neither a synonym, alias, nor direct hypernym or hyponym of X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A small bedside table used to hold items within easy reach.",
+      "dxy": 0.27089840173721313,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 1,
+      "id": "c04-07-y-01",
+      "name": "nightstand",
+      "pair_id": "c04-07-01",
+      "pos": "noun",
+      "rank": 10,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "armoire",
+        "clothes cupboard"
+      ],
+      "ambiguity": "Low; its furniture meaning is common.",
+      "audit": {
+        "id": "c04-07-y-02",
+        "missing_aliases": [
+          "armoire",
+          "clothes cupboard"
+        ],
+        "reason": "Familiar noun; the definition accurately describes the common furniture sense of wardrobe. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A tall piece of furniture with doors for storing clothes.",
+      "dxy": 0.18972241878509521,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 2,
+      "id": "c04-07-y-02",
+      "name": "wardrobe",
+      "pair_id": "c04-07-02",
+      "pos": "noun",
+      "rank": 11,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "writing table"
+      ],
+      "ambiguity": "Low; its furniture meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-03",
+        "missing_aliases": [
+          "writing table"
+        ],
+        "reason": "Familiar noun; the definition is clear and accurately describes a desk. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A piece of furniture with a flat surface used for writing or working.",
+      "dxy": 0.42793428897857666,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household and workplace word.",
+      "generation_rank": 3,
+      "id": "c04-07-y-03",
+      "name": "desk",
+      "pair_id": "c04-07-03",
+      "pos": "noun",
+      "rank": 16,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bookshelf"
+      ],
+      "ambiguity": "Low; its furniture meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-04",
+        "missing_aliases": [],
+        "reason": "Familiar noun; the definition clearly and accurately describes a bookcase, and the listed alias covers a common alternate name. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A piece of furniture with shelves for storing books.",
+      "dxy": 0.3260740041732788,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 4,
+      "id": "c04-07-y-04",
+      "name": "bookcase",
+      "pair_id": "c04-07-04",
+      "pos": "noun",
+      "rank": 8,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; its household meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-05",
+        "missing_aliases": [],
+        "reason": "Familiar noun; the definition accurately describes a bed, though it gives a broad description shared by some other furniture. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A piece of furniture used for sleeping or resting.",
+      "dxy": 0.36603236198425293,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 5,
+      "id": "c04-07-y-05",
+      "name": "bed",
+      "pair_id": "c04-07-05",
+      "pos": "noun",
+      "rank": 18,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "shoe organizer",
+        "shoe stand"
+      ],
+      "ambiguity": "Low; its purpose is clear from the name.",
+      "audit": {
+        "id": "c04-07-y-06",
+        "missing_aliases": [
+          "shoe stand",
+          "shoe organizer"
+        ],
+        "reason": "Familiar noun; the definition clearly and accurately describes a shoe rack. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, specific meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A stand or shelf designed for storing shoes.",
+      "dxy": 0.4667181372642517,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Common in homes and entryways.",
+      "generation_rank": 6,
+      "id": "c04-07-y-06",
+      "name": "shoe rack",
+      "pair_id": "c04-07-06",
+      "pos": "noun",
+      "rank": 15,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "clothes hamper",
+        "laundry hamper"
+      ],
+      "ambiguity": "Low; its household meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-07",
+        "missing_aliases": [
+          "laundry hamper"
+        ],
+        "reason": "Familiar noun; the definition accurately describes a laundry basket, and the listed alias is appropriate. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A container used for holding clothes that need washing.",
+      "dxy": 0.38696587085723877,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household item.",
+      "generation_rank": 7,
+      "id": "c04-07-y-07",
+      "name": "laundry basket",
+      "pair_id": "c04-07-07",
+      "pos": "noun",
+      "rank": 17,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "coat hanger",
+        "garment hanger",
+        "hanger"
+      ],
+      "ambiguity": "Low; its use is familiar.",
+      "audit": {
+        "id": "c04-07-y-08",
+        "missing_aliases": [
+          "garment hanger",
+          "hanger"
+        ],
+        "reason": "Familiar noun; the definition clearly describes a clothes hanger, though hangers can be used outside closets too. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A shaped frame used for hanging clothes in a closet.",
+      "dxy": 0.38035833835601807,
+      "eligible": false,
+      "excluded_reasons": [
+        "token_difference"
+      ],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household item.",
+      "generation_rank": 8,
+      "id": "c04-07-y-08",
+      "name": "clothes hanger",
+      "pair_id": "c04-07-08",
+      "pos": "noun",
+      "rank": null,
+      "token_diff": 2,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 4
+    },
+    {
+      "aliases": [
+        "looking glass"
+      ],
+      "ambiguity": "Low; its everyday meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-09",
+        "missing_aliases": [
+          "looking glass"
+        ],
+        "reason": "Familiar noun; the definition clearly and accurately describes a mirror. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A smooth surface that reflects an image.",
+      "dxy": 0.8709641695022583,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar household object.",
+      "generation_rank": 9,
+      "id": "c04-07-y-09",
+      "name": "mirror",
+      "pair_id": "c04-07-09",
+      "pos": "noun",
+      "rank": 3,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "file cabinet"
+      ],
+      "ambiguity": "Low; its office-furniture meaning is clear.",
+      "audit": {
+        "id": "c04-07-y-10",
+        "missing_aliases": [
+          "file cabinet"
+        ],
+        "reason": "Familiar noun; the definition accurately describes a filing cabinet, though such cabinets are not limited to offices or documents. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, specific meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A piece of office furniture with drawers for storing documents.",
+      "dxy": 0.2779407501220703,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Common in offices and workplaces.",
+      "generation_rank": 10,
+      "id": "c04-07-y-10",
+      "name": "filing cabinet",
+      "pair_id": "c04-07-10",
+      "pos": "noun",
+      "rank": 19,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "dinner table"
+      ],
+      "ambiguity": "Low; its household meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-11",
+        "missing_aliases": [
+          "dinner table"
+        ],
+        "reason": "Familiar noun; the definition clearly and accurately describes a dining table. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A table used for serving and eating meals.",
+      "dxy": 0.5739296674728394,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household item.",
+      "generation_rank": 11,
+      "id": "c04-07-y-11",
+      "name": "dining table",
+      "pair_id": "c04-07-11",
+      "pos": "noun",
+      "rank": 13,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "couch"
+      ],
+      "ambiguity": "Low; its furniture meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-12",
+        "missing_aliases": [],
+        "reason": "Familiar noun; the definition accurately describes a sofa, and the listed alias is a common synonym. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A long upholstered seat designed for several people.",
+      "dxy": 0.5445064306259155,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 12,
+      "id": "c04-07-y-12",
+      "name": "sofa",
+      "pair_id": "c04-07-12",
+      "pos": "noun",
+      "rank": 6,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "easy chair"
+      ],
+      "ambiguity": "Low; its furniture meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-13",
+        "missing_aliases": [
+          "easy chair"
+        ],
+        "reason": "Familiar noun; the definition clearly and accurately describes an armchair. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A chair with supports for resting the arms.",
+      "dxy": 0.5561695098876953,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 13,
+      "id": "c04-07-y-13",
+      "name": "armchair",
+      "pair_id": "c04-07-13",
+      "pos": "noun",
+      "rank": 5,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "travel case"
+      ],
+      "ambiguity": "Low; its travel-related meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-14",
+        "missing_aliases": [
+          "travel case"
+        ],
+        "reason": "Familiar noun; the definition clearly and accurately describes a suitcase. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A portable case used for carrying clothes and belongings while traveling.",
+      "dxy": 0.5078771114349365,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar everyday item.",
+      "generation_rank": 14,
+      "id": "c04-07-y-14",
+      "name": "suitcase",
+      "pair_id": "c04-07-14",
+      "pos": "noun",
+      "rank": 7,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "clothes closet"
+      ],
+      "ambiguity": "Low; its storage-space meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-15",
+        "missing_aliases": [
+          "clothes closet"
+        ],
+        "reason": "Familiar noun; the definition accurately describes a closet in its storage-space sense, though the term can also refer to a freestanding cupboard. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Tangible and easy to picture.",
+      "definition": "A small enclosed space used for storing clothes or household items.",
+      "dxy": 0.3129251003265381,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household word.",
+      "generation_rank": 15,
+      "id": "c04-07-y-15",
+      "name": "closet",
+      "pair_id": "c04-07-15",
+      "pos": "noun",
+      "rank": 9,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "fridge"
+      ],
+      "ambiguity": "Low; its household meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-16",
+        "missing_aliases": [],
+        "reason": "Familiar noun; the definition clearly and accurately describes a refrigerator, and the listed alias is common. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "An appliance that keeps food cold for storage.",
+      "dxy": 0.5854507684707642,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Very familiar household appliance.",
+      "generation_rank": 16,
+      "id": "c04-07-y-16",
+      "name": "refrigerator",
+      "pair_id": "c04-07-16",
+      "pos": "noun",
+      "rank": 12,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 3
+    },
+    {
+      "aliases": [
+        "telly",
+        "TV",
+        "TV set"
+      ],
+      "ambiguity": "Low; its everyday meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-17",
+        "missing_aliases": [
+          "TV set",
+          "telly"
+        ],
+        "reason": "Familiar noun; the definition accurately describes a television, and the listed abbreviation is common. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Tangible and easy to picture.",
+      "definition": "An electronic device that displays programs and other video.",
+      "dxy": 0.6277410984039307,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar household device.",
+      "generation_rank": 17,
+      "id": "c04-07-y-17",
+      "name": "television",
+      "pair_id": "c04-07-17",
+      "pos": "noun",
+      "rank": 2,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [],
+      "ambiguity": "Low; its purpose is clear from the name.",
+      "audit": {
+        "id": "c04-07-y-18",
+        "missing_aliases": [],
+        "reason": "Familiar noun; the definition clearly and accurately describes a toolbox. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, specific meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A container used for storing and carrying tools.",
+      "dxy": 0.48549437522888184,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": false,
+      "familiarity": "Common household and workplace item.",
+      "generation_rank": 18,
+      "id": "c04-07-y-18",
+      "name": "toolbox",
+      "pair_id": "c04-07-18",
+      "pos": "noun",
+      "rank": 14,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 1
+    },
+    {
+      "aliases": [
+        "bike"
+      ],
+      "ambiguity": "Low; its everyday meaning is familiar.",
+      "audit": {
+        "id": "c04-07-y-19",
+        "missing_aliases": [],
+        "reason": "Familiar noun; the definition clearly and accurately describes a bicycle, and the listed alias is common. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A two-wheeled vehicle powered by pedaling.",
+      "dxy": 0.8196959495544434,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Very familiar everyday object.",
+      "generation_rank": 19,
+      "id": "c04-07-y-19",
+      "name": "bicycle",
+      "pair_id": "c04-07-19",
+      "pos": "noun",
+      "rank": 1,
+      "token_diff": 0,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 2
+    },
+    {
+      "aliases": [
+        "pot plant"
+      ],
+      "ambiguity": "Low; its meaning is clear.",
+      "audit": {
+        "id": "c04-07-y-20",
+        "missing_aliases": [
+          "pot plant"
+        ],
+        "reason": "Familiar noun; the definition clearly and accurately describes a potted plant. It is the same part of speech as X and has no direct synonym, alias, hypernym, or hyponym relation to X.",
+        "verdict": "pass"
+      },
+      "category": "家具",
+      "clarity": "Clear, common meaning.",
+      "concreteness": "Highly tangible and easy to picture.",
+      "definition": "A plant grown in a container filled with soil.",
+      "dxy": 0.7563366889953613,
+      "eligible": true,
+      "excluded_reasons": [],
+      "exploration_allowed": true,
+      "familiarity": "Common in homes and workplaces.",
+      "generation_rank": 20,
+      "id": "c04-07-y-20",
+      "name": "potted plant",
+      "pair_id": "c04-07-20",
+      "pos": "noun",
+      "rank": 4,
+      "token_diff": 1,
+      "x_id": "c04-07",
+      "x_tokens": 2,
+      "y_tokens": 3
+    }
+  ]
+}
