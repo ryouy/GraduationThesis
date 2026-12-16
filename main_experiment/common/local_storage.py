@@ -1,5 +1,5 @@
 """Phase 1: SQLite FULL durable checkpoints; native Git snapshot publication.
-One machine owns a run. No remote force push, no automatic takeover.
+One machine owns a run. No remote force push; explicit, fenced handoff only.
 """
 import base64
 import json
@@ -36,7 +36,7 @@ class _RemoteView:
 
 class LocalStorage:
     buffered=True
-    def __init__(self,directory,repository,token,limiter,run_id,*,branch="main",remote=None,clock=time.time):
+    def __init__(self,directory,repository,token,limiter,run_id,*,branch="main",remote=None,clock=time.time,takeover=False):
         self.root="main_experiment/runs/"+safe_id(run_id)
         self.guard=self.root+"/writer.json"
         self.manifest_path=self.root+"/manifest.json"
@@ -46,6 +46,7 @@ class LocalStorage:
         self.branch=branch
         self.remote=remote or "https://github.com/"+repository+".git"
         self.clock=clock
+        self.takeover=takeover
         self.limiter=LocalCapacity(limiter)
         self.env=os.environ.copy()
         self.env.update(GIT_TERMINAL_PROMPT="0",GIT_CONFIG_NOSYSTEM="1",
@@ -145,23 +146,52 @@ class LocalStorage:
             # Previous push definitely did not change run files, or had only identical content.
             with self.db:
                 self._delete("inflight")
+        elif self.takeover and not self.pending_count() and not inflight:
+            # A returning Mac with a clean local cache may adopt the newer
+            # published tree ONLY during explicit handoff. Never drop a local
+            # unsynchronized journal.
+            self._save_base(self.remote_head)
         else:
             raise SyncError("同一runのremote変更を検出。別writer/失われたローカルDBを確認。上書き禁止")
 
     def claim(self):
         raw=self.read_bytes(self.guard,missing_ok=True)
         owner=self._get("owner")
+        takeover=self.takeover
+        # After this point even a handoff writer must stop on a remote change.
+        self.takeover=False
         if raw is not None:
-            if json.loads(raw).get("owner")!=owner:
-                raise SyncError("別端末が所有するrun。元のstate.sqlite3とGit保存領域を保持して再開してください")
+            marker=json.loads(raw)
+            remote_owner=marker.get("owner")
+            if remote_owner!=owner:
+                if not takeover or not remote_owner or self.pending_count():
+                    raise SyncError("別端末が所有するrun。前端末の停止を確認して明示的に引き継ぐか、元のSQLite/Gitを保持して再開してください")
+                owner=uuid.uuid4().hex
+                # Retain the previous owner for recovery of an interrupted
+                # ownership push. Local owner and intent are committed together.
+                new_marker={"schema":1,"owner":owner,"previous_owner":remote_owner,
+                            "handoff_at_epoch":self.clock()}
+                self.claimed=True
+                with self.db:
+                    self._set("owner",owner)
+                    self.db.execute("INSERT OR REPLACE INTO pending VALUES (?,?)",(self.guard,json_bytes(new_marker)))
+                    self._set("revision",int(self._get("revision"))+1)
+                self.sync(force=True)
+                return
             self.claimed=True
             # A crash before the first claim push may leave only a local guard.
             published=self._read_git(self._get("base"),self.guard,True)
             if published is None:
                 self.sync(force=True)
             elif json.loads(published).get("owner")!=owner:
-                raise SyncError("remote所有権不一致")
+                if (takeover and self._pending().get(self.guard)==raw and
+                        marker.get("previous_owner")==json.loads(published).get("owner")):
+                    self.sync(force=True)
+                else:
+                    raise SyncError("remote所有権不一致。中断した引き継ぎは再度明示的に実行してください")
             return
+        if takeover:
+            raise SyncError("引き継ぎ対象の既存runがありません")
         if self.read_bytes(self.manifest_path,missing_ok=True) is not None:
             raise SyncError("旧runを新版で引き継ぐことは禁止。新しいrun IDを使用")
         self.claimed=True
