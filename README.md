@@ -34,7 +34,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-16T15:25:42.435201+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-16T15:26:31.042622+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase_progress.svg)
 
@@ -134,7 +134,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | API使用トークン | 2314221 |
 | API費用 USD | 0.5556261900000002 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 48535455 |
+| 保存容量（bytes） | 48538524 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -156,6 +156,7 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
+| 02&#95;probe&#95;text&#95;generation / bg-221c8fe09a2cdb948372e223e7dafa06 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0094c495a0936c22006b22ac52cd7887d0aa7d8ed9b626fd9f |
 | 02&#95;probe&#95;text&#95;generation / bg-8c356b5050cd5c281a1efc86bb52141e | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0b593f76147f8fb7006b22ac41161c87d09e7397800870322f |
 | 02&#95;probe&#95;text&#95;generation / bg-726ca885130f657481b55c43898212d8 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0b8bdc5bb4c83013006b22ac30434087d0a55ec5ca2be90364 |
 | 02&#95;probe&#95;text&#95;generation / bg-382caef76c64c46676dacf84f11015a3 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;02b0682464a2787a006b22ac1c7d4487d093c6905b6bf37118 |
@@ -175,7 +176,6 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 | 02&#95;probe&#95;text&#95;generation / bg-ff33b89f96c90a642fc6f8e532ef83e0 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0be7b5b3eabc81b6006b22ab46bafc87d08f855faf99918b0a |
 | 02&#95;probe&#95;text&#95;generation / bg-43843652942342fac46f683e59de4b21 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;065e28cc0af0251f006b22ab372bfc87d0b297f356fb84cfc8 |
 | 02&#95;probe&#95;text&#95;generation / bg-3da23089802763a251faa459eb1844f5 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;098543722ee4b76a006b22ab27c2bc87d09cafeaa3dc587078 |
-| 02&#95;probe&#95;text&#95;generation / bg-661c2747fa567eefd4766305dd701ee3 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0e69d91191a952a2006b22aaed9b9487d0a4cfb1445b1d72ac |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
