@@ -78,7 +78,7 @@ def migrate(phase, target, *, raw, original):
         require(cp.verify(cid), "checkpoint verification " + cid)
     previous = json_bytes(manifest)
     event = {
-        "sequence": len(history) + 1, "step": STEP,
+        "sequence": history[-1]["sequence"] + 1, "step": STEP,
         "from_mode": "background", "to_mode": "background",
         "from_code": OLD, "to_code": target,
         "at": utc_now(), "approval": APPROVAL,
