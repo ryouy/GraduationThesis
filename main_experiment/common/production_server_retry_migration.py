@@ -18,6 +18,7 @@ REQUEST = "pt-explore-c04-05-20-r0-dup-0027"
 RESPONSE = "resp_0c55a86128764d7d006b23096d842c87d0ab1ca9427619496e"
 EVENT = "transport-policy-server-retry-0001"
 ALLOWED = {
+    "main_experiment/run_v0100_phase1.py",
     "main_experiment/common/background_api.py",
     "main_experiment/common/phase1_runtime.py",
     "main_experiment/common/production_server_retry.py",
