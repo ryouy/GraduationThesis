@@ -30,7 +30,9 @@ def fixture(*, error="server_error", status="failed", result="failed"):
         }},
     }
     cp = SimpleNamespace(manifest={
-        "run_id": RUN, "chunks": {
+        "run_id": RUN,
+        "transport_history": [{"approval": "researcher-02-server-retry"}],
+        "chunks": {
             f"api-{PARENT}-0005": {
                 "artifacts": [{"path": "evidence/output-0000.jsonl.part", "sha256": "valid"}]
             }
@@ -84,6 +86,13 @@ class ServerRetryTest(unittest.TestCase):
     def test_missing_evidence_never_retries(self):
         api = fixture()
         api.cp.manifest["chunks"][f"api-{PARENT}-0005"]["artifacts"] = []
+        with self.assertRaises(RuntimeError):
+            prepare_server_retry(api, PARENT)
+        api.retry_failed.assert_not_called()
+
+    def test_no_migration_approval_never_retries(self):
+        api = fixture()
+        api.cp.manifest["transport_history"] = []
         with self.assertRaises(RuntimeError):
             prepare_server_retry(api, PARENT)
         api.retry_failed.assert_not_called()
