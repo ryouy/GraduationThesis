@@ -34,7 +34,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-16T15:24:51.935762+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-16T15:25:42.435201+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase_progress.svg)
 
@@ -134,7 +134,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | API使用トークン | 2314221 |
 | API費用 USD | 0.5556261900000002 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 48526261 |
+| 保存容量（bytes） | 48535455 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -156,6 +156,9 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
+| 02&#95;probe&#95;text&#95;generation / bg-8c356b5050cd5c281a1efc86bb52141e | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0b593f76147f8fb7006b22ac41161c87d09e7397800870322f |
+| 02&#95;probe&#95;text&#95;generation / bg-726ca885130f657481b55c43898212d8 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0b8bdc5bb4c83013006b22ac30434087d0a55ec5ca2be90364 |
+| 02&#95;probe&#95;text&#95;generation / bg-382caef76c64c46676dacf84f11015a3 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;02b0682464a2787a006b22ac1c7d4487d093c6905b6bf37118 |
 | 02&#95;probe&#95;text&#95;generation / bg-a81f2ac17f873d440c50ed5984a592f7 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;045e1db7f9d1d69c006b22ac098af487d09670c1e8b8223f8f |
 | 02&#95;probe&#95;text&#95;generation / bg-e532912322308002d4c7922875af8da4 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0da3777548834220006b22abfa42d887d09ab7a45e9e58a8ce |
 | 02&#95;probe&#95;text&#95;generation / bg-6e42d699e67592d0f0605e9b7675491f | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;06373d59e6c61dbe006b22abbbef5087d0901431ef867cf7a4 |
@@ -173,9 +176,6 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 | 02&#95;probe&#95;text&#95;generation / bg-43843652942342fac46f683e59de4b21 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;065e28cc0af0251f006b22ab372bfc87d0b297f356fb84cfc8 |
 | 02&#95;probe&#95;text&#95;generation / bg-3da23089802763a251faa459eb1844f5 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;098543722ee4b76a006b22ab27c2bc87d09cafeaa3dc587078 |
 | 02&#95;probe&#95;text&#95;generation / bg-661c2747fa567eefd4766305dd701ee3 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0e69d91191a952a2006b22aaed9b9487d0a4cfb1445b1d72ac |
-| 02&#95;probe&#95;text&#95;generation / bg-667091701d0cb53be4683e029ff888f6 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;0cb801e011ecfaa7006b22aade4ed487d09d06e63b29900332 |
-| 02&#95;probe&#95;text&#95;generation / bg-8697cb534386e4fc1e9188b147225f03 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;08f6d8b8532c5b7a006b22aace9d2c87d0b7de73f83bc4fe62 |
-| 02&#95;probe&#95;text&#95;generation / bg-20eaee03f6b65e02231ffdd4c4822273 | background | in&#95;progress | 1 | 0 / 0 / 0 | resp&#95;03b35ac8ea14c7f4006b22aabf491487d0a3653224e1ddf67f |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
