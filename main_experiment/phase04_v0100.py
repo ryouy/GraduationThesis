@@ -140,6 +140,8 @@ def load_frozen(storage,source,inputs):
     prior=snapshot(storage,source["source_run"],source["source_commit"])
     freeze=json.loads(read(prior,"phase2-confirmation-freeze"))
     entries=freeze.get("pairs")
+    if prior.manifest.get("mode")=="main" and (freeze.get("provisional") is not False or freeze.get("synthetic_test_only")):
+        raise ValueError("formal 05 freeze required; provisional or synthetic freeze rejected")
     if freeze.get("protocol")!="0.100" or freeze.get("complete") is not True or not entries or freeze.get("pairs_sha256")!=sha256(json_bytes(entries)):
         raise ValueError("05 freeze missing or invalid")
     if len({e["pair_id"] for e in entries})!=len(entries): raise ValueError("duplicate frozen pair")
@@ -214,7 +216,8 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
                 if pid not in frozen: raise ValueError("pair not frozen")
                 prior,aggregate_key=frozen[pid]
                 old=json.loads(read(prior,aggregate_key))
-                if old["probe_pass"] is not True or old["pair_id"]!=pid or old["mode"]!="explore":
+                if (old["probe_pass"] is not True or old["pair_id"]!=pid or old["mode"]!="explore"
+                        or old["L24_auc"]<.8 or old["L24_p_uncorrected"]>.05):
                     raise ValueError("unpassed frozen probe")
                 train_hash=sha256(json_bytes(prior.manifest["chunks"][aggregate_key]["artifacts"]))
                 frozen_arrays=validate_bundle(unpack(read(prior,aggregate_key,"probe.npz")))
@@ -228,6 +231,7 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
             if key in cp.manifest["chunks"]:
                 result=json.loads(read(cp,key))
                 validate_bundle(unpack(read(cp,key,"probe.npz")),rows)
+                read(cp,key,"layer_metrics.csv")
                 if result["pair_id"]!=pid or result["mode"]!=mode or result["feature_sha256"]!=feature_hash or result["train_sha256"]!=train_hash or [v["layer"] for v in result["layers"]]!=list(LAYERS):
                     raise ValueError("resume aggregate mismatch")
                 done+=24; passed+=int(result["layers"][-1]["threshold_pass"]); summaries.append(result)
@@ -236,7 +240,8 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
             else:
                 prepared.append((pid,key,rows,a,feature_hash,tr,ta,y,train_hash,frozen_arrays))
         for pid,key,rows,a,feature_hash,tr,ta,y,train_hash,frozen_arrays in prepared:
-            if hasattr(cp.storage,"limiter"): cp.storage.limiter.require_capacity(35)
+            if callable(getattr(getattr(cp.storage,"limiter",None),"require_capacity",None)):
+                cp.storage.limiter.require_capacity(35)
             metrics=[]; arrays=[]
             for layer in LAYERS:
                 show("training" if mode=="explore" else "frozen probe",pair=pid,layer=layer,stage=mode,unsaved_layers=len(metrics))
@@ -267,7 +272,7 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
             show("saving / syncing pair",pair=pid,stage=mode,unsaved_layers=24)
             cp.save(key,STEP,{"data.json":json_bytes(result),"layer_metrics.csv":buf.getvalue().encode()},
                     releases={"probe.npz":(cp.manifest["run_id"]+"-probe-models",bundle)},units=1)
-            if json.loads(read(cp,key))!=result or read(cp,key,"probe.npz")!=bundle:
+            if json.loads(read(cp,key))!=result or read(cp,key,"probe.npz")!=bundle or read(cp,key,"layer_metrics.csv")!=buf.getvalue().encode():
                 raise ValueError("pair checkpoint mismatch")
             done+=24; new+=24; last_save=time.strftime("%H:%M:%S")
             passed+=int(last["threshold_pass"]); summaries.append(result)
@@ -277,3 +282,4 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
         show("stopped" if isinstance(exc,KeyboardInterrupt) else "error",error=type(exc).__name__)
         raise
     return sorted(summaries,key=lambda v:v["pair_id"])
+
