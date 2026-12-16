@@ -96975,6 +96975,20 @@
       "step_id": "02_probe_text_generation",
       "units": 0
     },
+    "transport-policy-0006": {
+      "artifacts": [
+        {
+          "bytes": 718,
+          "git_blob_sha": "beb8a308788424cb573c30e379062bf0002158df",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-main-001/checkpoints/transport-policy-0006/data.json",
+          "sha256": "2dcaecbfa36ff3ae5d98b496f0864e73b4c4de24ae9eeefafbafa98860ffebef"
+        }
+      ],
+      "saved_at": "2026-12-16T05:47:21.898660+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "x-fixed": {
       "artifacts": [
         {
@@ -99321,7 +99335,7 @@
       "units": 0
     }
   },
-  "code_commit": "086029dc043c1a5ff7b8e3e4b4d86e918899e213",
+  "code_commit": "772eb41f1d7c75ce6ccd5f19b39ed4fcda985091",
   "config_sha256": "ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f",
   "contract_version": "phase1-v0.1",
   "created_at": "2026-12-15T07:01:01.418199+00:00",
@@ -99367,11 +99381,11 @@
       "used_last_hour": 0
     },
     "local_storage": {
-      "native_git_fetches": 61,
-      "native_git_pushes": 27,
-      "pending_files": 387,
+      "native_git_fetches": 67,
+      "native_git_pushes": 28,
+      "pending_files": 0,
       "rest_calls": 0,
-      "synced_batches": 27
+      "synced_batches": 28
     }
   },
   "mode": "main",
@@ -99930,11 +99944,26 @@
       "step": "02_probe_text_generation",
       "to_code": "086029dc043c1a5ff7b8e3e4b4d86e918899e213",
       "to_mode": "background"
+    },
+    {
+      "api_jobs_sha256": "568b8cd7e5f616214ba3b826a6624aba4afa789d6c06230701a9ec4472d8f826",
+      "approval": "researcher-retrieval-handoff-20261216",
+      "at": "2026-12-16T05:47:21.866021+00:00",
+      "config_sha256": "ad5cb11cd0e89bd1fba2e7e8c0751b063ca8868b8399aa447774d4b1b1dfa52f",
+      "from_code": "086029dc043c1a5ff7b8e3e4b4d86e918899e213",
+      "from_mode": "background",
+      "jobs_before": 515,
+      "previous_manifest_sha256": "e271e120f1decc6a0fb4f16ee131b660285d62b1c5d5479fde6e3d3a688721ef",
+      "reason": "GET-only backoff; durable submission boundary; explicit single-writer handoff",
+      "sequence": 6,
+      "step": "02_probe_text_generation",
+      "to_code": "772eb41f1d7c75ce6ccd5f19b39ed4fcda985091",
+      "to_mode": "background"
     }
   ],
   "transport_policy": {
     "01_concept_candidates": "background",
     "02_probe_text_generation": "background"
   },
-  "updated_at": "2026-12-15T09:09:30.786034+00:00"
+  "updated_at": "2026-12-16T05:47:21.899017+00:00"
 }
