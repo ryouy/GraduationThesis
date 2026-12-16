@@ -12,7 +12,7 @@ from main_experiment.common.checkpoint import Checkpoint
 from main_experiment.common.local_storage import LocalStorage, SyncError
 from main_experiment.common.background_api import BackgroundAPI, BackgroundScheduler, MAIN_RUN
 from main_experiment.common.batch_api_client import make_request
-from main_experiment.common.production_resilience import OLD, migrate, upgraded
+from main_experiment.common.production_resilience import OLD, APPROVAL, CAPACITY_OLD, CAPACITY_APPROVAL, migrate, upgraded
 from main_experiment.common.phase1_runtime import is_m019_migrated, open_phase
 
 STEP="02_probe_text_generation"
@@ -225,6 +225,54 @@ class ResilienceTest(unittest.TestCase):
         self.assertEqual(after["code_commit"],CODE)
         self.assertEqual(self.client.create_calls,1)
 
+    def test_large_manifest_poll_resume_handoff_and_ordinary_artifact_limit(self):
+        job=self.submit("large")
+        self.cp.manifest["metrics"]["synthetic_padding"]="x"*10_000_000
+        self.api.poll("large")
+        self.school.sync(force=True)
+        raw=subprocess.check_output(["git","--git-dir="+str(self.remote),"show","main:"+self.cp.path])
+        self.assertGreater(len(raw),10_000_000)
+        self.assertEqual(self.remote_manifest()["api_jobs"]["large"]["status"],"collected")
+        same=self.storage("school")
+        same.claim()
+        self.assertEqual(self.checkpoint(same).manifest,self.remote_manifest())
+        home=self.storage("home",takeover=True)
+        home.claim()
+        other=self.checkpoint(home)
+        self.assertEqual(other.manifest["api_jobs"]["large"]["response_id"],job["response_id"])
+        self.assertEqual(self.client.create_calls,1)
+        before=home.pending_count()
+        with self.assertRaisesRegex(ValueError,"成果物サイズ上限"):
+            home.commit_batch({home.root+"/checkpoints/too-large/data.bin":b"x"*10_000_001},
+                              expected_head=home.head(),message="reject")
+        self.assertEqual(home.pending_count(),before)
+        with patch("main_experiment.common.local_storage.FORMAL_MANIFEST_MAX_BYTES",10):
+            with self.assertRaisesRegex(ValueError,"成果物サイズ上限"):
+                home.commit_batch({home.manifest_path:b"x"*11},expected_head=home.head(),message="reject")
+        self.assertEqual(home.pending_count(),before)
+
+    def test_capacity_migration_preserves_large_manifest_and_api_ids(self):
+        self.cp=Checkpoint(self.school,MAIN_RUN,code_commit=OLD,config_sha256=config_digest(),mode="main")
+        self.api=BackgroundAPI(self.client,self.cp,budget_usd=20)
+        self.cp.publish_progress("01_concept_candidates",{"status":"completed"})
+        self.cp.save_batch([],transport_event={"sequence":1,"step":STEP,"from_code":OLD,
+                           "to_code":CAPACITY_OLD,"to_mode":"background","approval":APPROVAL})
+        job=self.submit("capacity")
+        self.cp.manifest["metrics"]["synthetic_padding"]="x"*10_000_000
+        self.cp.publish_progress(STEP,{"status":"running"})
+        before=json.loads(json.dumps(self.cp.manifest))
+        with patch("main_experiment.common.production_resilience.verify_code"), patch("main_experiment.common.production_resilience.verify_capacity_code"):
+            migrate(self.cp,CODE)
+        after=self.remote_manifest()
+        self.assertTrue(upgraded(after))
+        self.assertEqual(after["transport_history"][-1]["approval"],CAPACITY_APPROVAL)
+        self.assertEqual(after["api_jobs"],before["api_jobs"])
+        self.assertEqual({k:after["chunks"][k] for k in before["chunks"]},before["chunks"])
+        self.assertEqual(after["api_budget_usd"],20)
+        self.api.poll("capacity")
+        self.assertEqual(self.api.jobs["capacity"]["response_id"],job["response_id"])
+        self.assertEqual(self.client.create_calls,1)
+
 class StartupGuardTest(unittest.TestCase):
     def setUp(self):
         select_config_profile("v0100")
@@ -252,6 +300,16 @@ class StartupGuardTest(unittest.TestCase):
         formal=self.snapshot(MAIN_RUN,"main",OLD)
         self.assertFalse(is_m019_migrated(formal))
         with self.assertRaisesRegex(RuntimeError,"CLAIM_REACHED"):
+            self.start(formal,resilience=True)
+
+    def test_capacity_upgrade_reaches_claim_only_for_approved_old_revision(self):
+        formal=self.snapshot(MAIN_RUN,"main",CAPACITY_OLD)
+        formal["transport_history"]=[{"approval":APPROVAL,"from_code":OLD,"to_code":CAPACITY_OLD}]
+        with patch("main_experiment.common.production_resilience.verify_capacity_code"):
+            with self.assertRaisesRegex(RuntimeError,"CLAIM_REACHED"):
+                self.start(formal,resilience=True)
+        formal["transport_history"]=[]
+        with self.assertRaisesRegex(RuntimeError,"元コード・移行履歴"):
             self.start(formal,resilience=True)
 
     def test_integration_sequence_five_still_requires_saved_only(self):
