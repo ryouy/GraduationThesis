@@ -103,6 +103,24 @@ class GitHubStorage:
             if raw is None and not missing_ok:
                 raise RuntimeError("cached missing Git artifact: " + path)
             return raw
+        # Public immutable Git commit blobs are retrieved from the raw content
+        # endpoint, not GitHub's quota-limited REST Contents API. All callers
+        # still verify recorded SHA256 / Git blob hashes before using data.
+        # Never send the GitHub authorization header to this host.
+        if immutable:
+            raw_url = ("https://raw.githubusercontent.com/" + self.repository +
+                       "/" + ref + "/" + quote(path,safe="/"))
+            try:
+                raw_response = requests.get(raw_url,timeout=(15,180),
+                                            allow_redirects=False)
+                if raw_response.status_code == 200:
+                    raw = raw_response.content
+                    self._content_cache[cache_key] = raw
+                    return raw
+                # Do not interpret unexpected CDN failures as a missing file:
+                # fallback to the authenticated, quota-accounted REST request.
+            except requests.RequestException:
+                pass
         response = self._request("GET", "/contents/"+quote(path,safe="/"),
                                  params={"ref":ref or self.branch}, reserve=reserve,
                                  expected=(200,404) if missing_ok else (200,),
