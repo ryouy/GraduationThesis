@@ -2,7 +2,7 @@
 
 **本実験・準備：v0100-phase05-colab-0ec6e7f9a0f508f7ede8ff4e**　｜　**完了工程：0 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-17T09:44:21.135123+00:00　｜　[manifest](../../../main_experiment/runs/v0100-phase05-colab-0ec6e7f9a0f508f7ede8ff4e/manifest.json)
+最終保存：2026-12-17T09:48:26.085412+00:00　｜　[manifest](../../../main_experiment/runs/v0100-phase05-colab-0ec6e7f9a0f508f7ede8ff4e/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -96,11 +96,11 @@
 | Probe通過 | — |
 | Cue充足ペア | — |
 | 人手監査済み | — |
-| GitHub API残り枠（保存前の記録） | 493 / 500 |
+| GitHub API残り枠（保存前の記録） | 496 / 500 |
 | API使用トークン | — |
 | API費用 USD | — |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 11628 |
+| 保存容量（bytes） | 118674 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
