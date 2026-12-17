@@ -30,6 +30,7 @@ class GitHubStorage:
         self.session = session or requests.Session()
         self._tree_cache = {}
         self._asset_cache = {}
+        self._release_cache = {}
         self.headers = {"Authorization": "Bearer "+token, "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28"}
 
@@ -209,20 +210,27 @@ class GitHubStorage:
         return commit
 
     def release(self, tag, *, reserve=True):
+        # A single writer uses an immutable release ID during this session.
+        # Cache only validated responses, never 404s or failed requests.
+        if tag in self._release_cache:
+            return self._release_cache[tag]
         path="/releases/tags/"+quote(tag,safe="")
         r=self._request("GET",path,reserve=reserve,expected=(200,404))
         if r.status_code==200:
-            return r.json()
-        # POSTの応答喪失・競合時はタグを再照会してから次の判断。
-        try:
-            return self._request("POST","/releases",reserve=reserve,expected=(201,),
-                                 json={"tag_name":tag,"target_commitish":self.branch,"name":tag,
-                                       "draft":False,"prerelease":True}).json()
-        except GitHubError:
-            r=self._request("GET",path,reserve=reserve,expected=(200,404))
-            if r.status_code==200:
-                return r.json()
-            raise
+            rel=r.json()
+        else:
+            # POSTの応答喪失・競合時はタグを再照会してから次の判断。
+            try:
+                rel=self._request("POST","/releases",reserve=reserve,expected=(201,),
+                                  json={"tag_name":tag,"target_commitish":self.branch,"name":tag,
+                                        "draft":False,"prerelease":True}).json()
+            except GitHubError:
+                r=self._request("GET",path,reserve=reserve,expected=(200,404))
+                if r.status_code!=200:
+                    raise
+                rel=r.json()
+        self._release_cache[tag]=rel
+        return rel
 
     def assets(self, release_id, *, reserve=True):
         items=[]
@@ -260,10 +268,13 @@ class GitHubStorage:
         if not name.isascii() or any(c not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-" for c in name):
             raise ValueError("asset名はASCII英数・._-のみ")
         rel=self.release(tag,reserve=reserve)
-        def existing():
-            assets=self.assets(rel["id"],reserve=reserve)
-            hit=next((a for a in assets if a["name"]==name),None)
-            return hit,len(assets)
+        def existing(*, refresh=False):
+            if refresh or tag not in self._asset_cache:
+                listed=self.assets(rel["id"],reserve=reserve)
+                self._asset_cache[tag]={a["id"]:a for a in listed}
+            current=self._asset_cache[tag]
+            hit=next((a for a in current.values() if a["name"]==name),None)
+            return hit,len(current)
         hit,count=existing()
         if hit is None:
             if count>=900:
@@ -272,7 +283,7 @@ class GitHubStorage:
                 hit=self._request("POST",rel["upload_url"].split("{")[0],reserve=reserve,expected=(201,),
                                   params={"name":name},headers={"Content-Type":"application/octet-stream"},data=data).json()
             except GitHubError:
-                hit,_=existing()
+                hit,_=existing(refresh=True)
                 if hit is None:
                     raise
         if hit["size"]!=len(data) or hit.get("state")!="uploaded":
@@ -283,6 +294,6 @@ class GitHubStorage:
                 raise RuntimeError("asset digest不一致")
         elif sha256(self.download_asset(hit["id"],reserve=reserve))!=digest:
             raise RuntimeError("asset hash不一致")
-        self._asset_cache.pop(tag,None)
+        self._asset_cache[tag][hit["id"]]=hit
         return {"kind":"release","tag":tag,"asset_id":hit["id"],"name":name,"sha256":digest,"bytes":len(data)}
 
