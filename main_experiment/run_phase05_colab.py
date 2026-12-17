@@ -19,6 +19,15 @@ STEP = p05.STEP
 RUN_IDENTITY_CODE = "30a84a4485494b86ab71fbf3560c57e33c7f84e8"
 
 
+def _saved_record(cp, key):
+    """Resolve at call time: save_batch replaces cp.manifest with a new dict."""
+    if cp is None or key not in cp.manifest["chunks"]:
+        return None
+    if not cp.verify(key):
+        raise ValueError("05 saved artifact failed validation")
+    return p05.get(cp, key)
+
+
 def _snapshot(storage, run, ref):
     if not re.fullmatch(r"[a-f0-9]{40}", ref):
         raise ValueError("immutable SHA required")
@@ -96,11 +105,7 @@ def execute(storage, cpu_run, cpu_commit, code_commit, *, dry_run=False,
                 raise ValueError("unexpected 05 run chunk " + key)
 
     def saved(key):
-        if cp is None or key not in cp.manifest["chunks"]:
-            return None
-        if not cp.verify(key):
-            raise ValueError("05 saved artifact failed validation")
-        return p05.get(cp, key)
+        return _saved_record(cp, key)
 
     probe_ready = set()
     for key in list(saved_keys):
