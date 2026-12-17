@@ -9,11 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "_site" / "index.html").read_text(encoding="utf-8")
 readme = (ROOT / "_site" / "data" / "README.md").read_text(encoding="utf-8")
+# Validate the currently published research README, not superseded headings.
 assert "main-experiment-progress:start" in readme
-assert "本実験の進捗" in readme and "Phase 4" in readme
-assert "今後の作業・ロードマップ" in readme
-assert "main_experiment/runs/phase_progress.svg" in readme
-assert "main_experiment/runs/category_progress.svg" in readme
+assert "main-experiment-progress:end" in readme
+assert "## 本実験｜現在の実績" in readme and "| 04 |" in readme
+assert "## 研究の進め方" in readme
+assert "main_experiment/runs/v0100-bg-main-001/progress.md" in readme
+assert "main_experiment/runs/v0100-gpu03-" in readme
 assert (ROOT / "_site" / "data" / "main_experiment" / "runs" / "phase_progress.svg").exists()
 assert (ROOT / "_site" / "data" / "main_experiment" / "runs" / "category_progress.svg").exists()
 assert 'class="experiment-progress-link"' in HTML
