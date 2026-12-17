@@ -26,7 +26,7 @@ def artifact(storage, manifest, key, ref, name="data.json"):
     if len(hits)!=1:
         raise ValueError("成果物参照不一致")
     a=hits[0]
-    raw=storage.read_bytes(a["path"],ref=ref) if a["kind"]=="git" else storage.download_asset(a["asset_id"])
+    raw=storage.read_bytes(a["path"],ref=ref) if a["kind"]=="git" else (storage.download_artifact(a) if hasattr(storage,"download_artifact") else storage.download_asset(a["asset_id"]))
     if a["kind"]=="git" and a.get("git_blob_sha") is not None:
         blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
         if blob!=a["git_blob_sha"]: raise ValueError("Git blob hash不一致")
