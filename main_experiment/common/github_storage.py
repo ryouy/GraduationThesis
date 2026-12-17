@@ -33,6 +33,26 @@ class GitHubStorage:
         self.headers = {"Authorization": "Bearer "+token, "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28"}
 
+    def _wait_capacity(self, count=1, *, reserve=False):
+        """Preserve the rolling 60-minute cap by pacing, not bypassing, API calls.
+
+        Interrupting this wait is safe: prior checkpoint commits and the
+        persistent rate-limit ledger are left intact.
+        """
+        while True:
+            try:
+                self.limiter.require_capacity(count, reserve=reserve)
+                return
+            except RateLimitError:
+                delay = self.limiter.wait_seconds(count, reserve=reserve)
+                if delay <= 0:
+                    raise
+                from .rate_limit import format_jst
+                print(f"GitHub API枠回復待ち: {delay:.0f}秒 "
+                      f"(再開目安 {format_jst(self.limiter.clock()+delay)})。"
+                      " 保存済み03成果物は保持します。", flush=True)
+                self.limiter.sleep(delay+1)
+
     def _request(self, method, path, *, reserve=False, expected=(200,), retry_safe=None, headers=None, **kwargs):
         url = path if path.startswith("https://") else self.base+path
         host = urlsplit(url).hostname
@@ -40,6 +60,7 @@ class GitHubStorage:
             raise ValueError("許可されていないGitHub APIホスト")
         safe = method == "GET" if retry_safe is None else retry_safe
         for attempt in range(self.retries+1):
+            self._wait_capacity(reserve=reserve)
             self.limiter.acquire(reserve=reserve)
             try:
                 response = self.session.request(method, url, headers={**self.headers, **(headers or {})},
@@ -124,7 +145,7 @@ class GitHubStorage:
             except UnicodeDecodeError:
                 binary.append((entry,data))
             entries.append(entry)
-        self.limiter.require_capacity(len(binary)+7,reserve=reserve)
+        self._wait_capacity(len(binary)+7,reserve=reserve)
         actual=self.head(reserve=reserve)
         if actual!=expected_head:
             raise HeadConflict("HEAD変更。保存前の競合")
@@ -224,6 +245,7 @@ class GitHubStorage:
         url=r.headers["Location"]
         if urlsplit(url).scheme!="https":
             raise RuntimeError("安全でないダウンロードURL")
+        self._wait_capacity(reserve=reserve)
         self.limiter.acquire(reserve=reserve)
         response=requests.get(url,timeout=(15,180),allow_redirects=False)
         if response.status_code!=200:
