@@ -96,7 +96,7 @@ def read(cp,key,name="data.json"):
     hits=[a for a in rec["artifacts"] if a.get("path","").endswith("/"+name) or a.get("name","").endswith("-"+name)]
     if len(hits)!=1: raise ValueError("artifact not unique")
     a=hits[0]
-    raw=cp.storage.read_bytes(a["path"],ref=cp.head) if a["kind"]=="git" else cp.storage.download_asset(a["asset_id"])
+    raw=cp.storage.read_bytes(a["path"],ref=cp.head) if a["kind"]=="git" else (cp.storage.download_artifact(a) if hasattr(cp.storage,"download_artifact") else cp.storage.download_asset(a["asset_id"]))
     if len(raw)!=a["bytes"] or sha256(raw)!=a["sha256"]: raise ValueError("artifact integrity")
     return raw
 
