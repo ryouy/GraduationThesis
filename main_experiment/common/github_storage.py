@@ -140,10 +140,36 @@ class GitHubStorage:
         # 公開する前に実際のtreeが期待したblobを指すか照合する。
         verified=self.get_json("/git/trees/"+tree+"?recursive=1",reserve=reserve)
         if verified.get("truncated"):
-            raise RuntimeError("Git treeの一括照合が不完全。保存方式を再確認してください")
-        actual_blobs={x["path"]:x["sha"] for x in verified["tree"] if x["type"]=="blob"}
-        if any(actual_blobs.get(name)!=digest for name,digest in expected.items()):
-            raise RuntimeError("保存treeのblob SHA不一致")
+            # 再帰ツリーはGitHub APIの件数/サイズ上限で切り詰められる。
+            # その場合は非再帰ツリーで保存対象のパスだけを辿り、全blobを照合する。
+            # 非再帰応答も切り詰められた場合は必ず停止する。
+            tree_cache = {}
+            def children(tree_sha):
+                if tree_sha not in tree_cache:
+                    result = self.get_json("/git/trees/" + tree_sha, reserve=reserve)
+                    if result.get("truncated"):
+                        raise RuntimeError("Git treeの非再帰照合も不完全")
+                    tree_cache[tree_sha] = {
+                        item["path"]: item for item in result["tree"]
+                    }
+                return tree_cache[tree_sha]
+            for name, digest in expected.items():
+                current = tree
+                parts = name.split("/")
+                for part in parts[:-1]:
+                    entry = children(current).get(part)
+                    if not entry or entry["type"] != "tree":
+                        raise RuntimeError("保存treeのディレクトリが不一致: " + name)
+                    current = entry["sha"]
+                entry = children(current).get(parts[-1])
+                if not entry or entry["type"] != "blob" or entry["sha"] != digest:
+                    raise RuntimeError("保存treeのblob SHA不一致: " + name)
+            # 全体のblob辞書は取得できていないので後続キャッシュへ流用しない。
+            actual_blobs = None
+        else:
+            actual_blobs = {x["path"]: x["sha"] for x in verified["tree"] if x["type"] == "blob"}
+            if any(actual_blobs.get(name) != digest for name, digest in expected.items()):
+                raise RuntimeError("保存treeのblob SHA不一致")
         commit = self._request("POST","/git/commits",reserve=reserve,expected=(201,),
                                json={"message":message,"tree":tree,"parents":[actual]}).json()["sha"]
         try:
@@ -158,7 +184,7 @@ class GitHubStorage:
                 raise
         if self.head(reserve=reserve) != commit:
             raise RuntimeError("保存HEADの確認失敗。再開時に照合してください")
-        self._tree_cache={commit:actual_blobs}
+        self._tree_cache = {commit:actual_blobs} if actual_blobs is not None else {}
         return commit
 
     def release(self, tag, *, reserve=True):
