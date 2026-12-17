@@ -1,8 +1,21 @@
-# 本実験ノートブック
+# 本実験ノートブック索引
 
-4フェーズ20本のうちPhase 1の2本、Phase 2の03・04（探索部分）を実装。05以降は未実装。各コードセル直前の日本語解説と構文をCIで検査。
+**現行の正式実験記録は [02〜05の成果物・固定版](../COMPLETED_RUNS_02_05.md) を参照。**
 
-- [Phase 1：候補・説明文（Colabリンク、実行手順）](phase_01_preparation/README.md)
-- [Phase 2：Probe・Cue準備](phase_02_training/README.md)
-- [Phase 3：本実験](phase_03_inference/README.md)
-- [Phase 4：評価・分析](phase_04_analysis/README.md)
+| フェーズ | 使用入口 | 状態 |
+|---|---|---|
+| 01 概念候補 | [正式ノートブック](phase_01_preparation/01_concept_candidates_v0100_production.ipynb) | 完了 |
+| 02 説明文 | [正式ノートブック](phase_01_preparation/02_probe_text_generation_v0100_production.ipynb) | 完了 |
+| 03・04 GPU特徴量＋CPU Probe | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/6be7f8b251912cbe227ff23f4f350ebf6948a37f/main_experiment/notebooks/phase_02_training/03_04_probe_integrated_v0100.ipynb) | 探索完了 |
+| 05 概念ペア選定 | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/704f60f19389884216fde1eaa4706e3903540c7f/main_experiment/notebooks/phase_02_training/05_concept_selection_colab_v0100.ipynb) | 探索前半完了・Cue待ち |
+| 06・07 Cue生成／監査 | [Phase 2案内](phase_02_training/README.md) | 未実施 |
+| 08〜12 | [本実験・分析](phase_03_inference/README.md) | 未実施 |
+
+## ディレクトリ
+
+- [`phase_01_preparation/`](phase_01_preparation/)：01・02の正式入口と旧版。
+- [`phase_02_training/`](phase_02_training/)：03〜07の正式入口・試作品・実行状態。
+- [`phase_03_inference/`](phase_03_inference/)：08〜10（未実行）。
+- [`phase_04_analysis/`](phase_04_analysis/)：11〜12（未実行）。
+
+**旧版・単体版Notebookは、旧データや固定コミットの再現性のため残しています。** 現行の本実験再開時に、無印・古いバージョンを誤って実行しないでください。研究成果物そのものは`../runs/`およびGitHub Releasesにあります。
