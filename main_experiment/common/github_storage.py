@@ -31,6 +31,9 @@ class GitHubStorage:
         self._tree_cache = {}
         self._asset_cache = {}
         self._release_cache = {}
+        # Immutable content-addressed reads are safe to reuse in this session.
+        self._content_cache = {}
+        self._download_cache = {}
         self.headers = {"Authorization": "Bearer "+token, "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28"}
 
@@ -90,11 +93,24 @@ class GitHubStorage:
         return self.get_json("/git/ref/heads/"+quote(self.branch,safe=""), reserve=reserve)["object"]["sha"]
 
     def read_bytes(self, path, *, ref=None, reserve=False, missing_ok=False):
-        response = self._request("GET", "/contents/"+quote(safe_path(path),safe="/"),
+        path = safe_path(path)
+        # Cache only a full 40-character immutable commit reference. Branch
+        # references may change and must never serve stale manifests.
+        immutable = isinstance(ref, str) and len(ref) == 40 and all(c in "0123456789abcdef" for c in ref)
+        cache_key = (ref, path) if immutable else None
+        if cache_key is not None and cache_key in self._content_cache:
+            raw = self._content_cache[cache_key]
+            if raw is None and not missing_ok:
+                raise RuntimeError("cached missing Git artifact: " + path)
+            return raw
+        response = self._request("GET", "/contents/"+quote(path,safe="/"),
                                  params={"ref":ref or self.branch}, reserve=reserve,
                                  expected=(200,404) if missing_ok else (200,),
                                  headers={"Accept":"application/vnd.github.raw+json"})
-        return None if response.status_code == 404 else response.content
+        raw = None if response.status_code == 404 else response.content
+        if cache_key is not None:
+            self._content_cache[cache_key] = raw
+        return raw
 
     def tree_blobs(self, ref):
         """固定コミットのGitツリーを一括取得。truncated時は個別検証へフォールバック。"""
@@ -243,11 +259,15 @@ class GitHubStorage:
         raise RuntimeError("Release asset上限に接近。別Releaseへ分割")
 
     def download_asset(self, asset_id, *, reserve=True):
+        asset_id = int(asset_id)
+        if asset_id in self._download_cache:
+            return self._download_cache[asset_id]
         r=self._request("GET",f"/releases/assets/{int(asset_id)}",reserve=reserve,
                         headers={"Accept":"application/octet-stream"},expected=(200,302,303,307))
         if r.status_code==200:
             if "application/json" in r.headers.get("Content-Type",""):
                 raise RuntimeError("asset本体ではなくメタデータを受信")
+            self._download_cache[asset_id] = r.content
             return r.content
         # 署名付きURLへ認証ヘッダを転送しない。保守的にこの転送も枠へ計上。
         url=r.headers["Location"]
@@ -258,6 +278,7 @@ class GitHubStorage:
         response=requests.get(url,timeout=(15,180),allow_redirects=False)
         if response.status_code!=200:
             raise GitHubError(response.status_code,"asset download")
+        self._download_cache[asset_id] = response.content
         return response.content
 
     def upload_asset(self, tag, logical_name, data, *, reserve=True):
@@ -295,5 +316,8 @@ class GitHubStorage:
         elif sha256(self.download_asset(hit["id"],reserve=reserve))!=digest:
             raise RuntimeError("asset hash不一致")
         self._asset_cache[tag][hit["id"]]=hit
+        # Newly uploaded bytes have already passed size and digest validation.
+        # Avoid downloading them again during 03/04 post-commit verification.
+        self._download_cache[hit["id"]] = data
         return {"kind":"release","tag":tag,"asset_id":hit["id"],"name":name,"sha256":digest,"bytes":len(data)}
 
