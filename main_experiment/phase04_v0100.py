@@ -201,6 +201,31 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
                   eta=(total-done)/speed if speed and status not in ("error","stopped") else None,
                   last_save=last_save,updated=time.strftime("%H:%M:%S"),**extra))
     summaries=[]; prepared=[]
+    # Existing per-pair checkpoint keys are unchanged. Commit up to eight
+    # independent pair outputs at once, reducing Git commit calls by ~8x.
+    pending_pairs=[]
+    SAVE_EVERY_PAIRS=8
+    def flush_pairs():
+        nonlocal done, new, passed, last_save
+        if not pending_pairs:
+            return
+        show("saving / syncing pairs",pending_pairs=len(pending_pairs))
+        cp.save_batch([{"chunk_id":key,"step_id":STEP,
+                        "artifacts":{"data.json":json_bytes(result),
+                                     "layer_metrics.csv":csv_raw},
+                        "releases":{"probe.npz":(cp.manifest["run_id"]+"-probe-models",bundle)},
+                        "units":1}
+                       for pid,key,result,csv_raw,bundle in pending_pairs])
+        for pid,key,result,csv_raw,bundle in pending_pairs:
+            if (json.loads(read(cp,key)) != result or
+                read(cp,key,"probe.npz") != bundle or
+                read(cp,key,"layer_metrics.csv") != csv_raw):
+                raise ValueError("pair checkpoint mismatch")
+            done+=24; new+=24; last_save=time.strftime("%H:%M:%S")
+            passed+=int(result["layers"][-1]["threshold_pass"])
+            summaries.append(result)
+        pending_pairs.clear()
+        show("pairs saved / verified")
     try:
         show("restoring")
         # Restore and verify all completed pairs before beginning any new training.
@@ -240,8 +265,6 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
             else:
                 prepared.append((pid,key,rows,a,feature_hash,tr,ta,y,train_hash,frozen_arrays))
         for pid,key,rows,a,feature_hash,tr,ta,y,train_hash,frozen_arrays in prepared:
-            if callable(getattr(getattr(cp.storage,"limiter",None),"require_capacity",None)):
-                cp.storage.limiter.require_capacity(35)
             metrics=[]; arrays=[]
             for layer in LAYERS:
                 show("training" if mode=="explore" else "frozen probe",pair=pid,layer=layer,stage=mode,unsaved_layers=len(metrics))
@@ -268,15 +291,13 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
             values.update(layers=np.array(list(LAYERS)),eval_ids=arrays[0]["ids"],eval_labels=arrays[0]["labels"])
             validate_bundle(values,rows)
             bundle=pack(**values)
-            # Atomic per-pair save, with every layer independently indexed in the pair bundle.
-            show("saving / syncing pair",pair=pid,stage=mode,unsaved_layers=24)
-            cp.save(key,STEP,{"data.json":json_bytes(result),"layer_metrics.csv":buf.getvalue().encode()},
-                    releases={"probe.npz":(cp.manifest["run_id"]+"-probe-models",bundle)},units=1)
-            if json.loads(read(cp,key))!=result or read(cp,key,"probe.npz")!=bundle or read(cp,key,"layer_metrics.csv")!=buf.getvalue().encode():
-                raise ValueError("pair checkpoint mismatch")
-            done+=24; new+=24; last_save=time.strftime("%H:%M:%S")
-            passed+=int(last["threshold_pass"]); summaries.append(result)
-            show("pair saved",pair=pid,stage=mode,auc=last["auc"])
+            # Unpublished pairs are not counted as saved until the batch
+            # commit succeeds and each original artifact passes verification.
+            pending_pairs.append((pid,key,result,buf.getvalue().encode(),bundle))
+            show("pair computed / unsaved",pair=pid,stage=mode,pending_pairs=len(pending_pairs))
+            if len(pending_pairs)>=SAVE_EVERY_PAIRS:
+                flush_pairs()
+        flush_pairs()
         show("completed")
     except BaseException as exc:
         show("stopped" if isinstance(exc,KeyboardInterrupt) else "error",error=type(exc).__name__)
