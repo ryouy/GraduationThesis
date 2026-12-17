@@ -1,0 +1,39 @@
+name: Phase 06 standalone safety tests
+on:
+  push:
+    branches:
+      - feat/phase06-local-notebook-github-only-20261217
+    paths:
+      - main_experiment/tools/phase06_standalone.py
+      - main_experiment/tests/test_phase06_standalone.py
+      - main_experiment/notebooks/phase_02_training/06_cue_generation_local_github_v0100.ipynb
+      - .github/workflows/phase06-standalone.yml
+  workflow_dispatch:
+jobs:
+  phase06-offline:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - name: Compile module and parse notebook
+        run: |
+          python -m py_compile main_experiment/tools/phase06_standalone.py
+          python - <<'PY'
+          import json
+          p="main_experiment/notebooks/phase_02_training/06_cue_generation_local_github_v0100.ipynb"
+          n=json.load(open(p))
+          assert n["nbformat"] == 4
+          assert len(n["cells"]) >= 8
+          for i,c in enumerate(n["cells"]):
+              if c["cell_type"]=="code":
+                  assert i>0 and n["cells"][i-1]["cell_type"]=="markdown"
+                  compile("".join(c["source"]),p+":cell"+str(i),"exec")
+          print("Notebook code cells compiled and Japanese instruction blocks present")
+          PY
+      - name: Offline protocol and safety regression
+        run: python -m unittest discover -s main_experiment/tests -p test_phase06_standalone.py -v
