@@ -70,7 +70,7 @@ class Checkpoint:
             elif a["kind"]=="release" and hasattr(self.storage,"verify_release"):
                 ok=self.storage.verify_release(a)
             else:
-                data=self.storage.read_bytes(a["path"],ref=self.head) if a["kind"]=="git" else self.storage.download_asset(a["asset_id"])
+                data=self.storage.read_bytes(a["path"],ref=self.head) if a["kind"]=="git" else (self.storage.download_artifact(a) if hasattr(self.storage,"download_artifact") else self.storage.download_asset(a["asset_id"]))
                 ok=data is not None and len(data)==a["bytes"] and sha256(data)==a["sha256"]
             if not ok:
                 raise RuntimeError("チェックポイント破損: "+chunk_id)
