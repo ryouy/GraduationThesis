@@ -8,6 +8,9 @@ NO 07 quality/distance judgments or 05 formal adoption are made here.
 from __future__ import annotations
 
 import base64
+import csv
+import io
+import zipfile
 import hashlib
 import json
 import os
@@ -30,7 +33,7 @@ SOURCE_PATH = SOURCE_DIR + "/checkpoints/" + SOURCE_KEY + "/data.json"
 SOURCE_SHA256 = "ee7d0c2f0ef16928971bac331178219a42b4687862283f6226db430f7946e80f"
 MODEL_DEFAULT = "gpt-6-luna"
 REASONING = "medium"
-VERSION = "phase06-local-standalone-v1"
+VERSION = "phase06-local-standalone-v2"
 STYLES = {
     "structure": "Concrete physical appearance, observable components, composition and construction.",
     "action": "Characteristic motion, behaviour or operation in real life.",
@@ -57,6 +60,12 @@ class SafeStop(RuntimeError):
 
 
 class GitHub:
+    """Bounded GitHub REST writer and immutable raw-Git reader.
+
+    The rolling local ledger is a conservative backstop; server-side remaining,
+    reset, retry-after and secondary abuse responses always take precedence.
+    Other writers must be stopped before this journal uploads new archives.
+    """
     def __init__(self, token, *, state_dir, confirmed_idle=False):
         if not token:
             raise ValueError("GITHUB_RESULTS_TOKEN が必要です")
@@ -66,44 +75,77 @@ class GitHub:
         self.ledger = Path(state_dir) / "phase06_github_rate.json"
         self.ledger.parent.mkdir(parents=True, exist_ok=True)
         if self.ledger.exists():
-            self.times = json.loads(self.ledger.read_text()).get("times", [])
-            self.wait_until = 0
+            data = json.loads(self.ledger.read_text())
+            self.times = data.get("times", [])
+            self.wait_until = float(data.get("wait_until", 0))
+            self.server_remaining = data.get("server_remaining")
+            self.server_reset = float(data.get("server_reset", 0))
         else:
             self.times = []
             self.wait_until = 0 if confirmed_idle else time.time() + 3600
+            self.server_remaining = None
+            self.server_reset = 0
+        self._save()
+
+    def _save(self):
+        raw = stable_bytes({"times": self.times, "wait_until": self.wait_until,
+                            "server_remaining": self.server_remaining,
+                            "server_reset": self.server_reset})
+        atomic_write(self.ledger, raw)
 
     def capacity(self):
         t = time.time()
         self.times = sorted(x for x in self.times if x > t - 3600)
-        self.ledger.write_text(json.dumps({"times": self.times}))
+        if self.server_reset < t:
+            self.server_remaining = None
+        self._save()
         if t < self.wait_until:
-            raise SafeStop("GitHub直近60分の使用履歴がないため安全待機中。"
-                           "本日の初回実行で過去60分利用がなければ"
-                           "GITHUB_IDLE_60M_CONFIRMED=Trueにしてください。")
+            raise SafeStop("GitHubの確認待機／API停止はあと約%d秒です。" % int(self.wait_until-t))
         if len(self.times) >= 450:
-            raise SafeStop("GitHub通常API枠450/60分に到達。60分の回復待ちが必要です。")
+            remaining = int(self.times[0] + 3600 - t) if self.times else 3600
+            raise SafeStop("GitHubローカル通常枠450/60分を消費済み。約%d秒後に再開。" % max(0, remaining))
+        if self.server_remaining is not None and self.server_remaining <= 50:
+            raise SafeStop("GitHubサーバー表示のAPI残数が保存予備50回以下です。回復待ち。")
 
     def request(self, method, path, **kw):
         self.capacity()
         self.times.append(time.time())
-        self.ledger.write_text(json.dumps({"times": self.times}))
-        url = self.base + path
+        self._save()
         try:
-            res = self.s.request(method, url, headers={
-                "Authorization": "Bearer " + self.token,
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-            }, timeout=(15, 180), allow_redirects=False, **kw)
+            res = self.s.request(method, self.base + path,
+                                 headers={"Authorization": "Bearer " + self.token,
+                                          "Accept": "application/vnd.github+json",
+                                          "X-GitHub-Api-Version": "2022-11-28"},
+                                 timeout=(15, 180), allow_redirects=False, **kw)
         except requests.RequestException as exc:
-            raise SafeStop("GitHub通信結果が不明です。結果を再確認してください。") from exc
+            raise SafeStop("GitHub通信結果が不明です。自動再書込せず再開時に照合してください。") from exc
+        if res.headers.get("X-RateLimit-Remaining", "").isdigit():
+            self.server_remaining = int(res.headers["X-RateLimit-Remaining"])
+        if res.headers.get("X-RateLimit-Reset", "").isdigit():
+            self.server_reset = int(res.headers["X-RateLimit-Reset"])
         if res.status_code in (403, 429) or res.status_code >= 500:
-            raise SafeStop("GitHub API一時停止: HTTP " + str(res.status_code))
+            retry = res.headers.get("Retry-After", "")
+            if retry.isdigit():
+                self.wait_until = max(self.wait_until, time.time()+int(retry))
+            elif res.status_code in (403,429) and self.server_reset > time.time():
+                self.wait_until = max(self.wait_until, self.server_reset)
+            self._save()
+            raise SafeStop("GitHub API停止: HTTP %d。保存済みローカル記録を保持。" % res.status_code)
+        self._save()
         return res
 
     def get(self, path, *, ref=BRANCH, missing_ok=False):
         from urllib.parse import quote
-        res = self.request("GET", "/contents/" + quote(path, safe="/"),
-                           params={"ref": ref})
+        # Fixed SHA fetches from raw CDN do not spend REST quota.
+        if re.fullmatch(r"[a-f0-9]{40}", ref):
+            raw_url = "https://raw.githubusercontent.com/" + REPO + "/" + ref + "/" + quote(path, safe="/")
+            try:
+                x = requests.get(raw_url, timeout=(15, 180), allow_redirects=False)
+                if x.status_code == 200:
+                    return x.content
+            except requests.RequestException:
+                pass
+        res = self.request("GET", "/contents/" + quote(path, safe="/"), params={"ref": ref})
         if missing_ok and res.status_code == 404:
             return None
         if res.status_code != 200:
@@ -124,6 +166,7 @@ class GitHub:
         return {obj["name"]: obj for obj in res.json() if obj["type"] == "file"}
 
     def append(self, path, raw):
+        """Original manifest-only writer. Never overwrite existing content."""
         from urllib.parse import quote
         prior = self.get(path, missing_ok=True)
         if prior is not None:
@@ -131,22 +174,186 @@ class GitHub:
                 raise SafeStop("既存GitHubファイルと異なる内容の追記は禁止: " + path)
             return False
         res = self.request("PUT", "/contents/" + quote(path, safe="/"),
-                           json={"message": "06 append immutable checkpoint " + path.rsplit("/", 1)[-1],
+                           json={"message": "06 immutable run manifest",
                                  "content": base64.b64encode(raw).decode("ascii"),
                                  "branch": BRANCH})
         if res.status_code not in (200, 201):
-            # No second write. Check whether the first write succeeded.
             check = self.get(path, missing_ok=True)
             if check != raw:
-                raise SafeStop("GitHub保存結果が不明。再POST禁止: " + path)
-        saved = self.get(path)
-        if saved != raw:
+                raise SafeStop("GitHub保存結果が不明: " + path)
+        if self.get(path) != raw:
             raise SafeStop("GitHub保存後の読み戻し不一致: " + path)
+        return True
+
+    def append_archive(self, path, raw, listed=None):
+        """One PUT and one verified GET for a whole group of checkpoints.
+
+        No GET 404 probe is needed after the initial directory listing.
+        """
+        from urllib.parse import quote
+        blob_sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if listed is not None:
+            if listed.get("sha") != blob_sha:
+                raise SafeStop("GitHub archive name conflict: " + path)
+            return False
+        res = self.request("PUT", "/contents/" + quote(path, safe="/"),
+                           json={"message": "06 batch immutable Cue checkpoints",
+                                 "content": base64.b64encode(raw).decode("ascii"),
+                                 "branch": BRANCH})
+        if res.status_code not in (200, 201):
+            remote = self.get(path, missing_ok=True)
+            if remote != raw:
+                raise SafeStop("ZIPチェックポイント送信結果不明。ローカル記録を保持: " + path)
+        else:
+            if res.json().get("content", {}).get("sha") != blob_sha:
+                raise SafeStop("GitHub ZIP blob SHA mismatch: " + path)
+        if self.get(path) != raw:
+            raise SafeStop("ZIP書込後の内容照合に失敗: " + path)
         return True
 
     def usage(self):
         self.capacity()
-        return {"used_last_hour": len(self.times), "normal_limit": 450}
+        return {"local_used_last_hour": len(self.times), "normal_limit": 450,
+                "server_remaining": self.server_remaining,
+                "server_reset": self.server_reset}
+
+
+def atomic_write(path, data):
+    """Durable local journal before every paid send or remote synchronization."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + ".tmp-" + uuid.uuid4().hex)
+    with temp.open("wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(temp, path)
+
+
+class LocalJournal:
+    """On-disk JSON and human-readable CSV; append-only SHA-consistent entries."""
+    def __init__(self, base, run):
+        self.root = Path(base) / run
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.run = run
+        self.remote_names = {}
+        self.synced = set()
+
+    def entry_path(self, kind, key):
+        if kind not in ("intents", "results") or not re.fullmatch(r"cue-c\d{2}-\d{2}-\d{2}-r0-g\d{2}", key):
+            raise ValueError("unsafe 06 journal name")
+        return self.root / kind / (key + ".json")
+
+    def read(self, kind, key):
+        p = self.entry_path(kind, key)
+        return p.read_bytes() if p.exists() else None
+
+    def save(self, kind, key, raw):
+        path = self.entry_path(kind, key)
+        old = self.read(kind, key)
+        if old is not None:
+            if old != raw:
+                raise SafeStop("ローカル06成果物の上書きを拒否: " + kind + "/" + key)
+            return False
+        atomic_write(path, raw)
+        return True
+
+    def all_entries(self):
+        for kind in ("intents", "results"):
+            for p in sorted((self.root / kind).glob("*.json")):
+                key = p.stem
+                self.entry_path(kind, key)
+                yield kind, key, p.read_bytes()
+
+    def restore(self, gh, remote_root):
+        self.remote_names = gh.files(remote_root + "/batches")
+        for name, entry in sorted(self.remote_names.items()):
+            if not re.fullmatch(r"batch-\d{6}-[a-f0-9]{12}\.zip", name):
+                raise SafeStop("未知の06遠隔batch: " + name)
+            cache = self.root / "synced_archives" / name
+            if cache.exists():
+                data = cache.read_bytes()
+            else:
+                data = gh.get(remote_root + "/batches/" + name)
+            blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+            if entry.get("sha") != blob:
+                raise SafeStop("ZIPのGit blob SHA不一致: " + name)
+            atomic_write(cache, data)
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                members = z.namelist()
+                if len(members) != len(set(members)) or not members or "index.json" not in members:
+                    raise SafeStop("ZIPの一覧契約が不正")
+                idx = json.loads(z.read("index.json"))
+                if idx.get("run_id") != self.run or idx.get("schema") != VERSION:
+                    raise SafeStop("ZIPのrun/schema不一致")
+                hashes = idx.get("entries")
+                if not isinstance(hashes, dict) or set(members)-{"index.json"} != set(hashes):
+                    raise SafeStop("ZIPのエントリ一覧が不一致")
+                for member, h in hashes.items():
+                    match = re.fullmatch(r"(intents|results)/(cue-c\d{2}-\d{2}-\d{2}-r0-g\d{2})\.json", member)
+                    if not match:
+                        raise SafeStop("ZIP内の不正パス")
+                    raw = z.read(member)
+                    if sha256(raw) != h:
+                        raise SafeStop("ZIP内成果物SHA256不一致")
+                    kind,key = match.groups()
+                    self.save(kind,key,raw)
+                    self.synced.add((kind,key))
+        return len(self.remote_names)
+
+    def flush(self, gh, remote_root, *, batch_files=24):
+        pending = [(kind,key,raw) for kind,key,raw in self.all_entries()
+                   if (kind,key) not in self.synced]
+        total = 0
+        while pending:
+            chunk = pending[:batch_files]
+            hashes = {kind+"/"+key+".json": sha256(raw) for kind,key,raw in chunk}
+            idx = {"schema": VERSION, "run_id": self.run, "entries": hashes}
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED,
+                                 compresslevel=6) as z:
+                z.writestr("index.json", stable_bytes(idx))
+                for kind,key,raw in chunk:
+                    z.writestr(kind+"/"+key+".json",raw)
+            zipped = buf.getvalue()
+            if len(zipped) > 9_000_000:
+                raise SafeStop("単一GitHub ZIPが9MBを超過。バッチ単位を小さくしてください")
+            digest = sha256(zipped)[:12]
+            index = len(self.remote_names) + 1
+            name = "batch-%06d-%s.zip" % (index, digest)
+            remote_path = remote_root + "/batches/" + name
+            # Preserve a local backup even if the GitHub API call fails.
+            atomic_write(self.root / "synced_archives" / name, zipped)
+            gh.append_archive(remote_path, zipped, self.remote_names.get(name))
+            self.remote_names[name] = {
+                "name": name, "sha": hashlib.sha1(
+                    b"blob "+str(len(zipped)).encode()+b"\0"+zipped).hexdigest()}
+            self.synced.update((kind,key) for kind,key,_ in chunk)
+            total += len(chunk)
+            pending = pending[len(chunk):]
+        return total
+
+    def export_csv(self):
+        """Local human-readable mirror; 07 source of truth remains JSON."""
+        rows = []
+        for kind,key,raw in self.all_entries():
+            if kind != "results":
+                continue
+            record = json.loads(raw)
+            for r in record.get("rows", []):
+                rows.append({k:r.get(k) for k in
+                             ("id","pair_id","category","kind","intended_band",
+                              "style","round","text","machine_status",
+                              "exclusion_reason","quality_status","request_id")})
+        fieldnames = ("id","pair_id","category","kind","intended_band","style",
+                      "round","text","machine_status","exclusion_reason",
+                      "quality_status","request_id")
+        output = io.StringIO()
+        w = csv.DictWriter(output, fieldnames=fieldnames, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+        atomic_write(self.root / "cue_candidates.csv", output.getvalue().encode("utf-8"))
+        return len(rows)
 
 
 def load_handoff(github):
