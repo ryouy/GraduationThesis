@@ -72,8 +72,11 @@ def execute(storage, cpu_run, cpu_commit, code_commit, *, dry_run=False,
             if decision:
                 decisions[pid] = decision
 
+    # A later 04 commit may add pairs without changing the existing immutable
+    # pair artifacts. Keep one 05 run identity across all such append-only 04
+    # snapshots, while each saved 05 probe ref pins its exact origin commit.
     identity = sha256(json_bytes([SOURCE_RUN, source.head, cpu_run,
-                                  cpu_commit, code_commit, "05-github-only-v1"]))
+                                  code_commit, "05-github-only-v1"]))
     run_id = "v0100-phase05-colab-" + identity[:24]
     if dry_run:
         cp = None
