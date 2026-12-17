@@ -329,18 +329,22 @@ def artifact_paths(run, group):
 
 
 def consume_response(pair, group, intent, response, previous):
-    if response.get("status") != "completed":
-        raise SafeStop("OpenAI response status未完了。response_idを控え、再送せず確認")
     text = output_text(response)
-    if not text:
-        raise SafeStop("OpenAI応答が空です。手動診断まで自動再送禁止")
-    # Preserve raw response if content is malformed; do not rePOST.
-    try:
-        rows = validate_rows(pair, group, text, previous)
-        issue = None
-    except Exception as exc:
+    # Always quarantine and persist the received provider response, including
+    # incomplete/empty/malformed responses. Never rePOST the same intent.
+    if response.get("status") != "completed":
         rows = []
-        issue = type(exc).__name__ + ": " + str(exc)
+        issue = "provider_status: " + str(response.get("status"))
+    elif not text:
+        rows = []
+        issue = "empty_response_text"
+    else:
+        try:
+            rows = validate_rows(pair, group, text, previous)
+            issue = None
+        except Exception as exc:
+            rows = []
+            issue = type(exc).__name__ + ": " + str(exc)
     return {"schema": VERSION, "pair_id": pair["pair_id"], "group": group,
             "source_sha256": SOURCE_SHA256, "prompt_sha256": intent["prompt_sha256"],
             "request_id": group["key"] + "-gen", "response_id": response.get("id"),
