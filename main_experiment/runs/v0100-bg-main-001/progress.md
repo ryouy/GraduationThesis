@@ -2,7 +2,7 @@
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-17T03:08:52.082330+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-17T03:09:05.992119+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -102,7 +102,7 @@
 | API使用トークン | 3485793 |
 | API費用 USD | 0.8378667499999999 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 70567011 |
+| 保存容量（bytes） | 70570019 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -124,7 +124,7 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
-| 02&#95;probe&#95;text&#95;generation / bg-cb216d6e4c31b9c74b987078f5bb2590 | background | submitting | 1 | 0 / 0 / 0 | — |
+| 02&#95;probe&#95;text&#95;generation / bg-cb216d6e4c31b9c74b987078f5bb2590 | background | queued | 1 | 0 / 0 / 0 | resp&#95;09afc9c050b6ddb7006b2352506cdc87d0939222b0b472de68 |
 | 02&#95;probe&#95;text&#95;generation / bg-ae79986380689ce16813067c9138005c | background | collected | 1 | 1 / 0 / 0 | resp&#95;071a672bff1d4bef006b23514b2dec87d0ab586087048c5088 |
 | 02&#95;probe&#95;text&#95;generation / bg-add50ba3a042af94eca21d1befcbbc22 | background | collected | 1 | 1 / 0 / 0 | resp&#95;01d6611d336849da006b2350d5ef7887d0a274b3a812831446 |
 | 02&#95;probe&#95;text&#95;generation / bg-b9d6a50da781c4a78f87a85a52cbdae0 | background | collected | 1 | 1 / 0 / 0 | resp&#95;059cbdd0ff1af323006b2350af34a487d0b642faa7cf72e8c2 |
