@@ -8,7 +8,8 @@
 | 02 説明文 | [正式ノートブック](phase_01_preparation/02_probe_text_generation_v0100_production.ipynb) | 完了 |
 | 03・04 GPU特徴量＋CPU Probe | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/6be7f8b251912cbe227ff23f4f350ebf6948a37f/main_experiment/notebooks/phase_02_training/03_04_probe_integrated_v0100.ipynb) | 探索完了 |
 | 05 概念ペア選定 | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/704f60f19389884216fde1eaa4706e3903540c7f/main_experiment/notebooks/phase_02_training/05_concept_selection_colab_v0100.ipynb) | 探索前半完了・Cue待ち |
-| 06・07 Cue生成／監査 | [Phase 2案内](phase_02_training/README.md) | 未実施 |
+| 06 Cue候補生成 | [ローカルJupyter単独版](phase_02_training/06_cue_generation_local_github_v0100.ipynb) | 実装済み・有料本番未実行 |
+| 07 Cue監査 | [Phase 2案内](phase_02_training/README.md) | 未実装・未実行 |
 | 08〜12 | [本実験・分析](phase_03_inference/README.md) | 未実施 |
 
 ## ディレクトリ
