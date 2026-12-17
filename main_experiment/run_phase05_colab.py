@@ -13,6 +13,10 @@ from . import phase05_v0100 as p05
 
 SOURCE_RUN = "v0100-bg-main-001"
 STEP = p05.STEP
+# The initial 05 run identity and its immutable code_commit remain fixed.
+# The refreshed-manifest fix is an operational reader correction, not a
+# change to the ranked selection experiment or its checkpoint identity.
+RUN_IDENTITY_CODE = "30a84a4485494b86ab71fbf3560c57e33c7f84e8"
 
 
 def _snapshot(storage, run, ref):
@@ -76,13 +80,13 @@ def execute(storage, cpu_run, cpu_commit, code_commit, *, dry_run=False,
     # pair artifacts. Keep one 05 run identity across all such append-only 04
     # snapshots, while each saved 05 probe ref pins its exact origin commit.
     identity = sha256(json_bytes([SOURCE_RUN, source.head, cpu_run,
-                                  code_commit, "05-github-only-v1"]))
+                                  RUN_IDENTITY_CODE, "05-github-only-v1"]))
     run_id = "v0100-phase05-colab-" + identity[:24]
     if dry_run:
         cp = None
         saved_keys = {}
     else:
-        cp = Checkpoint(storage, run_id, code_commit=code_commit,
+        cp = Checkpoint(storage, run_id, code_commit=RUN_IDENTITY_CODE,
                         config_sha256=origin.manifest["config_sha256"], mode="main")
         # Checkpoint.save_batch replaces the entire manifest object after commit.
         # A saved reference must always resolve against the *current* manifest.
@@ -191,6 +195,7 @@ def execute(storage, cpu_run, cpu_commit, code_commit, *, dry_run=False,
         cp.verify(handoff_key)
     result=dict(status="awaiting 04/06/07",
                 run_id=run_id,commit=cp.head if cp else None,
+                execution_code=code_commit,run_identity_code=RUN_IDENTITY_CODE,
                 source_commit=source.head,cpu_run=cpu_run,cpu_commit=cpu_commit,
                 handoff_chunk=handoff_key,
                 cue_targets=len(handoff),missing_probes=sorted(missing_probes),
