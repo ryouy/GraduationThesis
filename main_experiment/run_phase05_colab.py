@@ -84,20 +84,22 @@ def execute(storage, cpu_run, cpu_commit, code_commit, *, dry_run=False,
     else:
         cp = Checkpoint(storage, run_id, code_commit=code_commit,
                         config_sha256=origin.manifest["config_sha256"], mode="main")
+        # Checkpoint.save_batch replaces the entire manifest object after commit.
+        # A saved reference must always resolve against the *current* manifest.
         saved_keys = cp.manifest["chunks"]
         for key in saved_keys:
             if not key.startswith(("05-probe-", "05-decision-", "05-cue-targets-")):
                 raise ValueError("unexpected 05 run chunk " + key)
 
     def saved(key):
-        if key not in saved_keys:
+        if cp is None or key not in cp.manifest["chunks"]:
             return None
         if not cp.verify(key):
             raise ValueError("05 saved artifact failed validation")
         return p05.get(cp, key)
 
     probe_ready = set()
-    for key in saved_keys:
+    for key in list(saved_keys):
         if key.startswith("05-decision-"):
             row=saved(key)
             decisions[row["pair_id"]]=row
