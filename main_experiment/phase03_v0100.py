@@ -215,9 +215,9 @@ def run(cp,groups,source,env,extract,emit,*,batch_size=16,oom_type=MemoryError,c
                 p.show("restoring",pair=pid,split=split)
         # Commit multiple independently-addressed chunks as one atomic checkpoint.
         # Existing chunks keep their original IDs/metadata and are never rewritten.
-        # Maximum 12 blocks (~384–768 sentences in explore); old code committed
+        # Maximum 24 blocks (~768–1536 sentences in explore); old code committed
         # every 32–64 sentences, consuming one Git commit per block.
-        SAVE_EVERY_BLOCKS = 12
+        SAVE_EVERY_BLOCKS = 24
         pending = []
 
         def flush_pending():
