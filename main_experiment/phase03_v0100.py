@@ -22,7 +22,7 @@ def require_revision(model_revision, tokenizer_revision):
 
 def artifact(storage, manifest, key, ref, name="data.json"):
     rec = manifest["chunks"][key]
-    hits = [a for a in rec["artifacts"] if a.get("path","").endswith("/"+name) or a.get("name","").endswith("-"+name)]
+    hits = [a for a in rec["artifacts"] if a.get("path","").endswith("/"+name) or a.get("name","").endswith("-"+name) or a.get("member","").endswith("/"+name)]
     if len(hits)!=1:
         raise ValueError("成果物参照不一致")
     a=hits[0]
