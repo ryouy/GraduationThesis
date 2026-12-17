@@ -2,7 +2,7 @@
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-17T03:46:37.810109+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-17T03:46:47.617688+00:00　｜　[manifest](../../../main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](./phase_progress.svg)
 
@@ -102,28 +102,29 @@
 | API使用トークン | 3614911 |
 | API費用 USD | 0.8699400499999997 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 72839051 |
+| 保存容量（bytes） | 72844653 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
 </details>
 
 <details>
-<summary>OpenAI API・Batch処理状況（2073ジョブ）</summary>
+<summary>OpenAI API・Batch処理状況（2074ジョブ）</summary>
 
 | API方式 | 入力token | 出力token | 費用推定 USD | 予約・未確定 USD |
 |---|---:|---:|---:|---:|
 | standard | 0 | 0 | 0.000000 | 0.000000 |
 | batch | 0 | 0 | 0.000000 | 0.000000 |
-| background | 1,411,710 | 2,203,201 | 0.869940 | 0.082014 |
+| background | 1,411,710 | 2,203,201 | 0.869940 | 0.085304 |
 
-**Batch / Background：実行・送信確認中 25 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 2048**
+**Batch / Background：実行・送信確認中 26 ／ 待機 0 ／ 回収待ち 0 ／ 回収済み 2048**
 
 
 run予算：20.0 USD。費用はトークン単価からの推定（未確定分を別表示）。
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
+| 02&#95;probe&#95;text&#95;generation / bg-017e16be9187d5e87fd406eef2d5dde9 | background | submitting | 1 | 0 / 0 / 0 | — |
 | 02&#95;probe&#95;text&#95;generation / bg-8adf7f34e56ed46c0c79feb8acab1a3e | background | queued | 1 | 0 / 0 / 0 | resp&#95;08cdd023ba0df890006b235b1c0d2887d08e55d601f8cb7634 |
 | 02&#95;probe&#95;text&#95;generation / bg-7a2b9bd6b8d41ecabf5e32973a238296 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0459bad36c0c32ed006b235b06af7887d09386a575884770ca |
 | 02&#95;probe&#95;text&#95;generation / bg-aff242cc4017a572722d20763dba7df3 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0ffe769a478f5fd4006b235af1545087d0a5173408924a8d43 |
@@ -143,7 +144,6 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 | 02&#95;probe&#95;text&#95;generation / bg-8f9fb55a9afb7f564caf7f45e2829b7b | background | collected | 1 | 1 / 0 / 0 | resp&#95;0fec0e0d7bda6b7e006b23580ddf3487d0985e521a649c9693 |
 | 02&#95;probe&#95;text&#95;generation / bg-bb924d0d6523c0d6e2f51e58ebedd09d | background | collected | 1 | 1 / 0 / 0 | resp&#95;09a596317c072b24006b2357e3ef9487d0bf125142bac7508e |
 | 02&#95;probe&#95;text&#95;generation / bg-8bcd999fb24ecf5f7e30c8079381d4c8 | background | collected | 1 | 1 / 0 / 0 | resp&#95;0b8a06e45852e62b006b2357bbe70887d09884d720b84b233e |
-| 02&#95;probe&#95;text&#95;generation / bg-aecfb4ee7124330d43cf68c532b24dcf | background | collected | 1 | 1 / 0 / 0 | resp&#95;025efc56f16d7601006b2357a6d90887d09cbd88c496c52a96 |
 
 直近20ジョブのみ表示。成功はAPI結果の保存を意味し、文章品質合格や実験工程の完了とは別。全件はmanifest参照。
 
