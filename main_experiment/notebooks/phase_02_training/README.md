@@ -29,8 +29,8 @@
 
 [正式06 Notebook](06_cue_generation_local_github_v0100.ipynb) は、GitHubから必要な1つの固定Python実行ファイルだけをダウンロードし、05の固定Cue対象38ペアを読み取ります。Gitリポジトリ全体のクローンは不要です。
 
-初回は1ペア140文、関連120＋無関係20。固定の24グループを順に生成し、GitHubの `main_experiment/runs/v0100-cue06-local-.../` に保存します。06の生成物は全件`quality_status=pending`であり、07の監査前に正式採択しません。
+初回は1ペア140文、関連120＋無関係20。固定の24グループを順に生成し、ローカルの `~/.graduation_thesis/phase06_local/<run_id>/` へ送信前intent・応答JSON・`cue_candidates.csv` を耐久保存し、GitHubの `main_experiment/runs/v0100-cue06-local-.../batches/` にZIPで一括同期します。06の生成物は全件`quality_status=pending`であり、07の監査前に正式採択しません。
 
-初期値は`DRY_RUN=True`、`PAIR_LIMIT=1`、`MAX_NEW_REQUESTS=2`。有料生成にはAPI単価、鍵、`ALLOW_PAID`、他writer停止確認が必要です。送信前intentを永続保存し、失敗・接続結果不明時の自動再POSTを禁止します。途中再開は同じPCの保存済み原応答とGitHubチェックポイントを照合して行います。
+初期値は`DRY_RUN=True`、`PAIR_LIMIT=1`、`MAX_NEW_REQUESTS=2`。有料生成にはAPI単価、鍵、`ALLOW_PAID`、他writer停止確認が必要です。送信前intentを永続保存し、失敗・接続結果不明時の自動再POSTを禁止します。途中再開ではローカルJSONとGitHubのZIPチェックポイントを照合し、既存API要求を再送しません。`SYNC_EVERY=12` ではおおむね12グループあたりGitHub 2 API回（書込1・読戻し1）、38ペア・全912グループの同期が約152回＋起動・復元時の照合回数になる見込みです。GitHub APIのサーバー側残余枠も確認し、50回を保存予備として確保します。ローカル未同期の成果物は唯一の正本なのでフォルダを削除しないでください。
 
 **実装済み≠実API検証済み**です。最初は1ペア2グループを実行し、原応答・GitHub読み戻し・費用を照合してから対象数を増やしてください。
