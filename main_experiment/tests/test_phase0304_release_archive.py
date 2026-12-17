@@ -78,6 +78,41 @@ class ArchiveTests(unittest.TestCase):
             again.save_batch(chunks)
         self.assertEqual(storage.uploads,1)
 
+    def test_stage_readers_resolve_zip_member_and_legacy(self):
+        from types import SimpleNamespace
+        from main_experiment.phase03_v0100 import artifact as read03
+        from main_experiment.phase04_v0100 import read as read04
+        storage=MemoryStorage()
+        data=b'{"message":"checked"}'
+        archive=io.BytesIO()
+        with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_STORED) as z:
+            z.writestr("sample-01/hidden.npz",data)
+            z.writestr("sample-01/probe.npz",data)
+        raw=archive.getvalue()
+        storage.assets[11]=raw
+        for name in ("hidden.npz","probe.npz"):
+            rec={"kind":"release","tag":"t","asset_id":11,
+                 "name":"SHA-checkpoint-batch.zip",
+                 "member":"sample-01/"+name,
+                 "archive_sha256":sha256(raw),"archive_bytes":len(raw),
+                 "sha256":sha256(data),"bytes":len(data)}
+            obj=SimpleNamespace(storage=storage,head="a"*40,
+                                manifest={"chunks":{"sample-01":{"artifacts":[rec]}}})
+            if name=="hidden.npz":
+                self.assertEqual(read03(storage,obj.manifest,"sample-01",obj.head,name),data)
+            else:
+                self.assertEqual(read04(obj,"sample-01",name),data)
+            legacy={**rec,"name":"SHA-"+name}
+            for field in ("member","archive_sha256","archive_bytes"):
+                legacy.pop(field)
+            storage.assets[12]=data
+            legacy["asset_id"]=12
+            obj.manifest["chunks"]["sample-01"]["artifacts"]=[legacy]
+            if name=="hidden.npz":
+                self.assertEqual(read03(storage,obj.manifest,"sample-01",obj.head,name),data)
+            else:
+                self.assertEqual(read04(obj,"sample-01",name),data)
+
     def test_git_storage_archive_reader(self):
         storage = GitHubStorage.__new__(GitHubStorage)
         raw1=b"first"; raw2=b"second"
