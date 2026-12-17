@@ -93,7 +93,7 @@ def evaluate(a,rows,p,split,emit=lambda n:None):
 
 def read(cp,key,name="data.json"):
     rec=cp.manifest["chunks"][key]
-    hits=[a for a in rec["artifacts"] if a.get("path","").endswith("/"+name) or a.get("name","").endswith("-"+name)]
+    hits=[a for a in rec["artifacts"] if a.get("path","").endswith("/"+name) or a.get("name","").endswith("-"+name) or a.get("member","").endswith("/"+name)]
     if len(hits)!=1: raise ValueError("artifact not unique")
     a=hits[0]
     raw=cp.storage.read_bytes(a["path"],ref=cp.head) if a["kind"]=="git" else (cp.storage.download_artifact(a) if hasattr(cp.storage,"download_artifact") else cp.storage.download_asset(a["asset_id"]))
