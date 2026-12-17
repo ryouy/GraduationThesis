@@ -92,6 +92,30 @@ class Checkpoint:
         updated=deepcopy(self.manifest)
         files={}
         seen=set()
+        # Bundle multiple release artifacts into one immutable ZIP per tag.
+        # Existing single-asset checkpoint entries remain fully readable.
+        import io, zipfile
+        release_groups={}
+        for chunk in chunks:
+            if chunk["chunk_id"] in self.manifest["chunks"]:
+                continue
+            for name,(tag,data) in chunk.get("releases",{}).items():
+                member=safe_id(chunk["chunk_id"])+"/"+safe_path(name)
+                release_groups.setdefault(tag,[]).append((member,data))
+        archives={}
+        for tag,items in release_groups.items():
+            if len(items)<2:
+                continue
+            if len({member for member,_ in items})!=len(items):
+                raise ValueError("archive member ID collision")
+            stream=io.BytesIO()
+            with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_STORED) as z:
+                for member,data in sorted(items):
+                    z.writestr(member,data)
+            raw_archive=stream.getvalue()
+            if len(raw_archive)>950_000_000:
+                raise ValueError("archive exceeds maximum size")
+            archives[tag]=self.storage.upload_asset(tag,"checkpoint-batch.zip",raw_archive)
         for chunk in chunks:
             chunk_id=safe_id(chunk["chunk_id"])
             step_id=safe_id(chunk["step_id"])
@@ -117,7 +141,15 @@ class Checkpoint:
                 blob=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
                 refs.append({"kind":"git","path":path,"sha256":sha256(data),"git_blob_sha":blob,"bytes":len(data)})
             for name,(tag,data) in releases.items():
-                refs.append(self.storage.upload_asset(tag,name,data))
+                if tag in archives:
+                    archive=archives[tag]
+                    member=chunk_id+"/"+safe_path(name)
+                    refs.append({**archive, "member":member,
+                                 "archive_sha256":archive["sha256"],
+                                 "archive_bytes":archive["bytes"],
+                                 "sha256":sha256(data), "bytes":len(data)})
+                else:
+                    refs.append(self.storage.upload_asset(tag,name,data))
             updated["chunks"][chunk_id]={"step_id":step_id,"units":units,"artifacts":refs,"saved_at":utc_now()}
             if chunk.get("progress"):
                 self._apply_progress(updated,step_id,chunk["progress"])
