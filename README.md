@@ -34,7 +34,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 
 **本実験・準備：v0100-bg-main-001**　｜　**完了工程：1 / 20**　｜　**正式採択X：未確定 / 25（目標）**
 
-最終保存：2026-12-17T02:57:35.248243+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
+最終保存：2026-12-17T02:57:45.309571+00:00　｜　[manifest](main_experiment/runs/v0100-bg-main-001/manifest.json)
 
 ![フェーズ別の完了工程数](main_experiment/runs/phase_progress.svg)
 
@@ -134,7 +134,7 @@ LLMに対する「Xについて考えないで」という抑制指示の下で�
 | API使用トークン | 3440890 |
 | API費用 USD | 0.8258923399999998 |
 | GPU時間（秒） | — |
-| 保存容量（bytes） | 69679617 |
+| 保存容量（bytes） | 69682664 |
 
 GitHub API上限：500回/60分（通常450回、保存予備50回）。未記録値は実績に含めません。
 
@@ -156,7 +156,7 @@ run予算：20.0 USD。費用はトークン単価からの推定（未確定分
 
 | 工程 / job | API方式 | 状態 | 要求数 | 成功 / 失敗 / 不明 | Provider ID |
 |---|---|---|---:|---|---|
-| 02&#95;probe&#95;text&#95;generation / bg-4d3597357ab8159aafe96212bcc679d3 | background | submitting | 1 | 0 / 0 / 0 | — |
+| 02&#95;probe&#95;text&#95;generation / bg-4d3597357ab8159aafe96212bcc679d3 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0723ce42b0516455006b234fa7d1ec87d0b1097ec6e2db63e2 |
 | 02&#95;probe&#95;text&#95;generation / bg-d579b0e68035ed5e68d26e410d64dfec | background | queued | 1 | 0 / 0 / 0 | resp&#95;0f05adc6524a36fd006b234f944e0087d093245d75229cf0a4 |
 | 02&#95;probe&#95;text&#95;generation / bg-62d80b59f3a009bab571301fc0415535 | background | queued | 1 | 0 / 0 / 0 | resp&#95;0cc3e4e0b711e5e0006b234f7f13b487d0a0bf18b360a5e357 |
 | 02&#95;probe&#95;text&#95;generation / bg-fcbf96a589fb725d3726790a4d61c74f | background | queued | 1 | 0 / 0 / 0 | resp&#95;0a8707b7b23e8e41006b234f6aa3e887d08743041f7ebd38d9 |
