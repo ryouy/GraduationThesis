@@ -60,12 +60,13 @@ def execute(storage, cpu_run, cpu_commit, code_commit, *, dry_run=False,
     xs = p05.get(source, "x-fixed")
     if not xs or len(xs) != 100 or len({x["category"] for x in xs}) != 5:
         raise ValueError("固定100 X/5カテゴリが必要")
-    ranks = {x["id"]: p05.get(source, "rank-" + x["id"]) for x in xs}
-    if any(rank is None for rank in ranks.values()):
-        raise ValueError("未確定X/Y順位があります。05本番は中断")
+    ranks = {x["id"]: rank for x in xs
+             if (rank := p05.get(source, "rank-" + x["id"])) is not None}
+    # Missing reserve ranks are an explicit WAITING state, not permission to
+    # invent Y candidates or advance beyond the fixed frontier.
     decisions = {}
     for x in xs:
-        for y in ranks[x["id"]]["y_candidates"]:
+        for y in ranks.get(x["id"],{}).get("y_candidates",[]):
             pid = y["pair_id"]
             decision = p05.get(source, "explore-decision-" + pid)
             if decision:
