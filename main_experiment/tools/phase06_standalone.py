@@ -212,10 +212,16 @@ class GitHub:
         return True
 
     def usage(self):
-        self.capacity()
-        return {"local_used_last_hour": len(self.times), "normal_limit": 450,
+        # Reporting must not fail after a successful final synchronized save
+        # simply because the next request would consume the reserve.
+        t=time.time()
+        recent=[x for x in self.times if x>t-3600]
+        return {"local_used_last_hour": len(recent), "normal_limit": 450,
                 "server_remaining": self.server_remaining,
-                "server_reset": self.server_reset}
+                "server_reset": self.server_reset,
+                "next_request_blocked": t<self.wait_until or len(recent)>=450
+                   or (self.server_remaining is not None
+                       and self.server_reset>t and self.server_remaining<=50)}
 
 
 def atomic_write(path, data):
