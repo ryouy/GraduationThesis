@@ -213,12 +213,37 @@ def run(cp,groups,source,env,extract,emit,*,batch_size=16,oom_type=MemoryError,c
                 read_features(cp,key,rows)
                 p.saved(split,rows,True)
                 p.show("restoring",pair=pid,split=split)
+        # Commit multiple independently-addressed chunks as one atomic checkpoint.
+        # Existing chunks keep their original IDs/metadata and are never rewritten.
+        # Maximum 12 blocks (~384–768 sentences in explore); old code committed
+        # every 32–64 sentences, consuming one Git commit per block.
+        SAVE_EVERY_BLOCKS = 12
+        pending = []
+
+        def flush_pending():
+            if not pending:
+                return
+            p.show("saving / syncing",pending_blocks=len(pending),
+                   pending_sentences=sum(len(item[4]) for item in pending))
+            cp.save_batch([dict(chunk_id=key,step_id=STEP,
+                                artifacts={"data.json":json_bytes(meta)},
+                                releases={"hidden.npz":(cp.manifest["run_id"]+"-probe-hidden",raw)},
+                                units=len(rows))
+                           for key,pid,split,meta,rows,raw in pending])
+            # Only confirmed, readable checkpoints count as saved progress.
+            p.show("verifying",pending_blocks=len(pending))
+            for key,pid,split,meta,rows,raw in pending:
+                read_features(cp,key,rows)
+                p.saved(split,rows)
+            pending.clear()
+            p.show("saved / synced")
         for key,pid,split,rows in blocks:
             if key in cp.manifest["chunks"]: continue
             values=[]; tokens=[]; i=0
             while i<len(rows):
                 n=min(batch_size,len(rows)-i)
-                p.show("extracting",pair=pid,split=split,batch_size=n,batch_done=i,chunk_total=len(rows))
+                p.show("extracting",pair=pid,split=split,batch_size=n,batch_done=i,chunk_total=len(rows),
+                       pending_blocks=len(pending))
                 try:
                     a,t=extract(rows[i:i+n])
                 except oom_type:
@@ -231,17 +256,16 @@ def run(cp,groups,source,env,extract,emit,*,batch_size=16,oom_type=MemoryError,c
                     continue
                 encode(rows[i:i+n],a)
                 values.append(a);tokens.extend(t);i+=n
-                p.show("batch complete (unsaved)",pair=pid,split=split,batch_size=n,batch_done=i,chunk_total=len(rows))
+                p.show("batch complete (unsaved)",pair=pid,split=split,batch_size=n,batch_done=i,
+                       chunk_total=len(rows),pending_blocks=len(pending))
             if len(tokens)!=len(rows) or any(not t.get("input_ids") or t.get("last_index")!=len(t["input_ids"])-1 or t.get("last_token_id")!=t["input_ids"][-1] or t.get("text_sha256")!=sha256(r["text"].encode()) for r,t in zip(rows,tokens)):
                 raise ValueError("保存前token/ID不一致")
             raw=encode(rows,np.concatenate(values))
             meta={**source,**env,"pair_id":pid,"split":split,"ids":[r["id"] for r in rows],"tokens":tokens,"rows_sha256":sha256(json_bytes(rows)),"npz_sha256":sha256(raw),"shape":[len(rows),24,896],"dtype":"float32"}
-            p.show("saving / syncing",pair=pid,split=split,batch_done=i,chunk_total=len(rows))
-            cp.save(key,STEP,{"data.json":json_bytes(meta)},releases={"hidden.npz":(cp.manifest["run_id"]+"-probe-hidden",raw)},units=len(rows))
-            p.show("verifying",pair=pid,split=split)
-            read_features(cp,key,rows)
-            p.saved(split,rows)
-            p.show("saved / synced",pair=pid,split=split)
+            pending.append((key,pid,split,meta,rows,raw))
+            if len(pending)>=SAVE_EVERY_BLOCKS:
+                flush_pending()
+        flush_pending()
         p.show("completed")
     except BaseException as exc:
         p.show("stopped" if isinstance(exc,KeyboardInterrupt) else "error",error=type(exc).__name__)
