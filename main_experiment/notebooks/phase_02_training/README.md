@@ -6,7 +6,7 @@
 |---|---|---|
 | 03・04 | [統合Colab（成功版）](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/6be7f8b251912cbe227ff23f4f350ebf6948a37f/main_experiment/notebooks/phase_02_training/03_04_probe_integrated_v0100.ipynb) | 3,648文のHidden State、38ペア・全24層探索 |
 | 05前半 | [05単独Colab（成功版）](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/704f60f19389884216fde1eaa4706e3903540c7f/main_experiment/notebooks/phase_02_training/05_concept_selection_colab_v0100.ipynb) | Cue対象38ペア、GitHub保存済み |
-| 06 | 開発途中の旧ドラフトは[PR #34](https://github.com/ryouy/GraduationThesis/pull/34) | 本番Colab未完成、正式生成なし |
+| 06 | [GitHub直接保存・ローカルJupyter単独版](06_cue_generation_local_github_v0100.ipynb) | 実装済み・実API本番未検証。Gitクローン不要、初回140文/ペア |
 | 07 | 未整備 | Cue監査未実施 |
 | 05後半 | 06・07監査後に再開 | 候補凍結・正式採択は未実施 |
 
@@ -24,3 +24,13 @@
 このフォルダにある`03_probe_hidden_states*.ipynb`、`04_probe_training*.ipynb`は開発・単体版です。**正常に探索を完了した実行入口は上の統合Colab固定版です。** 旧版は固定コミット、実験経緯、旧runの再現性に必要となる可能性があるため、削除せず保持します。
 
 研究設計は[確定プロトコル v1.0](../../../docs/main_experiment_protocol_v1_0.md)に従います。主解析は最大25概念とし、追加の合格候補は別途探索・感度分析で保管します。
+
+## 06（ローカルJupyterのみで生成・GitHub保存）
+
+[正式06 Notebook](06_cue_generation_local_github_v0100.ipynb) は、GitHubから必要な1つの固定Python実行ファイルだけをダウンロードし、05の固定Cue対象38ペアを読み取ります。Gitリポジトリ全体のクローンは不要です。
+
+初回は1ペア140文、関連120＋無関係20。固定の24グループを順に生成し、GitHubの `main_experiment/runs/v0100-cue06-local-.../` に保存します。06の生成物は全件`quality_status=pending`であり、07の監査前に正式採択しません。
+
+初期値は`DRY_RUN=True`、`PAIR_LIMIT=1`、`MAX_NEW_REQUESTS=2`。有料生成にはAPI単価、鍵、`ALLOW_PAID`、他writer停止確認が必要です。送信前intentを永続保存し、失敗・接続結果不明時の自動再POSTを禁止します。途中再開は同じPCの保存済み原応答とGitHubチェックポイントを照合して行います。
+
+**実装済み≠実API検証済み**です。最初は1ペア2グループを実行し、原応答・GitHub読み戻し・費用を照合してから対象数を増やしてください。
