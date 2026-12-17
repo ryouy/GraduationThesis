@@ -147,16 +147,45 @@ class GitHubStorage:
         data=self.read_bytes(artifact["path"],ref=ref)
         return len(data)==artifact["bytes"] and sha256(data)==artifact["sha256"]
 
+    def download_artifact(self, artifact):
+        """Read either a legacy release asset or a validated ZIP member."""
+        if artifact["kind"] != "release":
+            raise ValueError("release artifact required")
+        raw = self.download_asset(artifact["asset_id"])
+        if "member" not in artifact:
+            if len(raw)!=artifact["bytes"] or sha256(raw)!=artifact["sha256"]:
+                raise RuntimeError("release SHA256 mismatch")
+            return raw
+        import io, zipfile
+        if (len(raw)!=artifact["archive_bytes"] or
+                sha256(raw)!=artifact["archive_sha256"]):
+            raise RuntimeError("release archive SHA256 mismatch")
+        with zipfile.ZipFile(io.BytesIO(raw),"r") as archive:
+            member=artifact["member"]
+            if member not in archive.namelist():
+                raise RuntimeError("missing release archive member")
+            data=archive.read(member)
+        if len(data)!=artifact["bytes"] or sha256(data)!=artifact["sha256"]:
+            raise RuntimeError("release member SHA256 mismatch")
+        return data
+
     def verify_release(self, artifact):
         tag=artifact["tag"]
         if tag not in self._asset_cache:
             rel=self.get_json("/releases/tags/"+quote(tag,safe=""))
             self._asset_cache[tag]={x["id"]:x for x in self.assets(rel["id"],reserve=False)}
         asset=self._asset_cache[tag].get(artifact["asset_id"])
-        if asset is None or asset["size"]!=artifact["bytes"] or asset.get("state")!="uploaded":
+        expected_bytes=artifact.get("archive_bytes",artifact["bytes"])
+        expected_digest=artifact.get("archive_sha256",artifact["sha256"])
+        if asset is None or asset["size"]!=expected_bytes or asset.get("state")!="uploaded":
             return False
+        if asset.get("digest") and asset["digest"]!="sha256:"+expected_digest:
+            return False
+        if "member" in artifact:
+            self.download_artifact(artifact)
+            return True
         if asset.get("digest"):
-            return asset["digest"]=="sha256:"+artifact["sha256"]
+            return True
         return sha256(self.download_asset(artifact["asset_id"],reserve=False))==artifact["sha256"]
 
     def commit_batch(self, files, *, expected_head, message, reserve=True):
