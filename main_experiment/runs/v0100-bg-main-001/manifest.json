@@ -104446,6 +104446,51 @@
       "unknown_ids": [],
       "updated_at": "2026-12-15T07:30:30.692088+00:00"
     },
+    "bg-fb8595a8a3bdca49c4c8f817da2858ab": {
+      "bounds": {
+        "pt-explore-c05-08-19-r0-train-Y-function-gen": {
+          "input": 1063,
+          "output": 6000
+        }
+      },
+      "endpoint": "/v1/responses",
+      "estimated_usd": 0.0,
+      "event": 2,
+      "input_count_details": {
+        "pt-explore-c05-08-19-r0-train-Y-function-gen": {
+          "official": 167,
+          "reservation_upper": 1063
+        }
+      },
+      "input_path": "main_experiment/runs/v0100-bg-main-001/checkpoints/api-bg-fb8595a8a3bdca49c4c8f817da2858ab-0001/input.jsonl",
+      "input_sha256": "9c54d3f9af0feebc7ac41e6e586651ffa13b00ca930cff2a1a4f9b2fc3706f0c",
+      "input_tokens": 0,
+      "job_id": "bg-fb8595a8a3bdca49c4c8f817da2858ab",
+      "mode": "background",
+      "model": "gpt-6-luna",
+      "output_tokens": 0,
+      "parent_job": null,
+      "prices": {
+        "input": 0.07,
+        "output": 0.35
+      },
+      "pricing_as_of": "2026-12-09",
+      "reasoning_effort": "medium",
+      "request_ids": [
+        "pt-explore-c05-08-19-r0-train-Y-function-gen"
+      ],
+      "reserve_prices": {
+        "input": 0.1,
+        "output": 0.5
+      },
+      "reserved_usd": 0.0031063,
+      "retryable_ids": [],
+      "status": "submitting",
+      "step_id": "02_probe_text_generation",
+      "successful_ids": [],
+      "unknown_ids": [],
+      "updated_at": "2026-12-17T04:31:47.044264+00:00"
+    },
     "bg-fb8c618168347a840a67745d81ef8f7e": {
       "bounds": {
         "pt-explore-c05-02-19-r0-train-Y-structure-gen": {
@@ -360026,6 +360071,41 @@
       "step_id": "01_concept_candidates",
       "units": 0
     },
+    "api-bg-fb8595a8a3bdca49c4c8f817da2858ab-0001": {
+      "artifacts": [
+        {
+          "bytes": 1123,
+          "git_blob_sha": "2f04d812afdcad8ae6a89dd045a59b7f68a32a39",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-main-001/checkpoints/api-bg-fb8595a8a3bdca49c4c8f817da2858ab-0001/input.jsonl",
+          "sha256": "9c54d3f9af0feebc7ac41e6e586651ffa13b00ca930cff2a1a4f9b2fc3706f0c"
+        },
+        {
+          "bytes": 1192,
+          "git_blob_sha": "4b83d2dce43735e6ec76ce590747942b6541281d",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-main-001/checkpoints/api-bg-fb8595a8a3bdca49c4c8f817da2858ab-0001/job.json",
+          "sha256": "f9459e4be4380f729804b80a8ef55da26451b84017a7c178ddc768ff9ab7043d"
+        }
+      ],
+      "saved_at": "2026-12-17T04:31:46.864027+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
+    "api-bg-fb8595a8a3bdca49c4c8f817da2858ab-0002": {
+      "artifacts": [
+        {
+          "bytes": 1194,
+          "git_blob_sha": "087e238b90e709615bb4178fc62bc3c2bb0150b8",
+          "kind": "git",
+          "path": "main_experiment/runs/v0100-bg-main-001/checkpoints/api-bg-fb8595a8a3bdca49c4c8f817da2858ab-0002/job.json",
+          "sha256": "4f034ae989c83484358c5f218ca5ece1c81accfdf2f619fbc78d5535a9740ac3"
+        }
+      ],
+      "saved_at": "2026-12-17T04:31:47.166415+00:00",
+      "step_id": "02_probe_text_generation",
+      "units": 0
+    },
     "api-bg-fb8c618168347a840a67745d81ef8f7e-0001": {
       "artifacts": [
         {
@@ -427345,16 +427425,16 @@
   "created_at": "2026-12-15T07:01:01.418199+00:00",
   "metrics": {
     "api_budget_usd": 20.0,
-    "api_reserved_usd": 0.0790138,
+    "api_reserved_usd": 0.0821201,
     "api_tokens": 3768610,
     "api_usage_by_mode": {
       "background": {
         "estimated_usd": 0.9088370199999999,
         "input_tokens": 1464916,
-        "jobs": 2173,
+        "jobs": 2174,
         "output_tokens": 2303694,
-        "requests": 2173,
-        "reserved_usd": 0.0790138
+        "requests": 2174,
+        "reserved_usd": 0.0821201
       },
       "batch": {
         "estimated_usd": 0.0,
@@ -427385,11 +427465,11 @@
       "used_last_hour": 0
     },
     "local_storage": {
-      "native_git_fetches": 4221,
-      "native_git_pushes": 2104,
-      "pending_files": 0,
+      "native_git_fetches": 4223,
+      "native_git_pushes": 2105,
+      "pending_files": 3,
       "rest_calls": 0,
-      "synced_batches": 2103
+      "synced_batches": 2104
     }
   },
   "mode": "main",
@@ -428002,5 +428082,5 @@
     "01_concept_candidates": "background",
     "02_probe_text_generation": "background"
   },
-  "updated_at": "2026-12-17T04:31:37.629629+00:00"
+  "updated_at": "2026-12-17T04:31:47.170194+00:00"
 }
