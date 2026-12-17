@@ -201,10 +201,10 @@ def run(cp,inputs,mode,emit=lambda d:None,*,frozen=None,input_snapshot=None):
                   eta=(total-done)/speed if speed and status not in ("error","stopped") else None,
                   last_save=last_save,updated=time.strftime("%H:%M:%S"),**extra))
     summaries=[]; prepared=[]
-    # Existing per-pair checkpoint keys are unchanged. Commit up to eight
-    # independent pair outputs at once, reducing Git commit calls by ~8x.
+    # Existing per-pair checkpoint keys are unchanged. Commit up to sixteen
+    # independent pair outputs at once, reducing Git commit calls by ~16x.
     pending_pairs=[]
-    SAVE_EVERY_PAIRS=8
+    SAVE_EVERY_PAIRS=16
     def flush_pairs():
         nonlocal done, new, passed, last_save
         if not pending_pairs:
