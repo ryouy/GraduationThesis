@@ -1,9 +1,17 @@
-# 本実験の実行基盤
+# Main Experiment v0.100
 
-[正式実行手順](V0100_START.md) ｜ [確定プロトコル](../docs/main_experiment_protocol_v1_0.md) ｜ [正式進捗](../README.md#本実験の進捗)
+研究プロトコル：[v1.0](../docs/main_experiment_protocol_v1_0.md)
 
-正式run `v0100-bg-main-001`。01/02はローカルJupyter・Background API・SQLite/native Git、GPU工程はColab。固定コード、単一writer、共有API予算20 USD、GitHub API毎時500回、ハッシュ照合・中断再開・不明要求の再送禁止を維持する。
+## まず見る資料
 
-[Phase 1](notebooks/phase_01_preparation/README.md) ｜ [Phase 2](notebooks/phase_02_training/README.md) ｜ [工程間契約](../management/DEPENDENCIES.md)
+1. [02〜05の実績・再現・固定コミット](COMPLETED_RUNS_02_05.md)
+2. [現在使うNotebook一覧](notebooks/README.md)
+3. [06以降の工程と未完了事項](notebooks/phase_02_training/README.md)
+4. [01・02の技術・復旧手順](V0100_START.md)
+5. [run一覧と保存記録](runs/README.md)
 
-`config_v0100` は互換性のため維持。旧記録は上書きしない。
+## データの区分
+
+`runs/v0100-bg-main-001/`は01・02の正式元データ。03・04・05はそれぞれ独立runに保存済みです。GitHub ReleasesのNPZ、元の監査ログ・APIジョブ・失敗／復旧記録は研究の証跡として保持してください。
+
+古い`config/`や旧実験コード、試作Notebook、`experiments/`、`archive/`は現行の実行入口ではありませんが、再現性を損なわないよう削除していません。
