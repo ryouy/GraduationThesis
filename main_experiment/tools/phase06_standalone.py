@@ -361,6 +361,8 @@ def run(*, github_token, api_key=None, state_dir,
         raise RuntimeError("有料本番はALLOW_PAIDとOTHER_WRITERS_STOPPEDをTrue")
     if not dry_run and (not input_price_per_million or not output_price_per_million):
         raise RuntimeError("OpenAI APIの最新価格（USD/百万token）を二つとも設定してください")
+    if not dry_run and (max_run_usd <= 0 or input_price_per_million < 0 or output_price_per_million < 0):
+        raise ValueError("06予算・API単価は正値で指定してください")
     if not dry_run and not api_key:
         raise RuntimeError("OPENAI_API_KEY が必要です")
     state_dir = Path(state_dir).expanduser().resolve()
@@ -424,14 +426,20 @@ def run(*, github_token, api_key=None, state_dir,
                         record.get("group") != group or
                         record.get("source_sha256") != SOURCE_SHA256):
                     raise SafeStop("保存済み06成果物の固定条件不一致")
+                old_usage = record.get("raw_response", {}).get("usage") or {}
+                cumulative_estimate += (
+                    old_usage.get("input_tokens", len(question.encode("utf-8")) + 256)
+                    * input_price_per_million +
+                    old_usage.get("output_tokens", 4000) * output_price_per_million
+                ) / 1_000_000
                 if record["status"] == "quarantined":
                     quarantined += 1
                     blocked.append(group["key"] + " quarantined")
-                else:
-                    if len(record.get("rows", [])) != group["count"]:
-                        raise SafeStop("06保存済み文数不一致")
-                    previous.extend(record["rows"])
-                    completed += 1
+                    break
+                if len(record.get("rows", [])) != group["count"]:
+                    raise SafeStop("06保存済み文数不一致")
+                previous.extend(record["rows"])
+                completed += 1
                 continue
             if intent_raw is not None:
                 # If a paid response is on local disk, only upload it;
