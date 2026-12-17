@@ -223,6 +223,10 @@ class GitHubStorage:
         if self.head(reserve=reserve) != commit:
             raise RuntimeError("保存HEADの確認失敗。再開時に照合してください")
         self._tree_cache = {commit:actual_blobs} if actual_blobs is not None else {}
+        # Reuse just-committed immutable bytes for immediate checkpoint
+        # verification; all were already checked against Git blob SHA.
+        for name, data in files.items():
+            self._content_cache[(commit, safe_path(name))] = data
         return commit
 
     def release(self, tag, *, reserve=True):
