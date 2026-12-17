@@ -29,6 +29,11 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 
 詳細なrun ID、固定コミット、研究上の未確定事項は[02〜05 実行記録](main_experiment/COMPLETED_RUNS_02_05.md)へ。その他の試験・旧版Notebookは削除せず、[Notebook索引](main_experiment/notebooks/README.md)から用途を確認できます。
 
+## 概念ペアとGitHubの整理
+
+- **[05で選定した全38ペア（X / Y）](main_experiment/PHASE05_CUE_CANDIDATE_PAIRS.md)**：Probe探索通過、Cue監査・正式採択は未完了。
+- [GitHubブランチ管理表](management/BRANCH_INVENTORY_20261217.md)：未完了PR・重要コード・マージ済み旧ブランチを区分。
+
 ## 自動進捗欄
 
 以下は保存済みmanifestから作られる表示です。**正式な元データ・API要求履歴・監査証跡はREADMEではなく各runのmanifest/checkpointsに保管**しています。
