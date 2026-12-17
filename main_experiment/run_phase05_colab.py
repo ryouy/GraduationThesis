@@ -31,8 +31,8 @@ def _cpu_source(storage, origin):
     source = _snapshot(storage, SOURCE_RUN, src["source_commit"])
     if source.manifest["mode"] != "main" or origin.manifest["mode"] != "main":
         raise ValueError("05正式処理にはmainの02/04が必要")
-    raw = storage.read_bytes(source.manifest["run_id"].join(
-        ("main_experiment/runs/", "/manifest.json")), ref=source.head)
+    raw = storage.read_bytes("main_experiment/runs/" + SOURCE_RUN +
+                             "/manifest.json", ref=source.head)
     if sha256(raw) != src["source_manifest_sha256"]:
         raise ValueError("02 manifest snapshot mismatch")
     return source, src
@@ -169,7 +169,10 @@ def execute(storage, cpu_run, cpu_commit, code_commit, *, dry_run=False,
         handoff.append(dict(pair_id=pid,x=pair["x"],y=pair["y"],
                             category=pair["x"]["category"],stage="cue",
                             probe_pass=True,probe_chunk="05-probe-"+pid,
-                            probe_chunk_sha256=sha256(json_bytes(ref)),
+                            probe_chunk_sha256=(p05.digest(cp,"05-probe-"+pid)
+                                                if cp is not None else None),
+                            explore_chunk="probe-approved-explore-"+pid,
+                            explore_chunk_sha256=p05.digest(source,"probe-approved-explore-"+pid),
                             probe_origin=ref,source_commit=source.head))
     payload=dict(protocol="0.100",source_run=SOURCE_RUN,source_commit=source.head,
                  provisional=False,formal_adopted=False,
