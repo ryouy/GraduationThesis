@@ -11,15 +11,16 @@
 | 04 | [`v0100-cpu04-bdbbfea8e88e670c44643aaf`](v0100-cpu04-bdbbfea8e88e670c44643aaf/progress.md) |
 | 05前半 | [`v0100-phase05-colab-0ec6e7f9a0f508f7ede8ff4e`](v0100-phase05-colab-0ec6e7f9a0f508f7ede8ff4e/progress.md) |
 
-## 06〜07の生成候補と暫定成果
+## 06〜07の生成候補・暫定成果・例外承認による確定
 
 | 工程 | run | 確認済み件数 | 扱い |
 |---|---|---:|---|
 | 06 | [初期Cue export](v0100-cue06-local-dbfaf57b4d62cb129aa29bd8/exports/manifest.json) | 5,320候補 | 生成済み・未承認 |
 | 06.5 | [追加Cue](v0100-cue065-round01-001/augmentation/report.json) | 1,140候補 | 生成済み・未承認 |
-| 07 | [連続dX暫定選定](v0100-cue07-continuous-provisional-001/manifest.json) | 38ペア、912Cue | 数値選定完了・監査/凍結未完了 |
+| 07（元） | [連続dX暫定選定](v0100-cue07-continuous-provisional-001/manifest.json) | 38ペア、912Cue | 未監査の暫定元データ（改変禁止） |
+| **07（研究者例外採択）** | **[新たな確定run](v0100-cue07-override-freeze-20261218/manifest.json)** | **38ペア、912Cue** | **研究者例外承認により正式終了・監査免除を明示** |
 
-07の保存済み目的関数は `rho_penalty + coverage + max_gap` であり、v1.1の距離分布を選定条件にしない原則との照合が残ります。08の正式入力として使うには別途承認が必要です。
+旧07の目的関数は `rho_penalty + coverage + max_gap` です。2026-12-18の[正式終了記録](v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md)でv1.1との差分と監査未実施を**例外承認**しました。通常の監査成功を示すものではありません。
 
 [固定コミットと継承方法](../COMPLETED_RUNS_02_05.md)
 

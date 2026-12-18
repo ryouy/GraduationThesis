@@ -1,37 +1,34 @@
-# Phase 2｜03〜07 実行入口と進捗
+# Phase 2｜03〜07 進捗・実験成果物
 
-**更新：2026-12-18。06の候補生成、06.5の追加生成、07の数値選定がGitHubへ保存済みです。** 次は07の正式監査・選定仕様の整合性確認、05後半の独立確認と正式採択、08の準備です。
+更新：**2026-12-18**。**07は研究者の明示的な例外承認により正式終了**しました。最終のCue入力は新しい凍結runを正本とし、元の暫定runは歴史資料として保持します。
 
-## 確認できた成果（GitHub保存済み）
+## 保存済み成果
 
-| 工程 | 保存結果 | 状態 |
+| 工程 | 確認できた成果 | 状態 |
 |---|---|---|
 | 03 | [全24層Hidden State](../../runs/v0100-gpu03-12b0d76aeee9793fc6d6a6ff/progress.md)、3,648文 | 探索完了 |
 | 04 | [探索Probe](../../runs/v0100-cpu04-bdbbfea8e88e670c44643aaf/progress.md)、38ペア×24層＝912層 | 探索完了 |
-| 05前半 | [Cue対象38ペア](../../runs/v0100-phase05-colab-0ec6e7f9a0f508f7ede8ff4e/progress.md) | 引継ぎ完了、正式採択前 |
-| 06 | [候補export manifest](../../runs/v0100-cue06-local-dbfaf57b4d62cb129aa29bd8/exports/manifest.json)：5,320件 | 生成・GitHub保存完了、未監査 |
-| 06.5 | [追加候補report](../../runs/v0100-cue065-round01-001/augmentation/report.json)：1,140件 | 追加生成・GitHub保存完了、未監査 |
-| 07 | [暫定選定manifest](../../runs/v0100-cue07-continuous-provisional-001/manifest.json)、[採択Cue 912文](../../runs/v0100-cue07-continuous-provisional-001/selected_cues.csv)、[診断](../../runs/v0100-cue07-continuous-provisional-001/diagnostics.csv) | **38ペア×24文、Spearman目標38/38達成。暫定数値選定完了** |
-| 05後半・正式採択 | 未保存 | Cue正式監査、独立確認、BH補正、凍結が必要 |
-| 08 | [次工程案内](../phase_03_inference/README.md) | まだ未着手 |
+| 05前半 | [Cue対象38ペア](../../runs/v0100-phase05-colab-0ec6e7f9a0f508f7ede8ff4e/progress.md) | 対象固定・05正式採択は未完了 |
+| 06 | [初期Cue export](../../runs/v0100-cue06-local-dbfaf57b4d62cb129aa29bd8/exports/manifest.json)：5,320候補 | 生成保存完了 |
+| 06.5 | [追加Cue report](../../runs/v0100-cue065-round01-001/augmentation/report.json)：1,140候補 | 追加生成保存完了 |
+| 07（元） | [暫定選定manifest](../../runs/v0100-cue07-continuous-provisional-001/manifest.json)：38ペア×24文＝912文 | 数値選定38/38達成・元の未監査記録 |
+| **07（確定）** | **[採択スナップショット](../../runs/v0100-cue07-override-freeze-20261218/selected_cues.csv)・[承認記録](../../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md)** | **研究者例外承認で正式終了** |
+| 05後半 | 独立確認、BH qを含む概念採択 | 未完了 |
+| 08 | [Colab入口](../reproducible_colab/08_main_hidden_states.ipynb) | 実装済み／GPU実走・例外入力の受入れ未検証 |
 
-## 07完了の意味と残課題
+## 07の終了基準と監査免除
 
-07で**数値的なCue組合せの選定は完了し、GitHub上に成果物があります**。関連Cue20（4タイプ×各5）＋無関係4を38ペア分、計912文。全38ペアで記録上の `|Spearman(dX,dY)| ≤ 0.30` を満たしています。ただし、この成果物は`selection_status=provisional`、`formal_adopted=false`であり、manifestでも以下を明記しています。
+07の元の選定を再検証し、912/912文の機械検査PASS、Cue ID・ペア内正規化完全一致の重複なし、関連20/無関係4×38ペア、関連Cueの`|Spearman(dX,dY)|≤0.30`全38ペアを確認しました。
 
-- `ai_quality_audit_complete=false`
-- `semantic_duplicate_audit_complete=false`
-- `human_audit_complete=false`
+研究者は**2026-12-18**、ラボミーティング（12月23日）に向けて**AI品質監査・意味重複監査・人手監査の未実施を明記し、その実施を免除して912文を一括採択**するよう指示しました。同時に、旧選定目的`rho_penalty + coverage + max_gap`がv1.1の距離gap非最適化と異なる点も例外として採択しています。
 
-また、この保存済みrunは `selection_method=continuous_dx_v1`、目的関数が `rho_penalty + coverage + max_gap` です。**現行プロトコルv1.1ではdXの最大ギャップを最適化しない方針**なので、今回の912文を「v1.1最終版」とする前にその差分の再照合が必要です。機械検査PASSのみをAI/人手承認と扱いません。
+- `operational_status=complete_by_researcher_override`、`formal_adopted=true`（**例外承認による**）。
+- AI品質、意味重複、人手監査はすべて**waived_not_performed**。品質合格・通常プロトコル完全遵守を証明するものではありません。
+- 原`v0100-cue07-continuous-provisional-001`は変更なし。新しいCSVで採択フラグと監査免除の来歴を追記しました。
+- [例外承認の証拠・方法・制約](../../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) ／ [2026-12-23ラボ向け要約](../../runs/v0100-cue07-override-freeze-20261218/LAB_MEETING_20261223.md)。
 
-## 使用入口
+## 次工程への引継ぎ
 
-- [01〜07 Colab再現版（新規7本）](../reproducible_colab/README.md)：日本語説明セル、設定ウィジェット、初期実行OFF。**全7工程の連続実走テストは未実施**。
-- [03＋04 統合Colab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/6be7f8b251912cbe227ff23f4f350ebf6948a37f/main_experiment/notebooks/phase_02_training/03_04_probe_integrated_v0100.ipynb)：03/04の実績に対応。
-- [05 固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/704f60f19389884216fde1eaa4706e3903540c7f/main_experiment/notebooks/phase_02_training/05_concept_selection_colab_v0100.ipynb)：05前半の実績に対応。
-- [06 の旧実行入口](06_cue_generation_local_github_v0100.ipynb)、[06.5 追加生成入口](06_5_cue_augmentation_colab_v0100_sync30.ipynb)、[07 連続dX選定入口](07_cue_selection_continuous_dx_v11_colab.ipynb)：開発・実験手順の履歴として保持。
+[07例外採択CSV](../../runs/v0100-cue07-override-freeze-20261218/selected_cues.csv)を08のCue出発点にできます。ただし、05後半の独立確認・BH補正による正式な概念採択は07の免除に含まれません。現行08 Notebookは監査完了フラグを必須にしているため、**研究者例外承認runを使うラボ用先行分析は、下流で例外モードを明示的に実装・検証し、正式確認済み結果と区別する必要があります**。未実施監査を`true`と偽装してチェックを通してはいけません。
 
-**08実行前**に対象ペアの正式採択・Cue監査・入力凍結・固定Probe参照がそろっていることを確認し、そろわない場合は正式本実験を開始しません。
-
-研究設計：[現行プロトコルv1.1](../../../docs/main_experiment_protocol_v1_0.md)。[02〜05の歴史的実績](../../COMPLETED_RUNS_02_05.md)も残しています。
+研究設計：[現行v1.1](../../../docs/main_experiment_protocol_v1_0.md)。実行入口：[01〜08のColab案内](../reproducible_colab/README.md)。

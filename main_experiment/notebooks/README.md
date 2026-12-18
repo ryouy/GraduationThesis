@@ -12,8 +12,8 @@
 | 03・04 GPU特徴量＋CPU Probe | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/6be7f8b251912cbe227ff23f4f350ebf6948a37f/main_experiment/notebooks/phase_02_training/03_04_probe_integrated_v0100.ipynb) | 探索完了 |
 | 05 概念ペア選定 | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/704f60f19389884216fde1eaa4706e3903540c7f/main_experiment/notebooks/phase_02_training/05_concept_selection_colab_v0100.ipynb) | 探索前半完了・正式採択待ち |
 | 06 Cue候補生成 | [06＋06.5の生成成果](phase_02_training/README.md) | 5,320＋1,140＝6,460候補を保存 |
-| 07 Cue数値選定 | [連続dX選定ノートブック](phase_02_training/07_cue_selection_continuous_dx_v11_colab.ipynb)／[暫定成果manifest](../runs/v0100-cue07-continuous-provisional-001/manifest.json) | 912文・38/38相関通過（**監査・正式採択未完了**） |
-| 08〜10 | [本実験Hidden State・内部測定・回答生成](phase_03_inference/README.md) | 08次工程、未実施 |
+| 07 Cue選定 | [選定ノートブック](phase_02_training/07_cue_selection_continuous_dx_v11_colab.ipynb)／[例外承認済み確定run](../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) | **912文、38/38相関達成。研究者例外承認で正式終了（監査免除）** |
+| 08〜10 | [08 Colab実装と本実験案内](phase_03_inference/README.md) | 08のColab入口あり・GPU実走未確認、09〜10未実施 |
 | 11〜12 | [分析工程](phase_04_analysis/README.md) | 未実施 |
 
 ## ディレクトリ
@@ -23,6 +23,6 @@
 - [`phase_03_inference/`](phase_03_inference/)：08〜10（未実行）。
 - [`phase_04_analysis/`](phase_04_analysis/)：11〜12（未実行）。
 
-**07の暫定manifestには旧目的関数の`max_gap`が残るため、v1.1への完全準拠は要再照合です。**
+**旧07の暫定manifestには`max_gap`が残ります。** [2026-12-18の研究者例外承認](../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md)により差異を明示した上で07を終了扱いにしました。監査未実施を「監査合格」とは記載しません。
 
 **旧版・単体版Notebookは、旧データや固定コミットの再現性のため残しています。** 現行の本実験再開時に、無印・古いバージョンを誤って実行しないでください。研究成果物そのものは`../runs/`およびGitHub Releasesにあります。

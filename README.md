@@ -14,11 +14,11 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 | 04 | 探索38ペア・24層＝912層のProbe結果 | 探索完了 |
 | 05 | 探索Probeを照合しCue対象38ペアをGitHubへ引き継ぎ | 前半完了 |
 | 06 | 06初期5,320件＋06.5追加1,140件＝Cue候補6,460件をGitHubに保存 | 候補生成・保存完了（品質未承認） |
-| 07 | 38ペア×24文＝912文、関連20＋無関係4/ペア、Spearman目標38/38 | **暫定の数値選定・保存完了／正式監査未完了** |
-| 08 | 本実験用Hidden State取得 | **次工程・未着手** |
+| 07 | 38ペア×24文＝912文、関連20＋無関係4/ペア、Spearman目標38/38 | **正式終了（研究者による監査免除・仕様例外承認）** |
+| 08 | 本実験用Hidden State取得 | **Colab入口を実装済み、GPU実行・正式入力の検証は未完了** |
 | 05後半 | Cue結果による候補凍結・独立確認後の正式採択 | 未実施 |
 
-**07の保存済みrunは暫定成果です。** [07のmanifest](main_experiment/runs/v0100-cue07-continuous-provisional-001/manifest.json)は `formal_adopted=false`、AI品質・意味重複・人手監査を未完了と記録しています。さらにこのrunの選定目的には`max_gap`が含まれ、現行v1.1（距離分布を最適化しない）と完全一致しません。08へ進む前に監査・正式採択・入力凍結と、選定仕様の差異の確認が必要です。
+**07は2026-12-18に研究者の明示的な例外承認で正式終了しました。** [07確定runのmanifest](main_experiment/runs/v0100-cue07-override-freeze-20261218/manifest.json)と[終了承認記録](main_experiment/runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md)に、AI品質・意味重複・人手監査を**未実施のまま免除した**こと、および旧選定目的`max_gap`の仕様差異を例外容認したことを記録しています。これは品質監査に合格したことを意味しません。08へ渡す[例外採択済み912文CSV](main_experiment/runs/v0100-cue07-override-freeze-20261218/selected_cues.csv)は凍結済みですが、05後半の独立確認・BH補正は未完了であり、08を通常の確認済み本実験として扱う前に別途判断が必要です。
 
 **38ペアは正式採択38概念を意味しません。** 主解析は事前指定の最大25概念、追加の合格ペアは別途探索・感度分析として保持します。
 
@@ -37,7 +37,7 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 
 ## 概念ペアとGitHubの整理
 
-- **[05で選定した全38ペア（X / Y）](main_experiment/PHASE05_CUE_CANDIDATE_PAIRS.md)**：Probe探索通過、Cue監査・正式採択は未完了。
+- **[05で選定した全38ペア（X / Y）](main_experiment/PHASE05_CUE_CANDIDATE_PAIRS.md)**：Probe探索通過。07 Cueは例外採択済みだが、05の独立確認・BH補正による正式概念採択は未完了。
 - [GitHubブランチ管理表](management/BRANCH_INVENTORY_20261217.md)：未完了PR・重要コード・マージ済み旧ブランチを区分。
 
 ## 自動進捗欄
@@ -54,7 +54,9 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 - [05のCue引き継ぎ](main_experiment/runs/v0100-phase05-colab-0ec6e7f9a0f508f7ede8ff4e/progress.md)
 - [06の5,320候補のexport manifest](main_experiment/runs/v0100-cue06-local-dbfaf57b4d62cb129aa29bd8/exports/manifest.json)
 - [06.5の1,140追加候補のreport](main_experiment/runs/v0100-cue065-round01-001/augmentation/report.json)
-- [07の暫定912文・選定診断・未監査状況](main_experiment/runs/v0100-cue07-continuous-provisional-001/manifest.json)
+- [07の暫定912文・元の選定診断](main_experiment/runs/v0100-cue07-continuous-provisional-001/manifest.json)
+- [07の研究者例外承認による正式終了・凍結912文](main_experiment/runs/v0100-cue07-override-freeze-20261218/manifest.json)
+- [12月23日（水）ラボミーティング向けの説明](main_experiment/runs/v0100-cue07-override-freeze-20261218/LAB_MEETING_20261223.md)
 
 全APIジョブ・ハッシュ検証・旧版実験の根拠は元のmanifest、progress_index.json、Git履歴に保持します。
 
@@ -62,6 +64,6 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 
 ## 研究の進め方
 
-概念候補の順位固定 → 説明文生成・探索Probe（済） → Cue生成（済） → **Cue暫定選定（済）／監査・仕様確認（残）** → 05後半・独立確認・BH補正 → 正式採択・データ凍結 → **08 Hidden State取得** → 09内部測定・10回答生成 → 統計解析。
+概念候補の順位固定 → 説明文生成・探索Probe（済） → Cue生成（済） → **07 Cue選定（研究者例外承認で終了・凍結）** → 05後半・独立確認・BH補正（未完了） → **08 Hidden State取得（ラボ向け先行分析は監査免除を明示）** → 09内部測定・10回答生成 → 統計解析。
 
 [実行基盤](main_experiment/README.md) ｜ [工程管理](management/STATUS.md) ｜ [工程間契約](management/DEPENDENCIES.md)
