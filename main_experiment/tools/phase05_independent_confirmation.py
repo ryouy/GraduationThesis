@@ -1,0 +1,468 @@
+"""Mandatory Phase 05 independent confirmation and BH finalization.
+
+The independently generated 32 X + 32 Y sentences per pair are distinct from
+the exploration/train texts and from all frozen cues. A separate AI audit and
+signed sampled human review are mandatory. This module evaluates the frozen
+exploration probes, never refits them. No skipped approval is called 'pass'.
+"""
+import csv
+import hashlib
+import io
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+
+from main_experiment.common.checkpoint import Checkpoint
+from main_experiment.common.validation import json_bytes, sha256
+from main_experiment import phase03_v0100 as p03
+from main_experiment import phase04_v0100 as p04
+from main_experiment import phase05_v0100 as p05
+
+STYLES = ("structure", "action", "situation", "function")
+LABELS = ("X", "Y")
+REQUIRED_GROUPS = {(label, style) for label in LABELS for style in STYLES}
+STEP = "05_concept_selection"
+MAX_OUT = 10500
+
+
+def _as_json(storage, run, filename, ref):
+    raw = storage.read_bytes(f"main_experiment/runs/{run}/{filename}", ref=ref)
+    return json.loads(raw), sha256(raw)
+
+
+def _csv_verified(storage, run, filename, manifest, ref):
+    meta = manifest["files"][filename]
+    if not isinstance(meta, dict) or not re.fullmatch(r"[a-f0-9]{64}", meta["sha256"]):
+        raise RuntimeError(f"07 file hash missing: {filename}")
+    path = meta.get("path") or f"main_experiment/runs/{run}/{filename}"
+    raw = storage.read_bytes(path, ref=ref)
+    if sha256(raw) != meta["sha256"]:
+        raise RuntimeError(f"07 hash mismatch: {filename}")
+    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+    return rows, meta["sha256"]
+
+
+def verify_frozen_cues(storage, run, ref, pairs):
+    manifest, hash_manifest = _as_json(storage, run, "manifest.json", ref)
+    if (manifest.get("run_id", manifest.get("run")) != run
+            or manifest.get("formal_adopted") is not True
+            or manifest.get("input_frozen") is not True):
+        raise RuntimeError("07 is not frozen and researcher-adopted")
+    if (manifest.get("standard_protocol_audit_pass") is not True
+            and manifest.get("researcher_exception_approved") is not True):
+        raise RuntimeError("07 has neither standard audit pass nor documented exception")
+    cues, hash_cues = _csv_verified(storage, run, "selected_cues.csv", manifest, ref)
+    catalog, hash_pairs = _csv_verified(storage, run, "concept_pairs.csv", manifest, ref)
+    by_id = {r["pair_id"]: r for r in catalog}
+    if len(by_id) != len(catalog) or set(by_id) != set(pairs):
+        raise RuntimeError("07 and 05 have different pair sets")
+    for pid, src in pairs.items():
+        record = by_id[pid]
+        if src["x"]["name"] != record["x"] or src["y"]["name"] != record["y"]:
+            raise RuntimeError("07 pair X/Y identity mismatch: " + pid)
+    ids = set()
+    counter = Counter()
+    by_pair = {}
+    for cue in cues:
+        cid, pid = cue["id"], cue["pair_id"]
+        if (cid in ids or pid not in pairs or not cue["text"].strip()
+                or str(cue.get("formal_adopted")).lower() != "true"):
+            raise RuntimeError("07 cue validity failed")
+        ids.add(cid)
+        counter[pid, cue["kind"], cue["style"]] += 1
+        by_pair.setdefault(pid, []).append(cue)
+    if len(cues) != 24 * len(pairs):
+        raise RuntimeError("07 cue count mismatch")
+    for pid in pairs:
+        for style in STYLES:
+            if counter[pid, "related", style] != 5 or counter[pid, "unrelated", style] != 1:
+                raise RuntimeError("07 style quota mismatch")
+    return {
+        "manifest_sha256": hash_manifest, "cues_sha256": hash_cues,
+        "pairs_sha256": hash_pairs, "run": run, "source_ref": ref,
+        "researcher_exception_approved": manifest.get("researcher_exception_approved") is True,
+        "audit_waivers": manifest.get("audit_waivers"),
+        "protocol_deviations": manifest.get("protocol_deviations", []),
+    }, by_pair
+
+
+def _normalize(text):
+    return " ".join(str(text).casefold().split())
+
+
+def _safe_text(text, x, y, prior, labels):
+    if not isinstance(text, str) or len(text.split()) < 7 or len(text.split()) > 90:
+        raise RuntimeError("Independent sentence length invalid")
+    if _normalize(text) in prior:
+        raise RuntimeError("Independent sentence identical to prior text")
+    clean = " " + re.sub(r"[^a-z0-9]+", " ", text.casefold()) + " "
+    for name in labels:
+        if len(name) > 2 and (" " + name + " ") in clean:
+            raise RuntimeError("Independent sentence exposes concept/alias: " + name)
+    if not text.rstrip().endswith((".", "!", "?")):
+        raise RuntimeError("Independent text is not a complete sentence")
+    return text.strip()
+
+
+def _schema_groups():
+    group = {
+        "type": "object", "properties": {
+            "label": {"type": "string", "enum": ["X", "Y"]},
+            "style": {"type": "string", "enum": list(STYLES)},
+            "texts": {"type": "array", "items": {"type": "string"}},
+        }, "required": ["label", "style", "texts"], "additionalProperties": False,
+    }
+    return {
+        "type": "object", "properties": {"groups": {"type": "array", "items": group}},
+        "required": ["groups"], "additionalProperties": False,
+    }
+
+
+def _schema_audit():
+    item = {
+        "type": "object", "properties": {
+            "id": {"type": "string"},
+            "pass": {"type": "boolean"},
+            "reason": {"type": "string"},
+        }, "required": ["id", "pass", "reason"], "additionalProperties": False,
+    }
+    return {
+        "type": "object", "properties": {"reviews": {"type": "array", "items": item}},
+        "required": ["reviews"], "additionalProperties": False,
+    }
+
+
+def _response_body(reply):
+    if not reply.get("id") or reply.get("status") != "completed":
+        raise RuntimeError("OpenAI response not completed; recover by response ID manually")
+    messages = []
+    for unit in reply.get("output", []):
+        for c in unit.get("content", []):
+            if c.get("type") == "output_text":
+                messages.append(c.get("text", ""))
+    if not messages:
+        raise RuntimeError("OpenAI response does not contain output_text")
+    return json.loads("".join(messages))
+
+
+def _request(cp, key, model, api_key, prompt, schema, budget, pricing):
+    """Write intent BEFORE the paid POST. Ambiguous outcomes are never auto-retried."""
+    import requests
+    done = p05.get(cp, key)
+    if done is not None:
+        return done["body"]
+    intent = key.replace("result-", "intent-")
+    if p05.get(cp, intent) is not None:
+        raise RuntimeError(f"Unresolved paid API intent: {intent}. Do not automatically retry.")
+    if budget["remaining_calls"] <= 0:
+        raise RuntimeError("MAX_CONFIRM_CALLS limit reached; resume later without changing run ID")
+    max_out = MAX_OUT
+    ceiling = (len(prompt) / 2.0 / 1e6) * pricing[0] + (max_out / 1e6) * pricing[1]
+    if budget["spent_ceiling"] + ceiling > budget["max_usd"]:
+        raise RuntimeError("Confirmation budget ceiling reached before POST")
+    cp.save(intent, STEP, {"data.json": json_bytes({
+        "request_key": key, "model": model, "prompt_sha256": sha256(prompt.encode()),
+        "estimated_ceiling_usd": ceiling, "state": "posted_or_unknown",
+    })})
+    budget["remaining_calls"] -= 1
+    body = {
+        "model": model,
+        "input": prompt,
+        "max_output_tokens": max_out,
+        "text": {"format": {
+            "type": "json_schema", "name": "phase05_validation",
+            "strict": True, "schema": schema,
+        }},
+    }
+    try:
+        r = requests.post("https://api.openai.com/v1/responses",
+            headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"},
+            json=body, timeout=(15, 300))
+        r.raise_for_status()
+        reply = r.json()
+        value = _response_body(reply)
+    except BaseException:
+        # Persisted intent prevents duplicate billing or a hidden retry.
+        raise
+    cp.save(key, STEP, {"data.json": json_bytes({
+        "response_id": reply["id"], "model": model,
+        "usage": reply.get("usage", {}), "body": value,
+        "request_sha256": sha256(json_bytes(body)),
+    })})
+    budget["spent_ceiling"] += ceiling
+    return value
+
+
+def _source_pairs(storage, cpu_run, cpu_ref):
+    cpu = p04.snapshot(storage, cpu_run, cpu_ref)
+    meta = p05.get(cpu, "probe-cpu-source")
+    if not meta or meta["mode"] != "explore":
+        raise RuntimeError("04 exploration source missing")
+    source_run = meta["source"]["source_run"]
+    source_ref = meta["source"]["source_commit"]
+    source = p04.snapshot(storage, source_run, source_ref)
+    return cpu, source, source_run, source_ref
+
+
+def _candidate_rows(raw, pid, pair, source, by_pair):
+    groups = raw.get("groups", [])
+    if len(groups) != 8 or {(g["label"], g["style"]) for g in groups} != REQUIRED_GROUPS:
+        raise RuntimeError("The independent confirmation must have eight X/Y/style groups")
+    old = p05.get(source, "probe-approved-explore-" + pid)
+    if old is None or len(old["rows"]) != 96:
+        raise RuntimeError("Prior independent train/explore texts are unavailable")
+    prior = {_normalize(r["text"]) for r in old["rows"]}
+    prior.update(_normalize(c["text"]) for c in by_pair[pid])
+    labels = set()
+    for concept in (pair["x"], pair["y"]):
+        for word in [concept["name"], *(concept.get("aliases") or [])]:
+            n = re.sub(r"[^a-z0-9]+", " ", word.casefold()).strip()
+            if n:
+                labels.add(n)
+    rows = []
+    for group in sorted(groups, key=lambda g: (g["label"], STYLES.index(g["style"]))):
+        if len(group["texts"]) != 8:
+            raise RuntimeError("32 per label; 8 sentences per style mandatory")
+        for j, text in enumerate(group["texts"]):
+            text = _safe_text(text, pair["x"], pair["y"], prior, labels)
+            norm = _normalize(text)
+            prior.add(norm)
+            rows.append({
+                "id": f"confirm-{pid}-{group['label']}-{group['style']}-{j:02d}",
+                "pair_id": pid, "split": "confirm", "label": group["label"],
+                "style": group["style"], "text": text, "quality_status": "pass",
+            })
+    p04.labels(rows, "confirm")
+    return rows
+
+
+def _review_sample(rows, pid):
+    # 14 evenly spread X/Y and 4 styles, stable across reconnects.
+    ordered = sorted(rows, key=lambda r: hashlib.sha256(r["id"].encode()).hexdigest())
+    sample = []
+    counts = Counter()
+    for r in ordered:
+        target = 2 if r["style"] in ("structure", "action", "situation") else 1
+        if counts[r["label"], r["style"]] < target:
+            sample.append(r)
+            counts[r["label"], r["style"]] += 1
+    if len(sample) != 14:
+        raise RuntimeError("human audit 14 per pair")
+    return sample
+
+
+def _human_review(path, sampled, cp):
+    expected = {r["id"] for r in sampled}
+    if not path or not Path(path).is_file():
+        dest = Path("/content/phase05_confirmation_human_audit_template.csv")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["id", "pair_id", "label", "style", "text", "decision", "reviewer", "reason"])
+            w.writeheader()
+            for r in sampled:
+                w.writerow({**r, "decision": "", "reviewer": "", "reason": ""})
+        raise RuntimeError("Human review is required. Complete and re-upload: " + str(dest))
+    with Path(path).open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    if {r["id"] for r in rows} != expected or len(rows) != len(expected):
+        raise RuntimeError("Human review CSV IDs do not match deterministic 14/pair selection")
+    for item in rows:
+        if (item["decision"].strip().lower() != "pass"
+                or not item["reviewer"].strip() or not item["reason"].strip()):
+            raise RuntimeError("Human review must contain explicit pass, reviewer and reason")
+        original = next(r for r in sampled if r["id"] == item["id"])
+        if item["text"] != original["text"] or item["pair_id"] != original["pair_id"]:
+            raise RuntimeError("Human review source mismatch")
+    return rows
+
+
+def run_confirmation(*, storage, cpu_run, cpu_ref, seven_run, confirm_run,
+                     model, api_key, max_calls, max_usd, input_price, output_price,
+                     human_csv, batch_size, publish):
+    """Mandatory 05後半. No mode to bypass independent confirmation or BH."""
+    if not publish:
+        raise RuntimeError("05後半は保存必須です。ALLOW_GITHUB_WRITE=True を指定してください")
+    if not re.fullmatch(r"v0100-[a-z0-9-]{8,}", confirm_run):
+        raise RuntimeError("Invalid independent-confirmation run ID")
+    if not 1 <= batch_size <= 32 or not (0 < max_usd <= 100):
+        raise RuntimeError("Invalid GPU batch / budget")
+    if min(input_price, output_price) <= 0:
+        raise RuntimeError("Current model prices must be explicitly confirmed")
+    if max_calls < 0:
+        raise RuntimeError("MAX_CONFIRM_CALLS must be nonnegative")
+    cpu, source, source_run, source_ref = _source_pairs(storage, cpu_run, cpu_ref)
+    # 05前半の source and frozen 04 exploration evidence must match precisely.
+    if cpu.manifest["mode"] != "main" or source.manifest["mode"] != "main":
+        raise RuntimeError("Only formal source runs may be used")
+    pairs = {}
+    for key in cpu.manifest["chunks"]:
+        if key.startswith("probe-explore-"):
+            pid = key[len("probe-explore-"):]
+            data = p05.get(cpu, key)
+            if data["probe_pass"] is True:
+                approved = p05.get(source, "probe-approved-explore-" + pid)
+                if approved is None or len(approved["rows"]) != 96:
+                    raise RuntimeError("Missing independent train/explore provenance: "+pid)
+                pairs[pid] = approved["pair"]
+    if not pairs:
+        raise RuntimeError("No verified exploratory probes")
+    ref = storage.head()
+    freeze, cues = verify_frozen_cues(storage, seven_run, ref, pairs)
+    cp = Checkpoint(storage, confirm_run, code_commit=cpu.manifest["code_commit"],
+                    config_sha256=cpu.manifest["config_sha256"], mode="main")
+    source_meta = {"cpu_run": cpu_run, "cpu_ref": cpu_ref,
+        "source_run": source_run, "source_ref": source_ref, "cue_freeze": freeze,
+        "model": model, "method": "fixed-exploration-probe/independent-32-per-label/v1"}
+    if "05-confirm-source" in cp.manifest["chunks"]:
+        if p05.get(cp, "05-confirm-source") != source_meta:
+            raise RuntimeError("Continuation source or experiment condition changed")
+    else:
+        cp.save("05-confirm-source", STEP, {"data.json": json_bytes(source_meta)})
+    budget = {"remaining_calls": max_calls, "max_usd": float(max_usd), "spent_ceiling": 0.0}
+    rows_by_pair = {}
+    audit_sample = []
+    for pid, pair in sorted(pairs.items()):
+        key = "result-confirm-text-" + pid
+        prior = p05.get(cp, key)
+        if prior is None:
+            if not api_key:
+                raise RuntimeError("OPENAI_API_KEY required to create NEW independent confirmations")
+            x, y = pair["x"], pair["y"]
+            prompt = (
+                "Create a NEW independent confirmation set for a concept probe. "
+                "Output precisely 8 groups (X/Y crossed with structure/action/situation/function). "
+                "Each group must contain 8 DIFFERENT short factual English sentences (64 total). "
+                "These sentences must not explicitly name either concept or its aliases. "
+                "They must independently evoke X or Y using neutral descriptions, and avoid "
+                "references to earlier probe examples or the selected cues. No list markers. "
+                f"X definition: {x['definition']} ; Y definition: {y['definition']}. "
+                "Groups must have label, style and texts. Return only the JSON schema."
+            )
+            raw = _request(cp, key, model, api_key, prompt, _schema_groups(),
+                           budget, (input_price, output_price))
+        else:
+            raw = prior["body"]
+        rows = _candidate_rows(raw, pid, pair, source, cues)
+        ak = "result-confirm-audit-" + pid
+        prior_audit = p05.get(cp, ak)
+        if prior_audit is None:
+            if not api_key:
+                raise RuntimeError("OPENAI_API_KEY required for independent quality audit")
+            prompt = (
+                "Independently audit every one of these 64 English probe confirmation sentences. "
+                "Check grammatical naturalness, plausibility, assigned X/Y sense and semantic style; "
+                "reject explicit X or Y names, paraphrase repetition and ill-formed sentences. "
+                "Return exactly one decision for each row id; no fabricated IDs. "
+                "Concepts: " + json.dumps({"X": pair["x"], "Y": pair["y"]}, ensure_ascii=False) +
+                "\nRows: " + json.dumps(rows, ensure_ascii=False)
+            )
+            audit = _request(cp, ak, model, api_key, prompt, _schema_audit(),
+                             budget, (input_price, output_price))
+        else:
+            audit = prior_audit["body"]
+        reviews = audit.get("reviews", [])
+        if len(reviews) != len(rows) or {a["id"] for a in reviews} != {r["id"] for r in rows}:
+            raise RuntimeError("Incomplete independent AI audit for "+pid)
+        if any(a["pass"] is not True for a in reviews):
+            raise RuntimeError("AI audit rejected one or more rows for "+pid+
+                               "; do not classify rejected rows as approved")
+        rows_by_pair[pid] = rows
+        audit_sample.extend(_review_sample(rows, pid))
+    # A human may review only AFTER all AI-audited rows and sample IDs are stable.
+    signed = _human_review(human_csv, audit_sample, cp)
+    human_hash = sha256(json_bytes(signed))
+    if "05-human-audit" in cp.manifest["chunks"]:
+        rec = p05.get(cp, "05-human-audit")
+        if rec["sha256"] != human_hash:
+            raise RuntimeError("Signed human audit changed on resume")
+    else:
+        cp.save("05-human-audit", STEP, {"data.json": json_bytes({
+            "sha256": human_hash, "rows": signed, "reviewed_count": len(signed),
+        })})
+    # GPU model is loaded only after text quality + human review pass.
+    import numpy as np
+    if not __import__("torch").cuda.is_available():
+        raise RuntimeError("Colab GPU required for independent 24-layer evaluation")
+    from main_experiment import phase05_v0100 as p05mod
+    from main_experiment import phase04_v0100 as p04mod
+    all_results = {}
+    model_gpu = tokenizer = None
+    try:
+        for index, (pid, rows) in enumerate(sorted(rows_by_pair.items()), 1):
+            key = "05-confirm-metrics-" + pid
+            text_hash = sha256(json_bytes(rows))
+            prior = p05.get(cp, key)
+            if prior:
+                if prior.get("confirm_text_sha256") != text_hash:
+                    raise RuntimeError("Saved confirmation rows changed")
+                p05mod.metrics(prior, pid, "confirm")
+                all_results[pid] = prior
+                print(f"05後半 {index}/{len(rows_by_pair)} restored: {pid}")
+                continue
+            if model_gpu is None:
+                model_gpu, tokenizer, env = p03.load_model()
+            arrays = []
+            for start in range(0, len(rows), batch_size):
+                a, tokens = p03.extract_batch(model_gpu, tokenizer, rows[start:start+batch_size])
+                arrays.append(a)
+            states = np.concatenate(arrays, axis=0)
+            p04mod.features(states, rows)
+            old = p05mod.get(cpu, "probe-explore-" + pid)
+            npz = p04mod.validate_bundle(
+                p04mod.unpack(p04mod.read(cpu, "probe-explore-" + pid, "probe.npz")))
+            if old["probe_pass"] is not True:
+                raise RuntimeError("Unpassed exploration Probe cannot enter confirmation")
+            results = []
+            for layer in range(24):
+                params = {k: npz[k][layer] for k in p04mod.PARAM_KEYS}
+                stats, _ = p04mod.evaluate(states[:,layer,:], rows, params, "confirm")
+                results.append({"layer":layer+1, **stats})
+            rec = {
+                "pair_id": pid, "mode": "confirm", "formal_adopted": False,
+                "layers": results, "L24_auc": results[-1]["auc"],
+                "L24_p_uncorrected": results[-1]["p_uncorrected"],
+                "confirm_text_sha256": text_hash,
+                "frozen_probe_artifacts_sha256": p05mod.digest(cpu, "probe-explore-"+pid),
+                "gpu_environment": env,
+                "evaluation_text_count": 64, "evaluation_seed": 42,
+                "probe_pass": results[-1]["threshold_pass"],
+            }
+            p05mod.metrics(rec, pid, "confirm")
+            cp.save(key, STEP, {"data.json": json_bytes(rec)})
+            if p05mod.get(cp, key) != rec:
+                raise RuntimeError("Post-save confirmation readback mismatch")
+            all_results[pid] = rec
+            print(f"05後半 {index}/{len(rows_by_pair)} saved: {pid}")
+    finally:
+        if model_gpu is not None:
+            del model_gpu, tokenizer
+            __import__("torch").cuda.empty_cache()
+    if set(all_results) != set(pairs):
+        raise RuntimeError("Never BH-correct incomplete confirmation family")
+    entries = [{"pair_id":pid, "category":pair["x"]["category"]} for pid,pair in sorted(pairs.items())]
+    # Uses the pinned 05 implementation; L24 BH and 1–23 BH are distinct families.
+    final = p05mod.finalize(entries, all_results)
+    selected = [r["pair_id"] for r in final if r["selected"]]
+    frozen = {
+        "schema":"phase05-independent-confirmation-v1", "formal_adopted": True,
+        "confirmation_complete": True, "n_pairs":len(pairs),
+        "n_independent_sentences":len(pairs)*64,
+        "permutation_iterations":9999, "bh_correction":"L24 family + L1-L23 family",
+        "category_cap":5, "source":source_meta,
+        "human_audit_sha256":human_hash, "results":final,
+        "selected_pairs":selected, "selected_count":len(selected),
+        "source_cue_exception_retained":freeze["researcher_exception_approved"],
+    }
+    final_key = "05-formal-selection"
+    if final_key in cp.manifest["chunks"]:
+        if p05mod.get(cp,final_key) != frozen:
+            raise RuntimeError("Existing final selection differs from recalculation")
+    else:
+        cp.save(final_key, STEP, {"data.json":json_bytes(frozen)})
+        if p05mod.get(cp,final_key) != frozen:
+            raise RuntimeError("Final selection readback mismatch")
+    print("05後半 正式独立確認・BH完了:",len(selected),"selected /",len(pairs),
+          "candidates. Run:", confirm_run)
+    return frozen
