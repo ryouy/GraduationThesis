@@ -12,7 +12,7 @@ readme = (ROOT / "_site" / "data" / "README.md").read_text(encoding="utf-8")
 # Validate the currently published research README, not superseded headings.
 assert "main-experiment-progress:start" in readme
 assert "main-experiment-progress:end" in readme
-assert "## 本実験｜現在の実績" in readme and "| 04 |" in readme
+assert "## 本実験の進捗" in readme and "| 04 |" in readme
 assert "## 研究の進め方" in readme
 assert "main_experiment/runs/v0100-bg-main-001/progress.md" in readme
 assert "main_experiment/runs/v0100-gpu03-" in readme
