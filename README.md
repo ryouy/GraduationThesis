@@ -1,7 +1,7 @@
 # Graduation Thesis｜LLMにおける抑制概念と意味的距離
 
 <!-- github-only:start -->
-[![Web版](https://img.shields.io/badge/Web-版-2563eb?style=flat-square&logo=googlechrome&logoColor=white)](https://ryouy.github.io/GraduationThesis/)
+[![Web](https://img.shields.io/badge/Web-2563eb?style=flat-square&logo=googlechrome&logoColor=white)](https://ryouy.github.io/GraduationThesis/)
 <!-- github-only:end -->
 
 [現行プロトコル v1.1](docs/main_experiment_protocol_v1_0.md) ｜ [02〜05 実行記録・再現ガイド](main_experiment/COMPLETED_RUNS_02_05.md)
