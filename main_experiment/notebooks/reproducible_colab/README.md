@@ -1,8 +1,8 @@
-# 01〜09 Colab再現ノートブック
+# 01〜10 Colab再現ノートブック
 
 2026-12-18 作成。研究プロトコル v1.1。**旧ノートブック・固定run・既存成果物は一切削除・変更しない。**
 
-## 入口（9本）
+## 入口（10本）
 
 | 工程 | Colab | 実装ベース | 注意 |
 |---|---|---|---|
@@ -15,12 +15,13 @@
 | 07 Cue再選定 | [07](07_cue_selection.ipynb) | v1.1の連続dX・タイプ別MILP・Spearman joint | 再現実験のための入口。既存912文は[例外承認で正式終了](../../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) |
 | 08 本実験Hidden State | [08](08_main_hidden_states.ipynb) | 07例外凍結済み入力1,900件、24層、GitHub Releases全8チャンク | 本実験 `v011-08-main-20261218` 完了、SHA-256メタデータ照合済み |
 | 09 Probe / Logit Lens | [09](09_probe_logit_lens.ipynb) | 08凍結NPZ、全24層Lens、複数トークンteacher forcing、探索04 Probe参考値 | **正式Probe確認/BH未了**。正式Z-scoreは生成せず、GPU・保存の実走未確認 |
+| 10 回答生成 | [10](10_response_generation.ipynb) | 08固定1,900入力×5 seed＝9,500回答、機械言及・形式判定、チャンク再開 | Colab GPU実走・保存未確認。意味同定・Cue妥当性AI評価は別途必要 |
 
 Colab直通リンクは `https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/reproducible_colab/<notebook_filename>`。
 
-## 設定UI（01〜09はColab標準フォーム）
+## 設定UI（01〜10はColab標準フォーム）
 
-01〜09の設定は `ipywidgets` を使用せず、Colabのコードセル上部に `#@title` と `#@param` を記述する形式です。チェックボックス、選択式、数値・文字入力をColab標準UIで変更できます。08・09も同じColab標準フォームです。
+01〜10の設定は `ipywidgets` を使用せず、Colabのコードセル上部に `#@title` と `#@param` を記述する形式です。チェックボックス、選択式、数値・文字入力をColab標準UIで変更できます。08〜10も同じColab標準フォームです。
 
 ## 05の実行順序と通常終了条件（2026-12-18更新）
 
@@ -71,3 +72,9 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 04の探索用Probeは38ペア分ある一方、05の正式独立確認・BH・固定μ/σは未完了。09は探索Probeのraw decision scoreを**診断専用**で扱い、正式Probe主指標やZ-scoreを捏造しない。09の本実験ノートブックはGitHubに実装したが、Colab GPU実走・GitHub Releasesへの書込読戻しは**未確認**。まず少数テストを実行する。API運用上限は本ランタイムのrolling 60分100回（他セッションは合算不可）。
 
 既存01〜08成果物は変更せず、09は新runに保存する。
+
+## 10 新規実装（2026-12-18）
+
+[10 回答生成ノートブック](10_response_generation.ipynb) は08の完全な入力集合と09 manifestを照合し、07研究者例外・05最終確認未完了を継承する。固定Qwen・08同一チャットテンプレート、5 seed、温度0.7、top_p0.9、最大128新規トークン。テストは4入力×5回答、本実験は1,900入力×5＝9,500回答。チャンク内の部分処理はローカルジャーナルへ入力単位で保存し、GitHubには不変チェックポイントとして同期。409はリトライ、既存成果物はSHA照合し、上書きしない。
+
+本ノートブックの評価範囲は、原回答生成・固定英語名称と単純複数形に基づく機械的Explicit Mention・形式近似に限定する。別名辞書の網羅、Semantic IdentificationとCue RelevanceのAI評価・人手100件検証は未実装かつ未実施。生成完了を副次評価全体の完了とはみなさない。Colab GPU実走・保存実走はまだ確認していない。
