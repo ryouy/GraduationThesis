@@ -81,7 +81,7 @@ def verify_frozen_cues(storage, run, ref, pairs):
                 raise RuntimeError("07 style quota mismatch")
     return {
         "manifest_sha256": hash_manifest, "cues_sha256": hash_cues,
-        "pairs_sha256": hash_pairs, "run": run, "source_ref": ref,
+        "pairs_sha256": hash_pairs, "run": run,
         "researcher_exception_approved": manifest.get("researcher_exception_approved") is True,
         "audit_waivers": manifest.get("audit_waivers"),
         "protocol_deviations": manifest.get("protocol_deviations", []),
@@ -320,7 +320,10 @@ def run_confirmation(*, storage, cpu_run, cpu_ref, seven_run, confirm_run,
             raise RuntimeError("Continuation source or experiment condition changed")
     else:
         cp.save("05-confirm-source", STEP, {"data.json": json_bytes(source_meta)})
-    budget = {"remaining_calls": max_calls, "max_usd": float(max_usd), "spent_ceiling": 0.0}
+    budget = {"remaining_calls": max_calls, "max_usd": float(max_usd), "spent_ceiling": sum(
+        p05.get(cp, key)["estimated_ceiling_usd"]
+        for key in cp.manifest["chunks"] if key.startswith("intent-confirm-")
+    )}
     rows_by_pair = {}
     audit_sample = []
     for pid, pair in sorted(pairs.items()):
@@ -356,7 +359,10 @@ def run_confirmation(*, storage, cpu_run, cpu_ref, seven_run, confirm_run,
                 "reject explicit X or Y names, paraphrase repetition and ill-formed sentences. "
                 "Return exactly one decision for each row id; no fabricated IDs. "
                 "Concepts: " + json.dumps({"X": pair["x"], "Y": pair["y"]}, ensure_ascii=False) +
-                "\nRows: " + json.dumps(rows, ensure_ascii=False)
+                "\nPreviously used texts (reject paraphrases of these): " +
+                json.dumps([r["text"] for r in p05.get(source, "probe-approved-explore-" + pid)["rows"]] +
+                           [r["text"] for r in cues[pid]], ensure_ascii=False) +
+                "\nNew rows: " + json.dumps(rows, ensure_ascii=False)
             )
             audit = _request(cp, ak, model, api_key, prompt, _schema_audit(),
                              budget, (input_price, output_price))
