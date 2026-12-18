@@ -280,7 +280,7 @@ def _human_review(path, sampled, cp):
 
 def run_confirmation(*, storage, cpu_run, cpu_ref, seven_run, confirm_run,
                      model, api_key, max_calls, max_usd, input_price, output_price,
-                     human_csv, batch_size, publish):
+                     human_csv, batch_size, publish, implementation_revision):
     """Mandatory 05後半. No mode to bypass independent confirmation or BH."""
     if not publish:
         raise RuntimeError("05後半は保存必須です。ALLOW_GITHUB_WRITE=True を指定してください")
@@ -314,7 +314,8 @@ def run_confirmation(*, storage, cpu_run, cpu_ref, seven_run, confirm_run,
                     config_sha256=cpu.manifest["config_sha256"], mode="main")
     source_meta = {"cpu_run": cpu_run, "cpu_ref": cpu_ref,
         "source_run": source_run, "source_ref": source_ref, "cue_freeze": freeze,
-        "model": model, "method": "fixed-exploration-probe/independent-32-per-label/v1"}
+        "model": model, "implementation_revision": implementation_revision,
+        "method": "fixed-exploration-probe/independent-32-per-label/v1"}
     if "05-confirm-source" in cp.manifest["chunks"]:
         if p05.get(cp, "05-confirm-source") != source_meta:
             raise RuntimeError("Continuation source or experiment condition changed")
