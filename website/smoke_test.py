@@ -160,8 +160,24 @@ with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp) / "layout.html"
     path.write_text(fixture, encoding="utf-8")
     for width in (1440, 800, 500):
-        result = subprocess.run([browser,"--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--disable-background-networking","--no-first-run",f"--user-data-dir={tmp}/profile-{width}",f"--window-size={width},900","--virtual-time-budget=4000","--dump-dom",path.as_uri()],capture_output=True,text=True,timeout=30)
-        match = re.search(r'<pre id="smoke-result">(.*?)</pre>', result.stdout, re.S)
-        if result.returncode or not match or match.group(1) != "PASS":
-            raise RuntimeError(f"Layout test at {width}px failed: {match.group(1) if match else result.stderr[-1500:]}")
-        print(f"PASS: {width}px")
+        for attempt in range(2):
+            # On busy GitHub-hosted runners Chrome startup can exceed 30s.
+            # Retry only an infrastructure timeout; never retry/hide a layout failure.
+            try:
+                result = subprocess.run(
+                    [browser,"--headless","--no-sandbox","--disable-dev-shm-usage",
+                     "--disable-gpu","--disable-background-networking","--no-first-run",
+                     f"--user-data-dir={tmp}/profile-{width}-try-{attempt + 1}",
+                     f"--window-size={width},900","--virtual-time-budget=4000",
+                     "--dump-dom",path.as_uri()],
+                    capture_output=True,text=True,timeout=90)
+            except subprocess.TimeoutExpired as exc:
+                print(f"Chrome timeout: {width}px, attempt {attempt + 1}/2 (90s)",flush=True)
+                if attempt == 1:
+                    raise RuntimeError(f"Chrome did not complete the {width}px smoke test after two 90s attempts") from exc
+                continue
+            match = re.search(r'<pre id="smoke-result">(.*?)</pre>', result.stdout, re.S)
+            if result.returncode or not match or match.group(1) != "PASS":
+                raise RuntimeError(f"Layout test at {width}px failed: {match.group(1) if match else result.stderr[-1500:]}")
+            print(f"PASS: {width}px")
+            break
