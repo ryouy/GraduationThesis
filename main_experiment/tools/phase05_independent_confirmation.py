@@ -26,7 +26,11 @@ class _LazyModule:
 
     def __getattr__(self, attr):
         import importlib
-        return getattr(importlib.import_module(self._name), attr)
+        try:
+            module = importlib.import_module(self._name)
+        except ImportError as exc:
+            raise AttributeError(f"{self._name} is unavailable: {exc}") from exc
+        return getattr(module, attr)
 
 
 p03 = _LazyModule("main_experiment.phase03_v0100")
