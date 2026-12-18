@@ -16,9 +16,21 @@ from pathlib import Path
 
 from main_experiment.common.checkpoint import Checkpoint
 from main_experiment.common.validation import json_bytes, sha256
-from main_experiment import phase03_v0100 as p03
 from main_experiment import phase04_v0100 as p04
-from main_experiment import phase05_v0100 as p05
+
+
+class _LazyModule:
+    """Import a runtime-only phase module on first use (Colab), not at import time."""
+    def __init__(self, name):
+        self._name = name
+
+    def __getattr__(self, attr):
+        import importlib
+        return getattr(importlib.import_module(self._name), attr)
+
+
+p03 = _LazyModule("main_experiment.phase03_v0100")
+p05 = _LazyModule("main_experiment.phase05_v0100")
 
 STYLES = ("structure", "action", "situation", "function")
 LABELS = ("X", "Y")
