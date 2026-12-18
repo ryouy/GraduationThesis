@@ -26,8 +26,9 @@
 
 1. 元の`main_experiment/runs/v0100-cue07-continuous-provisional-001/`のmanifest/CSV/診断を**変更・削除していない**。
 2. 新しい`selected_cues.csv`は原文・ID・dX・dY・kind・style・intended_bandを保持し、`formal_adopted=True`と`selection_status=adopted_by_researcher_exception`、監査免除列のみを追加した**派生スナップショット**。既存sourceの`ai_state=pending`は書き換えない。
-3. 08でこのスナップショットを使用する場合、`manifest.json`の`adoption_basis`と`audit_waivers`、`protocol_deviations`も下流manifestに継承する。
-4. **05後半の独立確認・BH補正・概念の正式採択はこの07承認で自動的に完了しない**。研究室向け先行分析と最終事前登録どおりの確認分析は分けて表示する。
-5. 監査を後日実施して不合格文が出た場合は、元の912文を改変せず、新runで再解析・感度分析し差異を報告する。
+3. [固定概念ペア38件のCSV](concept_pairs.csv)にもX/Y名称と定義を保持し、Cueの38ペアとID照合した。凍結manifestの `input_frozen=true` は**研究者例外承認によりこの入力集合を以降変更しない**ことを意味する。
+4. 08でこのスナップショットを使用する場合、`manifest.json`の`adoption_basis`と`audit_waivers`、`protocol_deviations`も下流manifestに継承する。
+5. **05後半の独立確認・BH補正・概念の正式採択はこの07承認で自動的に完了しない**。研究室向け先行分析と最終事前登録どおりの確認分析は分けて表示する。
+6. 監査を後日実施して不合格文が出た場合は、元の912文を改変せず、新runで再解析・感度分析し差異を報告する。
 
 この終了記録は事後的な条件変更の透明な履歴であり、未実施監査の「実施済み」を記載するものではない。

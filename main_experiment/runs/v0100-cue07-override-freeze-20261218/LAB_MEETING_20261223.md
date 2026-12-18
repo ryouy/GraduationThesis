@@ -17,6 +17,7 @@
 ## 08への入力
 
 - 07採択スナップショット：[選定Cue CSV](selected_cues.csv)
+- 概念ペア：[38件のX/Y CSV](concept_pairs.csv)
 - 採択根拠：[終了記録](PHASE07_CLOSURE.md)／[manifest](manifest.json)
 - 固定CueのID・原文・dX/dYをそのまま読み取り、08の入力作成前にSHA・件数を検証する。
 - 08は先行/探索的なラボミーティング用分析として開始可能。**05の独立確認未完了を隠して最終確認済み本実験と呼ばないこと。**
