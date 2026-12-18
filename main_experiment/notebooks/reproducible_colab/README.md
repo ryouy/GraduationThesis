@@ -1,0 +1,47 @@
+# 01〜07 Colab再現ノートブック（初版）
+
+2026-12-18 作成。研究プロトコル v1.1。**旧ノートブック・固定run・既存成果物は一切削除・変更しない。**
+
+## 入口（7本）
+
+| 工程 | Colab | 実装ベース | 注意 |
+|---|---|---|---|
+| 01 概念候補 | [01](01_concept_candidates.ipynb) | 固定 `run_v0100_phase1` の通常同期Responses API・GitHub-checkpoint | 新規 `v0100-colab-*` runにのみ書込み。実API未実走 |
+| 02 Probe説明文 | [02](02_probe_text_generation.ipynb) | 同上、02の同期生成・AI監査 | 01と同じrun ID。人手監査は別途必要 |
+| 03 Hidden State | [03](03_probe_hidden_states.ipynb) | 既存の03+04統合Colab固定実装 | GPU。03のみ／03+04連続実行を選択可能 |
+| 04 Probe学習 | [04](04_probe_training.ipynb) | 同じ固定実装の04のみ | 03のGPU run/commitが必要 |
+| 05 概念ペア選定 | [05](05_concept_selection.ipynb) | 既存の05固定実装と回帰テスト | 04のrun/commitをウィジェットで選択 |
+| 06 Cue生成＋エクスポート | [06](06_cue_generation_export.ipynb) | 06 standalone固定コード＋ZIP→CSV/JSONL | 別モードで生成/書き出し。旧06.5は保持 |
+| 07 Cue再選定 | [07](07_cue_selection.ipynb) | v1.1の連続dX・タイプ別MILP・Spearman joint | 06 exportと任意の06.5追加runを指定可能。暫定選定のみ |
+
+Colab直通リンクは `https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/reproducible_colab/<notebook_filename>`。
+
+## 基本操作
+
+1. ColabでNotebookを開き、最初の**設定ウィジェットセル**を実行する。
+2. 入力run、モード、件数、予算、Github保存の有無などを操作する。
+3. **設定確定セルから下を順番に実行する。** 「すべて実行」で毎回ウィジェットが初期化されないよう、意図的に2段階に分離している。
+4. 有料APIや書込みを実行する際は「この工程を実行」をONにし、他writer停止・API実単価・GitHub枠を確認する。初期値はOFF。
+5. 保存成功後、GitHubのmanifest/run ID・成果物SHAを確認し次のNotebookへ進む。保存先の既存ファイルを上書きしない。
+
+**01/02** は `v0100-colab-repro-001` など新規の同一run IDを指定する。通常の同期Responses APIとGitHubチェックポイントを使い、CLIの1 tick実行ごとに状態を同期する。Background APIでない運用は実装入口を用意したが、**全件の課金・復元テストは未実施**。
+
+**03/04** は旧統合エンジンの固定ソースを再利用する。03で「03+04」を選択すれば1回のColabセッションで連続実行できる。04単独では03の保存済みGPU成果物を指定する。
+
+**06** の旧生成は想定距離帯で多様な文を生成する履歴を継承するが、**07 v1.1では採択時の距離帯制約は使わない**。旧06.5追加1,140件は既存runから07が読み込む。新規追加生成の完全自動化はこの初版では未実装。
+
+**07** で既存の6,460候補を再現する既定値は06 `v0100-cue06-local-dbfaf57b4d62cb129aa29bd8` と06.5 `v0100-cue065-round01-001`。新しい06 exportを使うときは06 runを変更し、追加runを空欄にできる。品質監査未完了の選定を正式採択と表示しない。
+
+## 検証・既知の制約
+
+- 7本のファイルをGitHub上に作成し、Notebook JSON形式・セル構造・**全コードセル直前の日本語Markdown**・ウィジェットの存在・初期OFFを静的確認した。
+- GPU計算、実OpenAI APIへの有料送信、01→07の全経路実走、切断・再開・Github書込テストは**未実施**。現段階を「完全再現を実証済み」と称さない。
+- 01/02の新runと、固定03/04・05が参照する旧source runの**接続互換性は未検証**。実走試験では必ず入力ID・checkpointスキーマ・固定commitを照合し、適合しない場合は停止する。旧正式runを新storage方式で開かない。
+- 02の人手監査CSV、03/04で必要なGitHub Releasesの大容量成果物、06のColab切断直前の未同期ZIP等は運用上の注意が必要。人手監査を省略して正式承認しない。
+- 06→07で新たに生成する候補群は **06エクスポートmanifest** を経由して渡す。07の品質監査・意味重複監査・人手監査は独立に完了させる必要がある。
+- LLMの文章再生成は非決定性とAPIモデルの利用可能性のため、旧データとの完全一致を保証しない。保存済み成果物のハッシュに基づく解析再現と新規生成は区別する。
+- GitHubの運用上限500 REST/時・予備50を守る。複数Colabを同時にwriteさせない。実API料金の確認前に有料スイッチをONにしない。
+
+研究設計：[プロトコル v1.1](../../../docs/main_experiment_protocol_v1_0.md)
+
+旧実験の固定成果物：[02〜05完了実績](../../COMPLETED_RUNS_02_05.md)。
