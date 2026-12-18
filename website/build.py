@@ -62,11 +62,7 @@ def main():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, dst)
     (OUT / ".nojekyll").touch()
-    # 本実験ダッシュボードは保存済みrun manifestから生成。閲覧時のAPI呼出し不要。
-    import sys
-    sys.path.insert(0, str(ROOT))
-    # 共通基盤のオフライン単体試験をPagesビルドで実行。
-    subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "main_experiment/tests", "-v"], cwd=ROOT, check=True)
+    # Research tests run separately from static website generation.
     # 旧URLはトップREADMEの進捗欄に転送する（別画面を公開しない）。
     (OUT / "dashboard").mkdir()
     (OUT / "dashboard/index.html").write_text(
