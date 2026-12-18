@@ -9,8 +9,8 @@
 |---|---|---|
 | 01 概念候補 | [正式ノートブック](phase_01_preparation/01_concept_candidates_v0100_production.ipynb) | 完了 |
 | 02 説明文 | [正式ノートブック](phase_01_preparation/02_probe_text_generation_v0100_production.ipynb) | 完了 |
-| 03・04 GPU特徴量＋CPU Probe | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/6be7f8b251912cbe227ff23f4f350ebf6948a37f/main_experiment/notebooks/phase_02_training/03_04_probe_integrated_v0100.ipynb) | 探索完了 |
-| 05 概念ペア選定 | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/704f60f19389884216fde1eaa4706e3903540c7f/main_experiment/notebooks/phase_02_training/05_concept_selection_colab_v0100.ipynb) | 探索前半完了・正式採択待ち |
+| 03・04 GPU特徴量＋CPU Probe（新規再現版では個別） | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/6be7f8b251912cbe227ff23f4f350ebf6948a37f/main_experiment/notebooks/phase_02_training/03_04_probe_integrated_v0100.ipynb) | 探索完了 |
+| 05 概念ペア選定（再現版は独立確認・BHまで必須） | [成功したColab固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/704f60f19389884216fde1eaa4706e3903540c7f/main_experiment/notebooks/phase_02_training/05_concept_selection_colab_v0100.ipynb) | 探索前半完了・正式採択待ち |
 | 06 Cue候補生成 | [06＋06.5の生成成果](phase_02_training/README.md) | 5,320＋1,140＝6,460候補を保存 |
 | 07 Cue選定 | [選定ノートブック](phase_02_training/07_cue_selection_continuous_dx_v11_colab.ipynb)／[例外承認済み確定run](../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) | **912文、38/38相関達成。研究者例外承認で正式終了（監査免除）** |
 | 08〜10 | [08 Colab実装と本実験案内](phase_03_inference/README.md) | 08のColab入口あり・GPU実走未確認、09〜10未実施 |

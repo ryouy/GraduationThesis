@@ -8,9 +8,9 @@
 |---|---|---|---|
 | 01 概念候補 | [01](01_concept_candidates.ipynb) | 固定 `run_v0100_phase1` の通常同期Responses API・GitHub-checkpoint | 新規 `v0100-colab-*` runにのみ書込み。実API未実走 |
 | 02 Probe説明文 | [02](02_probe_text_generation.ipynb) | 同上、02の同期生成・AI監査 | 01と同じrun ID。人手監査は別途必要 |
-| 03 Hidden State | [03](03_probe_hidden_states.ipynb) | 既存の03+04統合Colab固定実装 | **03専用**。GPU特徴量取得のみ、04学習は実施しない |
-| 04 Probe学習 | [04](04_probe_training.ipynb) | 同じ固定実装の04のみ | **04専用**。03のGPU run/commitを参照し学習のみ実施 |
-| 05 概念ペア選定 | [05](05_concept_selection.ipynb) | 既存の05固定実装と回帰テスト | 04のrun/commitをウィジェットで選択 |
+| 03 Hidden State | [03](03_probe_hidden_states.ipynb) | 固定03 GPU抽出エンジン | **03専用**：GPU特徴量取得・GitHub保存のみ |
+| 04 Probe学習 | [04](04_probe_training.ipynb) | 固定04 Probe学習エンジン | **04専用**：保存済み03のGPU run/commitを参照して学習 |
+| 05 概念ペア選定＋正式独立確認 | [05](05_concept_selection.ipynb) | 05前半に加え、**X/Y各32独立文・AI監査・人手監査・固定Probe 24層・9,999回置換・BH補正** | 省略モードなし。入力・監査・GPU・予算不足時は完了せず停止 |
 | 06 Cue生成＋エクスポート | [06](06_cue_generation_export.ipynb) | 06 standalone固定コード＋ZIP→CSV/JSONL | 別モードで生成/書き出し。旧06.5は保持 |
 | 07 Cue再選定 | [07](07_cue_selection.ipynb) | v1.1の連続dX・タイプ別MILP・Spearman joint | 再現実験のための入口。既存912文は[例外承認で正式終了](../../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) |
 | 08 本実験Hidden State | [08](08_main_hidden_states.ipynb) | 07例外凍結済み入力1,900件、24層、GitHub Releases全8チャンク | 本実験 `v011-08-main-20261218` 完了、SHA-256メタデータ照合済み |
