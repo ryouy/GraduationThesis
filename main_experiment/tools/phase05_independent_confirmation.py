@@ -267,6 +267,21 @@ def _human_review(path, sampled, cp):
     expected = {r["id"] for r in sampled}
     dest = Path(path or "/content/phase05_human_review_final.csv")
     if not dest.is_file():
+        # After Colab restarts, a previously signed and GitHub-verified audit
+        # remains valid without requiring the ephemeral local CSV again.
+        if "05-human-audit" in cp.manifest["chunks"]:
+            saved = p05.get(cp,"05-human-audit")
+            rows = saved.get("rows", [])
+            if (len(rows)==len(sampled)
+                    and {r["id"] for r in rows}==expected
+                    and all(r.get("decision","").lower()=="pass"
+                            and r.get("reviewer","").strip()
+                            and r.get("reason","").strip() for r in rows)
+                    and sha256(json_bytes(rows))==saved.get("sha256")
+                    and all(next(x for x in sampled if x["id"]==r["id"])["text"]==r.get("text")
+                            for r in rows)):
+                return rows
+            raise RuntimeError("GitHub saved human review is incomplete or changed")
         raise HumanReviewPending(sampled, cp, dest)
     with Path(path).open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -335,7 +350,9 @@ def render_human_review_ui(pending):
     if not set(draft).issubset(by_id):
         raise RuntimeError("Saved draft does not match frozen audit sample")
     # A recovered draft is only pre-filled with decisions that were truly saved.
-    reviewer = w.Text(value="",description="監査者名",style={"description_width":"initial"},
+    known_reviewer = next((d.get("reviewer","") for d in draft.values()
+                           if d.get("reviewer","").strip()), "")
+    reviewer = w.Text(value=known_reviewer,description="監査者名",style={"description_width":"initial"},
                       placeholder="実際に監査した人の名前")
     pair_picker = w.Dropdown(options=[(f"{i+1:02d}/{len(pairs)} {pid}",pid)
                                       for i,pid in enumerate(pairs)],
