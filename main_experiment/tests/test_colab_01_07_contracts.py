@@ -88,6 +88,10 @@ class CanonicalNotebookTests(unittest.TestCase):
             self.assertIn(contract, source)
 
 
+class _StubCP:
+    manifest = {"chunks": {}}
+
+
 class HumanReviewTests(unittest.TestCase):
     def test_deterministic_sample_requires_explicit_human_judgments(self):
         from main_experiment.tools import phase05_independent_confirmation as h
@@ -105,7 +109,7 @@ class HumanReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             dest = Path(directory)/"human.csv"
             with self.assertRaises(h.HumanReviewPending) as caught:
-                h._human_review(str(dest),sample,object())
+                h._human_review(str(dest),sample,_StubCP())
             self.assertEqual(len(caught.exception.sampled),14)
             self.assertFalse(dest.exists())
             import csv
@@ -116,7 +120,7 @@ class HumanReviewTests(unittest.TestCase):
                 for row in sample:
                     writer.writerow({**row,"decision":"pass","reviewer":"Researcher",
                                      "reason":"English sentence reviewed manually."})
-            self.assertEqual(len(h._human_review(str(dest),sample,object())),14)
+            self.assertEqual(len(h._human_review(str(dest),sample,_StubCP())),14)
             with dest.open("r+",encoding="utf-8",newline="") as fp:
                 allrows=list(csv.DictReader(fp))
                 allrows[0]["decision"]="fail"
@@ -126,7 +130,7 @@ class HumanReviewTests(unittest.TestCase):
                 writer.writeheader()
                 writer.writerows(allrows)
             with self.assertRaisesRegex(RuntimeError,"explicit pass"):
-                h._human_review(str(dest),sample,object())
+                h._human_review(str(dest),sample,_StubCP())
 
     def test_review_draft_is_immutable_and_resumable(self):
         from main_experiment.tools import phase05_independent_confirmation as h
@@ -138,7 +142,7 @@ class HumanReviewTests(unittest.TestCase):
                 self.records[key]=json.loads(artifacts["data.json"])
                 self.manifest["chunks"][key]={"step":step}
         cp=CP()
-        with patch.object(h.p05,"get",side_effect=lambda cp,key:cp.records.get(key)):
+        with patch.object(h.p05,"get",create=True,side_effect=lambda cp,key:cp.records.get(key)):
             first=h._save_draft(cp,{"x","y"},
                                {"x":{"decision":"pass","reason":"Checked","reviewer":"R"}})
             second=h._save_draft(cp,{"x","y"},
