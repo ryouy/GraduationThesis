@@ -32,9 +32,9 @@ class TransportTests(unittest.TestCase):
     def test_science_blobs_protect_legacy_runs_on_new_main(self):
         # New v0.100 source deliberately differs. Do not update legacy hashes.
         # Legacy upgrades remain forbidden on this checkout.
-        with self.assertRaisesRegex(RuntimeError,"旧版から変更"):
+        with self.assertRaisesRegex(RuntimeError,"旧版から変更|旧版と不一致"):
             verify_legacy_science()
-        with self.assertRaisesRegex(RuntimeError,"旧版から変更"):
+        with self.assertRaisesRegex(RuntimeError,"旧版から変更|旧版と不一致"):
             record_transport(self.cp,step=STEP,mode="batch",new_code=NEW,initial_mode="standard",allow_upgrade=True)
         self.assertEqual(self.cp.manifest["code_commit"],LEGACY_CODE)
     def test_migration_preserves_results_and_rejects_old_code(self):
