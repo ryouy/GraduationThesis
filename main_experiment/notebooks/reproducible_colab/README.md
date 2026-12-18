@@ -17,11 +17,15 @@
 
 Colab直通リンクは `https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/reproducible_colab/<notebook_filename>`。
 
+## 設定UI（01〜07はColab標準フォーム）
+
+01〜07の設定は `ipywidgets` を使用せず、Colabのコードセル上部に `#@title` と `#@param` を記述する形式です。チェックボックス、選択式、数値・文字入力をColab標準UIで変更できます。08は別途作成されたノートブックのため、今回の変更対象外です。
+
 ## 基本操作
 
-1. ColabでNotebookを開き、最初の**設定ウィジェットセル**を実行する。
-2. 入力run、モード、件数、予算、Github保存の有無などを操作する。
-3. **設定確定セルから下を順番に実行する。** 「すべて実行」で毎回ウィジェットが初期化されないよう、意図的に2段階に分離している。
+1. ColabでNotebookを開き、最初の**Colab標準フォーム（`#@title` / `#@param`）設定セル**を実行する。
+2. 入力run、モード、件数、予算、Github保存の有無などを標準フォームで操作する。
+3. **設定フォームセル→設定確定・検証セル→後続セル**の順番に実行する。フォームの値を変更した後は設定フォームセルを再実行して反映する。
 4. 有料APIや書込みを実行する際は「この工程を実行」をONにし、他writer停止・API実単価・GitHub枠を確認する。初期値はOFF。
 5. 保存成功後、GitHubのmanifest/run ID・成果物SHAを確認し次のNotebookへ進む。保存先の既存ファイルを上書きしない。
 
@@ -39,7 +43,7 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 
 ## 検証・既知の制約
 
-- 7本のファイルをGitHub上に作成し、Notebook JSON形式・セル構造・**全コードセル直前の日本語Markdown**・ウィジェットの存在・初期OFFを静的確認した。
+- 7本のファイルをGitHub上に作成し、Notebook JSON形式・セル構造・**全コードセル直前の日本語Markdown**・Colabフォームの存在・初期OFFを静的確認した。
 - GPU計算、実OpenAI APIへの有料送信、01→07の全経路実走、切断・再開・Github書込テストは**未実施**。現段階を「完全再現を実証済み」と称さない。
 - 01/02の新runと、固定03/04・05が参照する旧source runの**接続互換性は未検証**。実走試験では必ず入力ID・checkpointスキーマ・固定commitを照合し、適合しない場合は停止する。旧正式runを新storage方式で開かない。
 - 02の人手監査CSV、03/04で必要なGitHub Releasesの大容量成果物、06のColab切断直前の未同期ZIP等は運用上の注意が必要。人手監査を省略して正式承認しない。
