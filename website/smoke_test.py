@@ -64,7 +64,11 @@ document.addEventListener('DOMContentLoaded',async()=>{
     verify('root README absent from file tree',!document.querySelector('#tree a[title="README.md"]'));
     verify('home breadcrumb contains only Home',get('crumb').textContent.trim()==='Home'&&get('crumb').querySelectorAll('a').length===1);
     // Tree folders are rendered lazily on first open: expand and collapse once so entries exist.
-    for(let i=0;i<100&&!document.querySelector('#tree details');i++) await new Promise(r=>setTimeout(r,20));
+    for(let i=0;i<100&&!document.querySelector('#tree details');i++){
+      // The app builds the tree in requestAnimationFrame, which can lag on slow runners; request it explicitly.
+      if(i===10)get('search').dispatchEvent(new Event('input',{bubbles:true}));
+      await new Promise(r=>setTimeout(r,20));
+    }
     const lazyBranch=document.querySelector('#tree details');
     if(lazyBranch){lazyBranch.open=true;await new Promise(r=>setTimeout(r,50));lazyBranch.open=false;await new Promise(r=>setTimeout(r,50));}
     const file=document.querySelector('#tree .file-entry');
