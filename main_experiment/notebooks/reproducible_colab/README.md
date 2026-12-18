@@ -8,8 +8,8 @@
 |---|---|---|---|
 | 01 概念候補 | [01](01_concept_candidates.ipynb) | 固定 `run_v0100_phase1` の通常同期Responses API・GitHub-checkpoint | 新規 `v0100-colab-*` runにのみ書込み。実API未実走 |
 | 02 Probe説明文 | [02](02_probe_text_generation.ipynb) | 同上、02の同期生成・AI監査 | 01と同じrun ID。人手監査は別途必要 |
-| 03 Hidden State | [03](03_probe_hidden_states.ipynb) | 既存の03+04統合Colab固定実装 | GPU。03のみ／03+04連続実行を選択可能 |
-| 04 Probe学習 | [04](04_probe_training.ipynb) | 同じ固定実装の04のみ | 03のGPU run/commitが必要 |
+| 03 Hidden State | [03](03_probe_hidden_states.ipynb) | 既存の03+04統合Colab固定実装 | **03専用**。GPU特徴量取得のみ、04学習は実施しない |
+| 04 Probe学習 | [04](04_probe_training.ipynb) | 同じ固定実装の04のみ | **04専用**。03のGPU run/commitを参照し学習のみ実施 |
 | 05 概念ペア選定 | [05](05_concept_selection.ipynb) | 既存の05固定実装と回帰テスト | 04のrun/commitをウィジェットで選択 |
 | 06 Cue生成＋エクスポート | [06](06_cue_generation_export.ipynb) | 06 standalone固定コード＋ZIP→CSV/JSONL | 別モードで生成/書き出し。旧06.5は保持 |
 | 07 Cue再選定 | [07](07_cue_selection.ipynb) | v1.1の連続dX・タイプ別MILP・Spearman joint | 再現実験のための入口。既存912文は[例外承認で正式終了](../../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) |
@@ -32,7 +32,7 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 
 **01/02** は `v0100-colab-repro-001` など新規の同一run IDを指定する。通常の同期Responses APIとGitHubチェックポイントを使い、CLIの1 tick実行ごとに状態を同期する。Background APIでない運用は実装入口を用意したが、**全件の課金・復元テストは未実施**。
 
-**03/04** は旧統合エンジンの固定ソースを再利用する。03で「03+04」を選択すれば1回のColabセッションで連続実行できる。04単独では03の保存済みGPU成果物を指定する。
+**03/04** は旧統合エンジンの固定ソースを再利用する。**03と04は別々のNotebook**です。03はGPU特徴量のみ保存し、04は03の保存済みGPU run/commitから学習します。03から04を自動実行する設定はありません。
 
 **06** の旧生成は想定距離帯で多様な文を生成する履歴を継承するが、**07 v1.1では採択時の距離帯制約は使わない**。旧06.5追加1,140件は既存runから07が読み込む。新規追加生成の完全自動化はこの初版では未実装。
 
