@@ -4,8 +4,10 @@ No GPU, paid APIs, or GitHub writes are performed by these tests.
 """
 import ast
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTEBOOK_ROOT = ROOT / "main_experiment/notebooks/reproducible_colab"
@@ -70,6 +72,9 @@ class CanonicalNotebookTests(unittest.TestCase):
         self.assertIn("HUMAN_REVIEW_CSV", text)
         self.assertIn("CONFIRM_HELPER_BLOB_SHA", text)
         self.assertNotIn("SKIP_CONFIRMATION", text)
+        self.assertIn("render_human_review_ui(pending)", text)
+        self.assertIn("HumanReviewPending", text)
+        self.assertIn("if not Path(HUMAN_REVIEW_CSV).is_file()", text)
 
     def test_confirmation_module_compiles_and_includes_strict_gates(self):
         module = ROOT / "main_experiment/tools/phase05_independent_confirmation.py"
@@ -78,8 +83,70 @@ class CanonicalNotebookTests(unittest.TestCase):
         for contract in (
             "9999", "human", "audit", "p04mod.evaluate(",
             "p05mod.finalize(", "Unresolved paid API intent", "all_results",
+            "w.Checkbox(", "GitHubへ途中保存", "全件判定を確定・CSV保存",
         ):
             self.assertIn(contract, source)
+
+
+class HumanReviewTests(unittest.TestCase):
+    def test_deterministic_sample_requires_explicit_human_judgments(self):
+        from main_experiment.tools import phase05_independent_confirmation as h
+        rows = [
+            {"id":f"confirm-p-X-{label}-{style}-{i:02d}",
+             "pair_id":"p", "label":label, "style":style,
+             "text":f"Example original sentence {i} for {style} and {label}."}
+            for label in ("X","Y") for style in h.STYLES for i in range(8)
+        ]
+        sample = h._review_sample(rows,"p")
+        self.assertEqual(len(sample), 14)
+        self.assertEqual([r["id"] for r in sample],
+                         [r["id"] for r in h._review_sample(rows,"p")])
+
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory)/"human.csv"
+            with self.assertRaises(h.HumanReviewPending) as caught:
+                h._human_review(str(dest),sample,object())
+            self.assertEqual(len(caught.exception.sampled),14)
+            self.assertFalse(dest.exists())
+            import csv
+            cols=("id","pair_id","label","style","text","decision","reviewer","reason")
+            with dest.open("w",encoding="utf-8",newline="") as fp:
+                writer=csv.DictWriter(fp,fieldnames=cols)
+                writer.writeheader()
+                for row in sample:
+                    writer.writerow({**row,"decision":"pass","reviewer":"Researcher",
+                                     "reason":"English sentence reviewed manually."})
+            self.assertEqual(len(h._human_review(str(dest),sample,object())),14)
+            with dest.open("r+",encoding="utf-8",newline="") as fp:
+                allrows=list(csv.DictReader(fp))
+                allrows[0]["decision"]="fail"
+                fp.seek(0)
+                fp.truncate(0)
+                writer=csv.DictWriter(fp,fieldnames=cols)
+                writer.writeheader()
+                writer.writerows(allrows)
+            with self.assertRaisesRegex(RuntimeError,"explicit pass"):
+                h._human_review(str(dest),sample,object())
+
+    def test_review_draft_is_immutable_and_resumable(self):
+        from main_experiment.tools import phase05_independent_confirmation as h
+        class CP:
+            def __init__(self):
+                self.manifest={"chunks":{}}
+                self.records={}
+            def save(self,key,step,artifacts):
+                self.records[key]=json.loads(artifacts["data.json"])
+                self.manifest["chunks"][key]={"step":step}
+        cp=CP()
+        with patch.object(h.p05,"get",side_effect=lambda cp,key:cp.records.get(key)):
+            first=h._save_draft(cp,{"x","y"},
+                               {"x":{"decision":"pass","reason":"Checked","reviewer":"R"}})
+            second=h._save_draft(cp,{"x","y"},
+                                {"x":{"decision":"fail","reason":"Incorrect","reviewer":"R"}})
+            self.assertNotEqual(first,second)
+            self.assertEqual(h._drafts(cp)["x"]["decision"],"fail")
+            with self.assertRaisesRegex(RuntimeError,"unknown IDs"):
+                h._save_draft(cp,{"x"},{"unexpected":{"decision":"pass"}})
 
 
 if __name__ == "__main__":
