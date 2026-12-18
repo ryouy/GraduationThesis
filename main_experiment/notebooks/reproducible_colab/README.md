@@ -10,7 +10,7 @@
 | 02 Probe説明文 | [02](02_probe_text_generation.ipynb) | 同上、02の同期生成・AI監査 | 01と同じrun ID。人手監査は別途必要 |
 | 03 Hidden State | [03](03_probe_hidden_states.ipynb) | 固定03 GPU抽出エンジン | **03専用**：GPU特徴量取得・GitHub保存のみ |
 | 04 Probe学習 | [04](04_probe_training.ipynb) | 固定04 Probe学習エンジン | **04専用**：保存済み03のGPU run/commitを参照して学習 |
-| 05 概念ペア選定＋正式独立確認 | [05](05_concept_selection.ipynb) | 05前半に加え、**X/Y各32独立文・AI監査・人手監査・固定Probe 24層・9,999回置換・BH補正** | 省略モードなし。入力・監査・GPU・予算不足時は完了せず停止 |
+| 05 概念ペア選定＋正式独立確認 | [05](05_concept_selection.ipynb) | 05前半に加え、**X/Y各32独立文・AI監査・Colab画面の人手監査・固定Probe 24層・9,999回置換・BH補正** | 省略モードなし。入力・監査・GPU・予算不足時は完了せず停止 |
 | 06 Cue生成＋エクスポート | [06](06_cue_generation_export.ipynb) | 06 standalone固定コード＋ZIP→CSV/JSONL | 別モードで生成/書き出し。旧06.5は保持 |
 | 07 Cue再選定 | [07](07_cue_selection.ipynb) | v1.1の連続dX・タイプ別MILP・Spearman joint | 再現実験のための入口。既存912文は[例外承認で正式終了](../../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) |
 | 08 本実験Hidden State | [08](08_main_hidden_states.ipynb) | 07例外凍結済み入力1,900件、24層、GitHub Releases全8チャンク | 本実験 `v011-08-main-20261218` 完了、SHA-256メタデータ照合済み |
@@ -26,7 +26,7 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 
 05は工程上、最初に04探索結果を06へ引き渡すため**07より前にも実行**します。この時点ではまだ07凍結成果がないため、05後半の必須チェックで停止することが正常です。**06→07完了後に同じ05 Notebookを再実行**すると、保存済み前半を再利用し、後半（独立確認文生成、AI品質監査、署名済み人手確認、24層固定Probe評価、9,999回置換検定、BH補正、正式選定）まで進みます。後半のスキップモードはありません。
 
-05後半は各ペアX/Y各32文の新規確認文章と14文の人手確認サンプルを扱います。実験と有料送信にはColab Secrets、最新API単価、`MAX_CONFIRM_CALLS`、GPUが必要です。人手確認CSVが未提出ならNotebookは監査テンプレートを出して停止します。途中で停止した状態を「05完了」とは表示しません。API応答が不明な場合、重複課金を避けるため自動再POSTは行いません。**この経路は実OpenAI/GPUの通し試験が未実施です。**
+05後半は各ペアX/Y各32文の新規確認文章と14文の人手確認サンプルを扱います。実験と有料送信にはColab Secrets、最新API単価、`MAX_CONFIRM_CALLS`、GPUが必要です。人手確認は**Notebook内のチェックボックス画面**で実施します。1ペア14文ずつ表示し、各文の合格／不合格・監査者・理由を入力できます。「GitHubへ途中保存」で再開可能な監査状態を保存し、「全件判定を確定・CSV保存」の後、次セルでGPU評価を再開します。不合格・未判定を合格に変換せず安全停止します。途中で停止した状態を「05完了」とは表示しません。API応答が不明な場合、重複課金を避けるため自動再POSTは行いません。**この経路および人手監査UIのColab上での全件実走試験は未実施です。**
 
 01/02で新しいrunを作る場合は、03・04・05の`SOURCE_RUN_02`をそのrun IDに揃えてください。03の出力GPU run/commitを04へ、04のCPU run/commitを05へ渡します。旧固定コードの入力互換性は正式本番前に小規模検証してください。
 
