@@ -1,8 +1,8 @@
-# 01〜08 Colab再現ノートブック
+# 01〜09 Colab再現ノートブック
 
 2026-12-18 作成。研究プロトコル v1.1。**旧ノートブック・固定run・既存成果物は一切削除・変更しない。**
 
-## 入口（8本）
+## 入口（9本）
 
 | 工程 | Colab | 実装ベース | 注意 |
 |---|---|---|---|
@@ -13,13 +13,14 @@
 | 05 概念ペア選定 | [05](05_concept_selection.ipynb) | 既存の05固定実装と回帰テスト | 04のrun/commitをウィジェットで選択 |
 | 06 Cue生成＋エクスポート | [06](06_cue_generation_export.ipynb) | 06 standalone固定コード＋ZIP→CSV/JSONL | 別モードで生成/書き出し。旧06.5は保持 |
 | 07 Cue再選定 | [07](07_cue_selection.ipynb) | v1.1の連続dX・タイプ別MILP・Spearman joint | 再現実験のための入口。既存912文は[例外承認で正式終了](../../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) |
-| 08 本実験Hidden State | [08](08_main_hidden_states.ipynb) | Qwen2.5-0.5B-Instruct固定revision、全24層の生成直前状態、GPU chunkとGitHub再開 | 07例外承認済み入力の受入れは未実装。合成テスト・実行OFFが初期値。GPU実走未検証 |
+| 08 本実験Hidden State | [08](08_main_hidden_states.ipynb) | 07例外凍結済み入力1,900件、24層、GitHub Releases全8チャンク | 本実験 `v011-08-main-20261218` 完了、SHA-256メタデータ照合済み |
+| 09 Probe / Logit Lens | [09](09_probe_logit_lens.ipynb) | 08凍結NPZ、全24層Lens、複数トークンteacher forcing、探索04 Probe参考値 | **正式Probe確認/BH未了**。正式Z-scoreは生成せず、GPU・保存の実走未確認 |
 
 Colab直通リンクは `https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/reproducible_colab/<notebook_filename>`。
 
-## 設定UI（01〜07はColab標準フォーム）
+## 設定UI（01〜09はColab標準フォーム）
 
-01〜07の設定は `ipywidgets` を使用せず、Colabのコードセル上部に `#@title` と `#@param` を記述する形式です。チェックボックス、選択式、数値・文字入力をColab標準UIで変更できます。08は別途作成されたノートブックのため、今回の変更対象外です。
+01〜09の設定は `ipywidgets` を使用せず、Colabのコードセル上部に `#@title` と `#@param` を記述する形式です。チェックボックス、選択式、数値・文字入力をColab標準UIで変更できます。08・09も同じColab標準フォームです。
 
 ## 基本操作
 
@@ -55,6 +56,10 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 
 旧実験の固定成果物：[02〜05完了実績](../../COMPLETED_RUNS_02_05.md)。
 
-## 08 新規実装の制約（2026-12-18）
+## 08→09 の現在の実行状況（2026-12-18）
 
-08の通常入力は07の `formal_adopted`、`input_frozen`、AI品質・意味重複・人手監査の完了、正式ペア・CueのSHA-256で検証する。07は研究者例外承認runで正式終了したが、監査完了フラグは偽装しない。**現行08はこの例外スキーマ・入力契約を未対応**であり、ラボ向け先行実験には例外入力モードの明示実装・検証が必要。08は既存runを改変せず、新runにのみ出力する。GPU実機テスト・切断復旧・Releases書込み読戻しはColabで未検証。09は08 manifestと各NPZチャンクを引き継ぐ。モデルロードやAPI書込みを実走したとの主張はしない。
+08本実験は `v011-08-main-20261218` に **1,900入力、全24層、GitHub Releasesの8チャンク** が保存済み。metadataの入力ID・件数・GitHub側SHA-256一致を確認した。09のColabはこの固定runの `manifest.json`、`inputs.json`、NPZを読み込み、トークン当たり平均対数尤度と複数トークンteacher forcingを計算する。
+
+04の探索用Probeは38ペア分ある一方、05の正式独立確認・BH・固定μ/σは未完了。09は探索Probeのraw decision scoreを**診断専用**で扱い、正式Probe主指標やZ-scoreを捏造しない。09の本実験ノートブックはGitHubに実装したが、Colab GPU実走・GitHub Releasesへの書込読戻しは**未確認**。まず少数テストを実行する。API運用上限は本ランタイムのrolling 60分100回（他セッションは合算不可）。
+
+既存01〜08成果物は変更せず、09は新runに保存する。
