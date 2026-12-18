@@ -262,7 +262,8 @@ def _human_review(path, sampled, cp):
             w = csv.DictWriter(f, fieldnames=["id", "pair_id", "label", "style", "text", "decision", "reviewer", "reason"])
             w.writeheader()
             for r in sampled:
-                w.writerow({**r, "decision": "", "reviewer": "", "reason": ""})
+                w.writerow({k:r[k] for k in ("id","pair_id","label","style","text")} |
+                           {"decision":"","reviewer":"","reason":""})
         raise RuntimeError("Human review is required. Complete and re-upload: " + str(dest))
     with Path(path).open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
