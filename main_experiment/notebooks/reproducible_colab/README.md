@@ -33,6 +33,10 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 
 **07** で既存の6,460候補を再現する既定値は06 `v0100-cue06-local-dbfaf57b4d62cb129aa29bd8` と06.5 `v0100-cue065-round01-001`。新しい06 exportを使うときは06 runを変更し、追加runを空欄にできる。品質監査未完了の選定を正式採択と表示しない。
 
+## 既存実験の最新状況（2026-12-18）
+
+[06初期候補5,320件](../../runs/v0100-cue06-local-dbfaf57b4d62cb129aa29bd8/exports/manifest.json)＋[06.5追加1,140件](../../runs/v0100-cue065-round01-001/augmentation/report.json)が既存runに保存済みです。[07の暫定選定912文](../../runs/v0100-cue07-continuous-provisional-001/manifest.json)もGitHubに保存され、38ペアで数値相関目標を通過しています。**ただし既存07の保存済み目的関数には`max_gap`が残り、現行v1.1に完全準拠した最終選定ではありません。AI品質・意味重複・人手監査も未完了です。** 07の実走済み暫定結果と、この新規再現版7本の検証状況は別です。
+
 ## 検証・既知の制約
 
 - 7本のファイルをGitHub上に作成し、Notebook JSON形式・セル構造・**全コードセル直前の日本語Markdown**・ウィジェットの存在・初期OFFを静的確認した。
