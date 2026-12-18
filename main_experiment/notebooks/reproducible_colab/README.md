@@ -1,8 +1,8 @@
-# 01〜07 Colab再現ノートブック（初版）
+# 01〜08 Colab再現ノートブック
 
 2026-12-18 作成。研究プロトコル v1.1。**旧ノートブック・固定run・既存成果物は一切削除・変更しない。**
 
-## 入口（7本）
+## 入口（8本）
 
 | 工程 | Colab | 実装ベース | 注意 |
 |---|---|---|---|
@@ -13,6 +13,7 @@
 | 05 概念ペア選定 | [05](05_concept_selection.ipynb) | 既存の05固定実装と回帰テスト | 04のrun/commitをウィジェットで選択 |
 | 06 Cue生成＋エクスポート | [06](06_cue_generation_export.ipynb) | 06 standalone固定コード＋ZIP→CSV/JSONL | 別モードで生成/書き出し。旧06.5は保持 |
 | 07 Cue再選定 | [07](07_cue_selection.ipynb) | v1.1の連続dX・タイプ別MILP・Spearman joint | 06 exportと任意の06.5追加runを指定可能。暫定選定のみ |
+| 08 本実験Hidden State | [08](08_main_hidden_states.ipynb) | Qwen2.5-0.5B-Instruct固定revision、全24層の生成直前状態、GPU chunkとGitHub再開 | **07正式凍結がないため本実験不可**。合成テスト・実行OFFが初期値。GPU実走未検証 |
 
 Colab直通リンクは `https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/reproducible_colab/<notebook_filename>`。
 
@@ -45,3 +46,7 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 研究設計：[プロトコル v1.1](../../../docs/main_experiment_protocol_v1_0.md)
 
 旧実験の固定成果物：[02〜05完了実績](../../COMPLETED_RUNS_02_05.md)。
+
+## 08 新規実装の制約（2026-12-18）
+
+08の正式入力は07の `formal_adopted`、`input_frozen`、AI品質・意味重複・人手監査の完了、正式ペア・CueのSHA-256で検証する。現存する `v0100-cue07-continuous-provisional-001` は正式採択ではない。08は既存runを改変せず、新runにのみ出力する。GPU実機テスト・切断復旧・Releases書込み読戻しはColabで未検証。09は08 manifestと各NPZチャンクを引き継ぐ。モデルロードやAPI書込みを実走したとの主張はしない。
