@@ -19,12 +19,21 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 | 07 | 38ペア×24文＝912文、関連20＋無関係4/ペア、Spearman目標38/38 | **正式終了（研究者による監査免除・仕様例外承認）** |
 | **08** | **Qwen2.5-0.5B、1,900入力×24層。GitHub Releasesに全8チャンク保存、各assetのSHA-256記録** | **Hidden State取得・保存完了（07例外入力による先行実験）** |
 | 05後半 | X/Y各32文の独立確認、AI監査・Colab人手監査、9,999回置換、BH補正 | **実装済み、正式確認・採択は未実行** |
-| 09 | 固定Probe・Logit Lens（08凍結成果を使用） | **Colab実装済み、GPU全件・保存検証未完了** |
-| 10〜12 | 回答生成・解析など後続工程 | 未実行 |
+| 09 | 固定Probe・Logit Lens（08凍結成果を使用） | **1,900入力・8チャンク保存済み（Lens完了・探索Probeのみ）** |
+| 10 | 9,500回答・8チャンク、独立検証PASS | 完了 |
+| 11 | 回答評価・人手検証 | 次工程・未実施 |
+| 12 | 統計分析 | 未実施 |
 
 **07は2026-12-18に研究者の明示的な例外承認で正式終了しました。** [07確定runのmanifest](main_experiment/runs/v0100-cue07-override-freeze-20261218/manifest.json)と[終了承認記録](main_experiment/runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md)に、AI品質・意味重複・人手監査を**未実施のまま免除した**こと、および旧選定目的`max_gap`の仕様差異を例外容認したことを記録しています。これは品質監査に合格したことを意味しません。08へ渡した[例外採択済み912文CSV](main_experiment/runs/v0100-cue07-override-freeze-20261218/selected_cues.csv)は凍結済みです。08では例外を引き継いだ先行実験として1,900入力分のHidden Stateを収集し、[GitHub Releases（8チャンク、SHA-256付き）](https://github.com/ryouy/GraduationThesis/releases/tag/phase08-v011-08-main-20261218)に保存しました。ただし、05後半の独立確認・BH補正は**未実施**であり、09の正式Probe主指標は未確定です。
 
 **38ペアは正式採択38概念を意味しません。** 主解析は事前指定の最大25概念、追加の合格ペアは別途探索・感度分析として保持します。
+
+
+## 09・10の実績（2026-12-18）
+
+09は1,900入力のLogit Lens・探索Probe raw値を8チャンクに保存済み（manifest: `complete_lens_probe_exploratory_only`）。05独立確認・BH・正式Probeは未完了。10は1,900入力×5反復＝9,500回答を8チャンクに保存し、研究者が別Colabで全件展開・独立検証を実施しPASS（欠損・重複・想定外ID各0、SHA-256全8一致、各seed 1,900件、各条件4,750件、08入力属性・トークン数一致、GET 19回・書込み0）。生成契約の乱数方式は訂正記録に明記し既存成果物は維持。11の意味同定・Cue妥当性・人手評価は未実施、12は未実施。07監査免除・05後半未完了を引き継ぐ。09の圧縮データの独立全件検証は本更新では未実施。
+
+[09 manifest](main_experiment/runs/v011-09-main-20261218/phase09/manifest.json)・[10 manifest](main_experiment/runs/v011-10-main-20261218/phase10/manifest.json)・[10独立検証](main_experiment/runs/v011-10-main-20261218/phase10/independent_verification.json)・[生成契約訂正](main_experiment/runs/v011-10-main-20261218/phase10/generation_contract_erratum.md)
 
 ## 使用した実行入口・正式データ
 
@@ -35,7 +44,7 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 | 03・04 | [成功した統合Colabの固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/6be7f8b251912cbe227ff23f4f350ebf6948a37f/main_experiment/notebooks/phase_02_training/03_04_probe_integrated_v0100.ipynb) | Colab GPU＋CPU |
 | 05前半 | [成功した05専用Colabの固定版](https://colab.research.google.com/github/ryouy/GraduationThesis/blob/704f60f19389884216fde1eaa4706e3903540c7f/main_experiment/notebooks/phase_02_training/05_concept_selection_colab_v0100.ipynb) | Colab CPU |
 
-現在の実行入口は[01〜09のColabノートブック](main_experiment/notebooks/reproducible_colab/README.md)に整理しています（7本全体の実走検証は未完了）。06・07で実際に作成されたデータは[06/06.5/07の進捗案内](main_experiment/notebooks/phase_02_training/README.md)を参照してください。
+現在の実行入口は[01〜10のColabノートブック](main_experiment/notebooks/reproducible_colab/README.md)に整理しています（7本全体の実走検証は未完了）。06・07で実際に作成されたデータは[06/06.5/07の進捗案内](main_experiment/notebooks/phase_02_training/README.md)を参照してください。
 
 詳細なrun ID、固定コミット、研究上の未確定事項は[02〜05 実行記録](main_experiment/COMPLETED_RUNS_02_05.md)へ。その他の試験・旧版Notebookは削除せず、[Notebook索引](main_experiment/notebooks/README.md)から用途を確認できます。
 
@@ -63,7 +72,7 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 - [12月23日（水）ラボミーティング向けの説明](main_experiment/runs/v0100-cue07-override-freeze-20261218/LAB_MEETING_20261223.md)
 - [08 Hidden State収録済み：1,900入力・24層・Releases 8チャンク](https://github.com/ryouy/GraduationThesis/releases/tag/phase08-v011-08-main-20261218)
 - [05後半：Colab人手監査付き独立確認・BH補正（未実走）](main_experiment/notebooks/reproducible_colab/05_concept_selection.ipynb)
-- [09 Probe / Logit Lens（Notebook実装済み、全件実行未確認）](main_experiment/notebooks/reproducible_colab/09_probe_logit_lens.ipynb)
+- [09 Probe / Logit Lens（全件保存済み、探索Probeのみ）](main_experiment/notebooks/reproducible_colab/09_probe_logit_lens.ipynb)
 
 全APIジョブ・ハッシュ検証・旧版実験の根拠は元のmanifest、progress_index.json、Git履歴に保持します。
 
@@ -71,6 +80,6 @@ LLMへの抑制指示（Avoid X）とCueの意味的距離が、生成直前の�
 
 ## 研究の進め方
 
-概念候補の順位固定 → 説明文生成・探索Probe（済） → Cue生成（済） → **07 Cue選定（研究者例外承認で終了・凍結）** → **08 Hidden State取得（1,900入力・24層保存済み、07例外採択による先行分析）** → **05後半：独立確認・BH補正（実装済み、未実行）** → 09 Probe / Logit Lens（実装済み・未実走） → 10回答生成 → 統計解析。
+概念候補の順位固定 → 説明文生成・探索Probe（済） → Cue生成（済） → **07 Cue選定（研究者例外承認で終了・凍結）** → **08 Hidden State取得（1,900入力・24層保存済み、07例外採択による先行分析）** → **05後半：独立確認・BH補正（実装済み、未実行）** → 09 Probe / Logit Lens（保存済み、探索Probeのみ） → 10回答生成・独立検証（済） → 11回答評価 → 12統計解析。
 
 [実行基盤](main_experiment/README.md) ｜ [工程管理](management/STATUS.md) ｜ [工程間契約](management/DEPENDENCIES.md)
