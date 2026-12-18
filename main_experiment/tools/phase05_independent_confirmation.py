@@ -253,18 +253,21 @@ def _review_sample(rows, pid):
     return sample
 
 
+class HumanReviewPending(RuntimeError):
+    """The verification run must stop until the researcher reviews real sentences."""
+
+    def __init__(self, sampled, cp, destination):
+        super().__init__("05の人手監査が未完了です。Colabの監査画面で評価してください。")
+        self.sampled = sampled
+        self.cp = cp
+        self.destination = destination
+
+
 def _human_review(path, sampled, cp):
     expected = {r["id"] for r in sampled}
-    if not path or not Path(path).is_file():
-        dest = Path("/content/phase05_confirmation_human_audit_template.csv")
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        with dest.open("w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=["id", "pair_id", "label", "style", "text", "decision", "reviewer", "reason"])
-            w.writeheader()
-            for r in sampled:
-                w.writerow({k:r[k] for k in ("id","pair_id","label","style","text")} |
-                           {"decision":"","reviewer":"","reason":""})
-        raise RuntimeError("Human review is required. Complete and re-upload: " + str(dest))
+    dest = Path(path or "/content/phase05_human_review_final.csv")
+    if not dest.is_file():
+        raise HumanReviewPending(sampled, cp, dest)
     with Path(path).open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     if {r["id"] for r in rows} != expected or len(rows) != len(expected):
@@ -278,6 +281,211 @@ def _human_review(path, sampled, cp):
             raise RuntimeError("Human review source mismatch")
     return rows
 
+
+
+def _drafts(cp):
+    """Use the latest committed review state. No uncommitted click is called saved."""
+    keys = [k for k in cp.manifest["chunks"] if k.startswith("05-human-review-draft-")]
+    if not keys:
+        return {}
+    latest = max(keys, key=lambda k: int(k.rsplit("-", 1)[-1]))
+    record = p05.get(cp, latest)
+    if record.get("schema") != "05-human-review-draft-v1":
+        raise RuntimeError("Unexpected saved human review schema")
+    return dict(record["decisions"])
+
+
+def _save_draft(cp, expected_ids, draft):
+    if not set(draft).issubset(set(expected_ids)):
+        raise RuntimeError("Human draft has unknown IDs")
+    for item in draft.values():
+        if item.get("decision") not in ("pass", "fail", ""):
+            raise RuntimeError("Invalid human audit decision")
+    keys = [k for k in cp.manifest["chunks"] if k.startswith("05-human-review-draft-")]
+    seq = max((int(k.rsplit("-", 1)[-1]) for k in keys), default=0) + 1
+    key = f"05-human-review-draft-{seq:05d}"
+    cp.save(key, STEP, {"data.json": json_bytes({
+        "schema":"05-human-review-draft-v1", "decisions":draft,
+        "expected_count":len(expected_ids),
+    })})
+    rec = p05.get(cp,key)
+    if rec["decisions"] != draft:
+        raise RuntimeError("GitHub人手監査途中保存の読み戻し不一致")
+    return key
+
+
+def render_human_review_ui(pending):
+    """Interactive Colab-only audit: 14 genuine sentences per pair, GitHub resume.
+
+    Every sentence must receive an explicit pass/fail, reviewer and reason.
+    There is no approve-all button. Saved decisions are not inferred or defaulted.
+    """
+    import html
+    import ipywidgets as w
+    from IPython.display import display
+
+    cp = pending.cp
+    sample = pending.sampled
+    destination = Path(pending.destination)
+    by_id = {r["id"]:r for r in sample}
+    if len(by_id) != len(sample):
+        raise RuntimeError("Sampled review IDs are not unique")
+    pairs = sorted({r["pair_id"] for r in sample})
+    draft = _drafts(cp)
+    if not set(draft).issubset(by_id):
+        raise RuntimeError("Saved draft does not match frozen audit sample")
+    # A recovered draft is only pre-filled with decisions that were truly saved.
+    reviewer = w.Text(value="",description="監査者名",style={"description_width":"initial"},
+                      placeholder="実際に監査した人の名前")
+    pair_picker = w.Dropdown(options=[(f"{i+1:02d}/{len(pairs)} {pid}",pid)
+                                      for i,pid in enumerate(pairs)],
+                             description="確認ペア",style={"description_width":"initial"})
+    previous = w.Button(description="前のペア",button_style="")
+    next_button = w.Button(description="次のペア",button_style="")
+    save = w.Button(description="GitHubへ途中保存",button_style="info")
+    finish = w.Button(description="全件判定を確定・CSV保存",button_style="success")
+    status = w.HTML()
+    content = w.VBox()
+    callbacks_suspended = [False]
+
+    def pair_rows():
+        return [r for r in sample if r["pair_id"]==pair_picker.value]
+
+    def snapshot_controls():
+        if callbacks_suspended[0]:
+            return
+        for r in pair_rows():
+            controls = widgets_by_id.get(r["id"])
+            if not controls:
+                continue
+            good, bad, reason = controls
+            d = "pass" if good.value else "fail" if bad.value else ""
+            draft[r["id"]] = {"decision":d, "reviewer":reviewer.value.strip(),
+                              "reason":reason.value.strip()}
+        refresh_status()
+
+    def refresh_status(message=""):
+        evaluated = sum(v.get("decision") in ("pass","fail") and
+                        bool(v.get("reviewer","").strip()) and
+                        bool(v.get("reason","").strip()) for v in draft.values())
+        failed = sum(v.get("decision")=="fail" for v in draft.values())
+        status.value = ("<b>人手監査：</b>"
+                        +f"{evaluated}/{len(sample)} 件（不合格 {failed} 件）"
+                        +"　チェック操作だけではGitHubに書き込まれません。"
+                        +("<p>"+html.escape(message)+"</p>" if message else ""))
+
+    widgets_by_id = {}
+
+    def show_pair(change=None):
+        callbacks_suspended[0]=True
+        try:
+            widgets_by_id.clear()
+            blocks = []
+            for i, r in enumerate(pair_rows(), 1):
+                saved = draft.get(r["id"], {})
+                previous_decision = saved.get("decision","")
+                good = w.Checkbox(value=previous_decision=="pass",description="合格",indent=False,
+                                  layout=w.Layout(width="100px"))
+                bad = w.Checkbox(value=previous_decision=="fail",description="不合格",indent=False,
+                                 layout=w.Layout(width="110px"))
+                reason = w.Textarea(value=saved.get("reason",""),description="判断理由",
+                                    placeholder="文章の妥当性・違和感など",
+                                    layout=w.Layout(width="95%",height="52px"),
+                                    style={"description_width":"initial"})
+                widgets_by_id[r["id"]] = (good,bad,reason)
+                # Checkbox mutual exclusion; no implicit approval of unreviewed items.
+                def changed_good(change, row=r, opposite=bad):
+                    if change["new"] and opposite.value:
+                        opposite.value=False
+                    draft[row["id"]]={"decision":"pass" if change["new"] else
+                                     ("fail" if opposite.value else ""),
+                                     "reviewer":reviewer.value.strip(),
+                                     "reason":widgets_by_id[row["id"]][2].value.strip()}
+                    refresh_status()
+                def changed_bad(change, row=r, opposite=good):
+                    if change["new"] and opposite.value:
+                        opposite.value=False
+                    draft[row["id"]]={"decision":"fail" if change["new"] else
+                                     ("pass" if opposite.value else ""),
+                                     "reviewer":reviewer.value.strip(),
+                                     "reason":widgets_by_id[row["id"]][2].value.strip()}
+                    refresh_status()
+                def changed_reason(change, row=r):
+                    previous = draft.get(row["id"],{})
+                    draft[row["id"]]={"decision":previous.get("decision",""),
+                                     "reviewer":reviewer.value.strip(),
+                                     "reason":change["new"].strip()}
+                    refresh_status()
+                good.observe(changed_good,names="value")
+                bad.observe(changed_bad,names="value")
+                reason.observe(changed_reason,names="value")
+                label = (f"<b>{i}. {html.escape(r['id'])}</b>　"
+                         f"正解ラベル：{html.escape(r['label'])}／"
+                         f"意味タイプ：{html.escape(r['style'])}<br/>"
+                         f"{html.escape(r['text'])}")
+                blocks.append(w.VBox([w.HTML(value=label),w.HBox([good,bad]),reason],
+                                     layout=w.Layout(border="1px solid #aaa",padding="8px")))
+            content.children=tuple(blocks)
+        finally:
+            callbacks_suspended[0]=False
+        refresh_status()
+
+    def navigate(offset):
+        choices=pairs
+        idx=choices.index(pair_picker.value)
+        if 0<=idx+offset<len(choices):
+            pair_picker.value=choices[idx+offset]
+
+    def save_progress(_):
+        snapshot_controls()
+        try:
+            key = _save_draft(cp, by_id, draft)
+            refresh_status("GitHubへ途中保存しました："+key)
+        except Exception as error:
+            refresh_status("途中保存に失敗しました："+str(error))
+            raise
+
+    def finalize(_):
+        snapshot_controls()
+        if len(draft)!=len(by_id):
+            refresh_status("未判定の文章があります。全件を確認してください。")
+            return
+        if any(not d.get("reviewer","").strip() or
+               not d.get("reason","").strip() or
+               d.get("decision") not in ("pass","fail") for d in draft.values()):
+            refresh_status("各文章の判定・監査者名・判断理由が必要です。")
+            return
+        if any(d["decision"]=="fail" for d in draft.values()):
+            refresh_status("不合格があります。正式確認には不合格文の再生成・再監査が必要です。"
+                           "不合格を合格として扱わないでください。")
+            save_progress(None)
+            return
+        # Save remotely before producing the final CSV.
+        save_progress(None)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        cols=("id","pair_id","label","style","text","decision","reviewer","reason")
+        with destination.open("w",encoding="utf-8",newline="") as fp:
+            writer=csv.DictWriter(fp,fieldnames=cols)
+            writer.writeheader()
+            for row in sample:
+                writer.writerow({**{k:row[k] for k in cols[:5]},
+                                 **draft[row["id"]]})
+        refresh_status("全件の監査CSVを確定しました："+str(destination)+
+                       "。次の「独立確認を再開」セルを実行してください。")
+
+    pair_picker.observe(show_pair,names="value")
+    previous.on_click(lambda _:navigate(-1))
+    next_button.on_click(lambda _:navigate(1))
+    save.on_click(save_progress)
+    finish.on_click(finalize)
+    reviewer.observe(lambda change: snapshot_controls(),names="value")
+    show_pair()
+    display(w.VBox([w.HTML("<h3>05後半：人手文章監査（Colab画面）</h3>"
+                           "<p>各ペア14文を表示。合格/不合格と理由を手動で記録します。"
+                           "監査者名も必須です。未判定・不合格を自動承認しません。</p>"),
+                    reviewer,w.HBox([previous,pair_picker,next_button]),
+                    status,content,w.HBox([save,finish])]))
+    return {"destination":str(destination),"count":len(sample)}
 
 def run_confirmation(*, storage, cpu_run, cpu_ref, seven_run, confirm_run,
                      model, api_key, max_calls, max_usd, input_price, output_price,
