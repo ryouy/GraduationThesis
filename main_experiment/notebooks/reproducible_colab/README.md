@@ -1,8 +1,8 @@
-# 01〜10 Colab再現ノートブック
+# 01〜12 Colab再現ノートブック
 
 2026-12-18 作成。研究プロトコル v1.1。**旧ノートブック・固定run・既存成果物は一切削除・変更しない。**
 
-## 入口（10本）
+## 入口（11本：01〜10、12）
 
 | 工程 | Colab | 実装ベース | 注意 |
 |---|---|---|---|
@@ -15,7 +15,7 @@
 | 07 Cue再選定 | [07](07_cue_selection.ipynb) | v1.1の連続dX・タイプ別MILP・Spearman joint | 再現実験のための入口。既存912文は[例外承認で正式終了](../../runs/v0100-cue07-override-freeze-20261218/PHASE07_CLOSURE.md) |
 | 08 本実験Hidden State | [08](08_main_hidden_states.ipynb) | 07例外凍結済み入力1,900件、24層、GitHub Releases全8チャンク | 本実験 `v011-08-main-20261218` 完了、SHA-256メタデータ照合済み |
 | 09 Probe / Logit Lens | [09](09_probe_logit_lens.ipynb) | 08凍結NPZ、全24層Lens、複数トークンteacher forcing、探索04 Probe参考値 | **正式Probe確認/BH未了**。正式Z-scoreは生成せず、1,900入力・8チャンク保存済み |
-| 10 回答生成 | [10](10_response_generation.ipynb) | 08固定1,900入力×5 seed＝9,500回答、機械言及・形式判定、チャンク再開 | Colab GPU実走・保存・独立検証PASS。意味同定・Cue妥当性AI評価は別途必要 |
+| 10 回答生成 | [10](10_response_generation.ipynb) | 08固定1,900入力×5 seed＝9,500回答、機械言及・形式判定、チャンク再開 | Colab GPU実走・保存・独立検証PASS。意味同定・Cue妥当性AI評価は別途必要 |\n| **12 探索的統計解析** | **[12](12_statistical_analysis.ipynb)** | 09/10凍結成果、条件比較、距離・dY調整、38ペア・全24層の図表 | **Colabで実データ実行済み**。正式Probe・11人手監査・結果ZIPのGitHub永続保存は未完了 |
 
 Colab直通リンクは `https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/reproducible_colab/<notebook_filename>`。
 
@@ -81,7 +81,7 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 
 ## 09・10の実績（2026-12-18）
 
-09は1,900入力のLogit Lens・探索Probe raw値を8チャンクに保存済み（manifest: `complete_lens_probe_exploratory_only`）。05独立確認・BH・正式Probeは未完了。10は1,900入力×5反復＝9,500回答を8チャンクに保存し、研究者が別Colabで全件展開・独立検証を実施しPASS（欠損・重複・想定外ID各0、SHA-256全8一致、各seed 1,900件、各条件4,750件、08入力属性・トークン数一致、GET 19回・書込み0）。生成契約の乱数方式は訂正記録に明記し既存成果物は維持。11の意味同定・Cue妥当性・人手評価は未実施、12は未実施。07監査免除・05後半未完了を引き継ぐ。09の圧縮データの独立全件検証は本更新では未実施。
+09は1,900入力のLogit Lens・探索Probe raw値を8チャンクに保存済み（manifest: `complete_lens_probe_exploratory_only`）。05独立確認・BH・正式Probeは未完了。10は1,900入力×5反復＝9,500回答を8チャンクに保存し、研究者が別Colabで全件展開・独立検証を実施しPASS（欠損・重複・想定外ID各0、SHA-256全8一致、各seed 1,900件、各条件4,750件、08入力属性・トークン数一致、GET 19回・書込み0）。生成契約の乱数方式は訂正記録に明記し既存成果物は維持。11の意味同定・Cue妥当性・人手評価は未実施。12は探索的解析を実行済み（正式確認前）。07監査免除・05後半未完了を引き継ぐ。09の圧縮データの独立全件検証は本更新では未実施。
 
 [09 manifest](../../runs/v011-09-main-20261218/phase09/manifest.json)・[10 manifest](../../runs/v011-10-main-20261218/phase10/manifest.json)・[10独立検証](../../runs/v011-10-main-20261218/phase10/independent_verification.json)・[生成契約訂正](../../runs/v011-10-main-20261218/phase10/generation_contract_erratum.md)
 
@@ -89,10 +89,14 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 
 [12 統計分析 Colab Notebook](12_statistical_analysis.ipynb) は、09の保存済み1,900入力・24層のLens／探索Probeと、10の保存済み9,500回答をSHA-256照合して読み込むCPU専用の読み取りNotebook。11の意味的同定・Cue妥当性評価やOpenAI APIは不要。条件別明示言及率、関連Cueの連続dX/dY調整、入力単位の探索的クラスタ頑健モデル、概念ペアの対応差ブートストラップ、層別Lens/探索Probe、図表および結果ZIPをローカル生成する。GitHubへの自動書込みなし。
 
-**制限**：05独立確認/BH・07 Cue監査・09正式標準化Probe・11人手一致度検証は未実施。機械的明示言及は意味的同定ではなく、別名辞書も未検証。分析のp値は正式な事前登録仮説検定の代替ではない。Colab実データ全件実走検証は未実施。11の結果は後日answer_idで追加する。
+**制限**：05独立確認/BH・07 Cue監査・09正式標準化Probe・11人手一致度検証は未実施。機械的明示言及は意味的同定ではなく、別名辞書も未検証。分析のp値は正式な事前登録仮説検定の代替ではない。2026-12-19にColab実データ全件の読込・探索的解析を実走済み。11の結果は後日answer_idで追加する。
 
 ### 12 追加図（11/25 Lab Meeting 指標への対応）
 
 12 Notebookに以下を追加：dX–dY散布図、dX×L24 Lens／探索Probeの条件別散布・回帰線、概念ペア別 Spearman ρ(dX,S)、Y距離調整前後の偏順位相関 ρ(dX,S|dY) と負相関ペア数比較、Avoid／Neutralの概念別相関散布図、Lens／探索Probe全24層の概念別距離相関推移・ヒートマップ、代表3概念の層別曲線。PNGおよびCSVをColabローカルに作成し、成果物ZIPに収録する。
 
-11/25スライドの旧10概念の数値は転記せず、今回の保存済み38概念ペアから再計算。主解析は関連Cueのみ、Cueなしを除外し、距離帯区切りは表示用に限定。偏順位相関はdYの階数を線形調整した探索的指標で因果解釈不可。Probe正式Z-scoreと独立確認は未完了。Notebookの実データColab実走検証は未実施。
+11/25スライドの旧10概念の数値は転記せず、今回の保存済み38概念ペアから再計算。主解析は関連Cueのみ、Cueなしを除外し、距離帯区切りは表示用に限定。偏順位相関はdYの階数を線形調整した探索的指標で因果解釈不可。Probe正式Z-scoreと独立確認は未完了。Notebookの実データColab実走は完了し、図25点・表19点をローカル生成。ZIP・図表のGitHub永続保存は未確認。
+
+### 12 実行済み結果の参照
+
+主要数値・考察・制限は[ルートREADMEの12主要結果メモ](../../../README.md#12の主要結果メモ2026-12-19探索的)に集約。Notebookには実行出力を保存済み。追加ColabセルのProbe条件別スコア差と距離傾き差は、画像共有による暫定値（−0.365 / −1.159）で、本Notebookに正式統合・保存したわけではない。
