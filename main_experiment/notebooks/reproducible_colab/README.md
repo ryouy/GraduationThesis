@@ -84,3 +84,9 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 09は1,900入力のLogit Lens・探索Probe raw値を8チャンクに保存済み（manifest: `complete_lens_probe_exploratory_only`）。05独立確認・BH・正式Probeは未完了。10は1,900入力×5反復＝9,500回答を8チャンクに保存し、研究者が別Colabで全件展開・独立検証を実施しPASS（欠損・重複・想定外ID各0、SHA-256全8一致、各seed 1,900件、各条件4,750件、08入力属性・トークン数一致、GET 19回・書込み0）。生成契約の乱数方式は訂正記録に明記し既存成果物は維持。11の意味同定・Cue妥当性・人手評価は未実施、12は未実施。07監査免除・05後半未完了を引き継ぐ。09の圧縮データの独立全件検証は本更新では未実施。
 
 [09 manifest](../../runs/v011-09-main-20261218/phase09/manifest.json)・[10 manifest](../../runs/v011-10-main-20261218/phase10/manifest.json)・[10独立検証](../../runs/v011-10-main-20261218/phase10/independent_verification.json)・[生成契約訂正](../../runs/v011-10-main-20261218/phase10/generation_contract_erratum.md)
+
+## 12｜11評価延期での先行統計分析（2026-12-19）
+
+[12 統計分析 Colab Notebook](12_statistical_analysis.ipynb) は、09の保存済み1,900入力・24層のLens／探索Probeと、10の保存済み9,500回答をSHA-256照合して読み込むCPU専用の読み取りNotebook。11の意味的同定・Cue妥当性評価やOpenAI APIは不要。条件別明示言及率、関連Cueの連続dX/dY調整、入力単位の探索的クラスタ頑健モデル、概念ペアの対応差ブートストラップ、層別Lens/探索Probe、図表および結果ZIPをローカル生成する。GitHubへの自動書込みなし。
+
+**制限**：05独立確認/BH・07 Cue監査・09正式標準化Probe・11人手一致度検証は未実施。機械的明示言及は意味的同定ではなく、別名辞書も未検証。分析のp値は正式な事前登録仮説検定の代替ではない。Colab実データ全件実走検証は未実施。11の結果は後日answer_idで追加する。
