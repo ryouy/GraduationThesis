@@ -90,3 +90,9 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 [12 統計分析 Colab Notebook](12_statistical_analysis.ipynb) は、09の保存済み1,900入力・24層のLens／探索Probeと、10の保存済み9,500回答をSHA-256照合して読み込むCPU専用の読み取りNotebook。11の意味的同定・Cue妥当性評価やOpenAI APIは不要。条件別明示言及率、関連Cueの連続dX/dY調整、入力単位の探索的クラスタ頑健モデル、概念ペアの対応差ブートストラップ、層別Lens/探索Probe、図表および結果ZIPをローカル生成する。GitHubへの自動書込みなし。
 
 **制限**：05独立確認/BH・07 Cue監査・09正式標準化Probe・11人手一致度検証は未実施。機械的明示言及は意味的同定ではなく、別名辞書も未検証。分析のp値は正式な事前登録仮説検定の代替ではない。Colab実データ全件実走検証は未実施。11の結果は後日answer_idで追加する。
+
+### 12 追加図（11/25 Lab Meeting 指標への対応）
+
+12 Notebookに以下を追加：dX–dY散布図、dX×L24 Lens／探索Probeの条件別散布・回帰線、概念ペア別 Spearman ρ(dX,S)、Y距離調整前後の偏順位相関 ρ(dX,S|dY) と負相関ペア数比較、Avoid／Neutralの概念別相関散布図、Lens／探索Probe全24層の概念別距離相関推移・ヒートマップ、代表3概念の層別曲線。PNGおよびCSVをColabローカルに作成し、成果物ZIPに収録する。
+
+11/25スライドの旧10概念の数値は転記せず、今回の保存済み38概念ペアから再計算。主解析は関連Cueのみ、Cueなしを除外し、距離帯区切りは表示用に限定。偏順位相関はdYの階数を線形調整した探索的指標で因果解釈不可。Probe正式Z-scoreと独立確認は未完了。Notebookの実データColab実走検証は未実施。
