@@ -2,7 +2,7 @@
 
 2026-12-18 作成。研究プロトコル v1.1。**旧ノートブック・固定run・既存成果物は一切削除・変更しない。**
 
-## 入口（11本：01〜10、12）
+## 入口（12本：01〜10、12解析、12図表）
 
 | 工程 | Colab | 実装ベース | 注意 |
 |---|---|---|---|
@@ -17,7 +17,7 @@
 | 09 Probe / Logit Lens | [09](09_probe_logit_lens.ipynb) | 08凍結NPZ、全24層Lens、複数トークンteacher forcing、探索04 Probe参考値 | **正式Probe確認/BH未了**。正式Z-scoreは生成せず、1,900入力・8チャンク保存済み |
 | 10 回答生成 | [10](10_response_generation.ipynb) | 08固定1,900入力×5 seed＝9,500回答、機械言及・形式判定、チャンク再開 | Colab GPU実走・保存・独立検証PASS。意味同定・Cue妥当性AI評価は別途必要 |\n| **12 探索的統計解析** | **[12](12_statistical_analysis.ipynb)** | 09/10凍結成果、条件比較、距離・dY調整、38ペア・全24層の図表 | **Colabで実データ実行済み**。正式Probe・11人手監査・結果ZIPのGitHub永続保存は未完了 |
 
-Colab直通リンクは `https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/reproducible_colab/<notebook_filename>`。
+| **12 ラボミ・卒論図表** | **[図表専用Notebook](12_labmeeting_figures.ipynb)** | 12と同じ09・10 manifest/SHA検証を行い、P7〜P12用の図・Appendix・CSV/ZIPを作成 | **新規実装・Colab全セル実走は未確認**。12統計解析Notebookは変更しない |\n\nColab直通リンクは `https://colab.research.google.com/github/ryouy/GraduationThesis/blob/main/main_experiment/notebooks/reproducible_colab/<notebook_filename>`。
 
 ## 設定UI（01〜10はColab標準フォーム）
 
@@ -100,3 +100,7 @@ Colab直通リンクは `https://colab.research.google.com/github/ryouy/Graduati
 ### 12 実行済み結果の参照
 
 主要数値・考察・制限は[ルートREADMEの12主要結果メモ](../../../README.md#12の主要結果メモ2026-12-19探索的)に集約。Notebookには実行出力を保存済み。追加ColabセルのProbe条件別スコア差と距離傾き差は、画像共有による暫定値（−0.365 / −1.159）で、本Notebookに正式統合・保存したわけではない。
+
+## ラボミ図表専用Notebook（2026-12-20）
+
+[12_labmeeting_figures.ipynb](12_labmeeting_figures.ipynb) を新設。12前半の読み込み・独立検証・入力単位集計を再利用し、P7 Cue dX/dY、P8 X明示言及率、P9 距離×内部スコア、P10 Probe/Lens条件差（dY未調整・調整後を区別）、P11 全24層、P12 dY調整数値表、Appendix散布図・ヒートマップをローカル出力する。12の元Notebook・凍結実験成果物は変更しない。**作成・静的構成のみ確認済み。Colab全セルの実データ実走結果・図の視認性は未検証**なので、ラボミ資料への採用前に実行・点検する。
