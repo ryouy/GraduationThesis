@@ -41,7 +41,7 @@ Large language models (LLMs) exhibit behavioral patterns that invite comparison 
 
 In recent years, large language models (LLMs) such as ChatGPT have become widely used, and interacting with AI has become part of everyday life. When conversing with an LLM, we sometimes feel as though we are talking to another person, while at other times its responses seem to reflect a way of thinking quite different from our own. Such experiences raise a simple question: in what ways are LLMs similar to humans, and in what ways are they different?
 
-Recent studies have applied psychological experiments originally designed for humans to investigate the behavior and characteristics of LLMs. For example, Binz and Schulz [1] applied cognitive psychology experiments to GPT-3 to examine its similarities to and differences from human behavior. Machine psychology [2] also seeks to understand the characteristics of artificial systems using knowledge and experimental methods from psychology.
+Recent studies have applied psychological experiments originally designed for humans to investigate the behavior and characteristics of LLMs. For example, Binz and Schulz [1] applied cognitive psychology experiments to GPT-3 to examine its similarities to and differences from human behavior. Hagendorff et al. [2] articulate a *machine psychology* approach in which LLMs are studied through controlled, psychology-inspired behavioral experiments rather than performance scores alone. Such experiments can treat a model as an experimental participant in a methodological sense, without assuming that its cognitive mechanisms or subjective experiences are the same as those of humans. This perspective motivates the use of carefully varied instructions and stimuli to characterize systematic patterns in model behavior.
 
 LLMs have another particularly interesting feature: their internal states during information processing can be directly obtained as numerical representations. Methods such as linear probes [3] and the logit lens [4, 5] allow researchers to examine different aspects of the information represented across model layers. By combining these methods with psychology-inspired experiments, we may be able to investigate similarities and differences between LLMs and humans not only through their observable responses, but also through the internal states of LLMs before a response is generated.
 
@@ -55,7 +55,7 @@ To investigate these questions, we instruct an LLM not to think about a particul
 
 近年、ChatGPTをはじめとする大規模言語モデル（LLM）が普及し、私たちの日常生活の中でもAIと会話する機会が増えている。LLMと会話していると、まるで人間と話しているかのように感じることがある一方で、人間とは異なる考え方をしているように感じる場面もある。このような経験から、LLMと人間はどのような点で似ており、どのような点で異なるのか、という疑問が生まれる。
 
-実際に、近年では人間を対象としてきた心理学的な実験をLLMに適用し、その振る舞いや特性を調べる研究が行われている。Binz and Schulz [1] は、認知心理学の実験をGPT-3に適用し、人間との共通点や相違点を調べた。また、Machine Psychology [2] のように、心理学の知見や実験手法を用いてAIの特性を理解しようとする研究も行われている。
+実際に、近年では人間を対象としてきた心理学的な実験をLLMに適用し、その振る舞いや特性を調べる研究が行われている。Binz and Schulz [1] は、認知心理学の実験をGPT-3に適用し、人間との共通点や相違点を調べた。さらに、Hagendorffら [2] は、単にベンチマークの性能を測るだけでなく、心理学に着想を得た統制された行動実験によってLLMの特徴を調べる「機械心理学（Machine Psychology）」という方向性を示している。この考え方では、方法論上LLMを実験参加者に相当する研究対象として扱うことができるが、そのことは人間とLLMが同じ認知機構や主観的経験を持つと仮定するものではない。指示や刺激を体系的に変え、その条件に応じたモデルの振る舞いを調べる点が重要である。
 
 一方で、LLMには、人間とは異なる興味深い特徴がある。それは、情報処理の途中にある内部状態を数値として取得できることである。近年では、Linear Probe [3] やLogit Lens [4, 5] などの手法を用いることで、モデルの各層にどのような情報が表現されているのかを分析できるようになっている。これらの手法を心理学的な実験と組み合わせることで、最終的な回答だけでなく、その回答が生成される前の内部状態からも、LLMと人間の違いについて考えることができるのではないだろうか。
 
@@ -159,7 +159,7 @@ Summarize the observed relationship between semantic distance, internal readouts
 
 [1] Binz, M., & Schulz, E. (2023). Using cognitive psychology to understand GPT-3. *PNAS*. https://pubmed.ncbi.nlm.nih.gov/36730192/
 
-[2] *Machine psychology for language models*. https://pmc.ncbi.nlm.nih.gov/articles/PMC13718702/ (bibliographic metadata to finalize).
+[2] Hagendorff, T., Dasgupta, I., Binz, M., Chan, S., Lampinen, A., Wang, J. X., Akata, Z., & Schulz, E. (2026). Machine psychology for language models. *Science Advances*, 12(44), eaec1912. https://doi.org/10.1126/sciadv.aec1912
 
 [3] Alain, G., & Bengio, Y. (2016). Understanding intermediate layers using linear classifier probes. https://arxiv.org/abs/1610.01644
 
@@ -176,6 +176,8 @@ Summarize the observed relationship between semantic distance, internal readouts
 [9] Yang, A., et al. Qwen2.5 Technical Report. https://arxiv.org/abs/2412.15115
 
 ## Revision notes (not manuscript text)
+
+- **2026-12-21 教員メモ・Introduction統合記録：** 指導教員共有の「LLMを心理学実験の参加者のように研究すべき」という紹介を受け、Introductionの第2段落（英語本文・日本語訳）を補強した。Hagendorffら [2] の機械心理学を「統制された心理学的実験からLLMの振る舞いを理解する」という背景として紹介し、人間と同じ認知機構や主観的経験を仮定しない注意点を明記した。既存の導入（人間との似ている点・異なる点への素朴な疑問）と白クマの思考抑制から研究課題への流れは保持。本文中の主張・計画・実験結果には変更を加えていない。先生のメッセージ原文と投稿URL・詳しい検討メモは [2026-12-21 指導教員メモ](thesis_intro_teacher_memo_20261221.md) に保存済み。文献 [2] の書誌事項は DOI に基づき補完した。投稿自体は研究論文の一次資料として扱わない。
 
 - The introduction follows the approved everyday-life and curiosity-driven narrative (2026-12-15). Expand the literature review, including references [7, 8], and the explicit research gap after checking the full texts; avoid unsupported novelty claims. Do not equate LLM readouts with human mental states.
 - Add the embedding-model citation, statistical-method citations as needed, complete bibliographic metadata, and check the university's official manuscript template and page-count rules.
